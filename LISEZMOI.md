@@ -1,0 +1,19 @@
+# Plancher
+
+Moteur de paris sportifs **fictifs**, tous sports. Aucun pari réel n'est placé.
+
+## Mise en route
+1. Crée une clé gratuite sur https://the-odds-api.com (500 crédits par mois).
+2. Mets ces fichiers dans un dépôt GitHub public (minutes de calcul gratuites).
+3. Settings > Secrets and variables > Actions > New repository secret : nom `ODDS_API_KEY`, valeur ta clé.
+4. Settings > Pages : branche `main`, dossier `/docs`. Le tableau de bord est à cette adresse.
+5. Onglet Actions > moteur > Run workflow, case « Diagnostic seul » cochée : vérifie la vraie source sans parier. Ensuite, un passage est prévu tous les quarts d'heure (GitHub peut en décaler ou en sauter).
+
+La clé ne va que dans le secret, jamais dans un fichier.
+
+## Réglages (`config.json`)
+`depart` et `plancher` se règlent avant le premier passage. `credits_mois` suit ton forfait.
+Le moteur étale ses crédits sur le mois : un crédit lit une compétition chez tous les bookmakers suivis.
+
+## Vérifier
+`python3 test_moteur.py` lance l'essai complet avec de fausses cotes.

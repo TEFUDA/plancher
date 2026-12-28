@@ -1,0 +1,24 @@
+{
+  "depart": 50.0,
+  "plancher": 35.0,
+  "ev_min": 0.01,
+  "ev_max": 0.1,
+  "cote_max": 3.0,
+  "fraction_kelly": 0.5,
+  "plafond_mise": 0.02,
+  "part_coussin": 0.1,
+  "mise_min": 0.1,
+  "horizon_h": 48,
+  "reference": [
+    "pinnacle",
+    "betfair_ex_eu"
+  ],
+  "bookmakers": [
+    "winamax_fr",
+    "betclic_fr",
+    "unibet_fr",
+    "pmu_fr",
+    "netbet_fr"
+  ],
+  "credits_mois": 500
+}

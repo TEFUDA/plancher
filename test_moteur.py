@@ -1,0 +1,51 @@
+"""Essai de bout en bout avec une fausse source de cotes (rien n'est réel ici)."""
+import datetime as D, json, random, math, moteur as M
+cfg = json.load(open("config.json"))
+class Faux:
+    """'Bon' : la référence est juste, les bookmakers se trompent. 'Piege' : c'est la référence qui se trompe."""
+    def __init__(s, seed, credits=20000): s.r = random.Random(seed); s.reste = credits; s.ev = {}; s.now = None; s.c = 0
+    def maj(s, now):
+        s.now = now
+        if now.hour % 6 == 0 and now.minute == 0:
+            for k in ("bon", "piege"):
+                for i in range(12):
+                    s.c += 1; q = s.r.uniform(.2, .8); s.ev[f"{k}{s.c}"] = dict(k=k, p=q, t=now + D.timedelta(hours=s.r.uniform(4, 30)), win=s.r.random() < q)
+    def cot(s, p, m, b): q = min(.97, max(.03, p + s.r.gauss(0, b))); return [round(1 / (q * m), 2), round(1 / ((1 - q) * m), 2)]
+    def __call__(s, path, **a):
+        x = path.split("/")
+        if path == "/sports": return [dict(key=k, group=k, active=True, has_outrights=False) for k in ("bon", "piege")]
+        L = {i: e for i, e in s.ev.items() if e["k"] == x[2]}
+        if x[3] == "events": return [dict(commence_time=M.iso(e["t"])) for e in L.values() if e["t"] > s.now]
+        if x[3] == "scores":
+            s.reste -= 2; return [dict(id=i, completed=True, home_team="A" + i, away_team="B" + i, scores=[dict(name="A" + i, score=str(int(e["win"]))), dict(name="B" + i, score=str(int(not e["win"])))])
+                for i, e in L.items() if s.now - D.timedelta(days=3) < e["t"] < s.now - D.timedelta(hours=3)]
+        s.reste -= 1; out = []
+        for i, e in L.items():
+            if not s.now < e["t"] < s.now + D.timedelta(hours=48): continue
+            proche = (e["t"] - s.now).total_seconds() < 3 * 3600
+            br = .003 if x[2] == "bon" or proche else .03; bb = .03 if x[2] == "bon" else .003
+            mk = lambda k, c: dict(key=k, markets=[dict(key="h2h", last_update=M.iso(s.now), outcomes=[dict(name="A" + i, price=c[0]), dict(name="B" + i, price=c[1])])])
+            out.append(dict(id=i, commence_time=M.iso(e["t"]), home_team="A" + i, away_team="B" + i, bookmakers=[mk("pinnacle", s.cot(e["p"], 1.025, br)), mk("winamax_fr", s.cot(e["p"], 1.05, bb)), mk("betclic_fr", s.cot(e["p"], 1.05, bb))]))
+        return out
+fins = []
+for g in range(3):
+    api = Faux(g); e = M.neuf(cfg); O = []; now = D.datetime(2027, 1, 1, tzinfo=D.timezone.utc)
+    for _ in range(30 * 24):
+        api.maj(now); M.passage(e, cfg, api, now, O); now += D.timedelta(hours=1)
+        eng = sum(p["mise"] for p in e["paris"] if p["etat"] == "ouvert")
+        assert e["banque"] - eng >= cfg["plancher"] - 1e-6, (e["banque"], eng)
+        json.dumps(e)
+    ids = [p["match"] for p in e["paris"]]; assert len(ids) == len(set(ids))
+    assert abs(cfg["depart"] + sum(p.get("gain", 0) for p in e["paris"]) - e["banque"]) < .02 and api.reste > 0
+    fins.append((e["banque"], len(ids), {k: (s.get("n"), s["beta"], s["statut"]) for k, s in e["sports"].items()}, {k: e["labo"].get(k) for k in ("testees", "observations", "seuil", "championne")}))
+for f in fins: print(f)
+api.maj(now); M.diagnostic(cfg, api, now)
+# régime gratuit : le budget doit tenir le mois
+api = Faux(99, 500); e = M.neuf(cfg); O = []; now = D.datetime(2027, 1, 1, tzinfo=D.timezone.utc)
+while now.month == 1: api.maj(now); M.passage(e, cfg, api, now, O); now += D.timedelta(hours=1)
+print("gratuit : crédits restants", api.reste, "paris", len(e["paris"])); assert api.reste >= 0
+# du bruit pur ne doit presque jamais produire une championne
+r = random.Random(5); faux = sum(M.labo([[i, r.choice("abc"), r.choice("xyz"), r.uniform(1.3, 6), r.uniform(0, .1), r.uniform(1, 48), r.gauss(0, .04), f"{i:06d}"] for i in range(1500)])["championne"] is not None for _ in range(20))
+print("fausses championnes sur 20 essais de bruit :", faux); assert faux <= 1
+assert M.mise(cfg, 35.5, 0, 2, .05, {}) == 0
+print("OK")

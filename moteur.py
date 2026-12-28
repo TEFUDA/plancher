@@ -1,0 +1,273 @@
+#!/usr/bin/env python3
+"""Plancher : moteur de paris sportifs FICTIFS, tous sports. Aucun pari réel n'est jamais placé.
+
+Un passage : lire les cotes -> retirer la marge du bookmaker de référence -> repérer les cotes décalées
+-> parier en paper -> relever la cote de clôture -> régler -> apprendre. Bibliothèque standard seulement.
+"""
+import datetime as D, json, math, os, statistics, sys, urllib.error, urllib.parse, urllib.request
+ICI = os.path.dirname(os.path.abspath(__file__)); ETAT = os.path.join(ICI, "docs", "data.json"); OBS = os.path.join(ICI, "observations.json")
+# Part de l'écart affiché qui survit à la clôture, avant d'avoir vu un seul pari en direct.
+# Football, 13 247 paris 2012-2025 : 0,93 puis 0,81 sur la période de vérification ; ramené à 0,6 car les bookmakers français n'y sont pas.
+# Autres sports : 0,3, d'après le tennis 2004-2014 (rendement / écart).
+A_PRIORI = {"soccer": 0.6}; DEFAUT = 0.3
+POIDS = 50         # l'a priori pèse autant que 50 paris
+EV2 = 0.0010       # carré moyen de l'écart affiché avec ces règles
+
+# ------------------------------------------------------------ calculs
+def sans_marge(cotes):
+    """Probabilités sans marge (méthode puissance)."""
+    q = [1 / c for c in cotes]; bas, haut = 0.3, 4.0
+    for _ in range(50):
+        k = (bas + haut) / 2
+        if sum(x ** k for x in q) > 1: bas = k
+        else: haut = k
+    return [x ** k for x in q]
+
+def a_priori(sport): return next((v for k, v in A_PRIORI.items() if sport.lower().startswith(k)), DEFAUT)
+
+def beta(s):
+    """Fiabilité apprise pour un sport : combien vaut vraiment 1 point d'écart affiché."""
+    return max(0.0, min(1.0, (s.get("prior", DEFAUT) * POIDS * EV2 + s.get("xy", 0)) / (POIDS * EV2 + s.get("xx", 0))))
+
+def statut(s):
+    n = s.get("n", 0)
+    if n < 50: return "essai"
+    m = s["clv"] / n; e = 1.64 * math.sqrt(max(s["clv2"] / n - m * m, 1e-9) / n)
+    return "actif" if m - e > 0 else "coupé" if m + e < 0 else "essai"
+
+def mise(cfg, banque, engage, cote, ev, s):
+    """Mise en euros. Elle ne dépasse jamais une part du coussin au-dessus du plancher."""
+    st = statut(s)
+    if st == "coupé": return 0.0
+    avantage = beta(s) * ev
+    m = min(cfg["fraction_kelly"] * avantage / (cote - 1) * banque, cfg["plafond_mise"] * banque)
+    if st == "essai": m *= 0.5
+    m = max(m, cfg["mise_min"]) if avantage > 0 else 0
+    m = min(m, cfg["part_coussin"] * (banque - cfg["plancher"] - engage))
+    m = math.floor(m * 10 + 1e-9) / 10
+    return m if m >= cfg["mise_min"] else 0.0
+
+def apprendre(s, ev, clv):
+    for k, v in (("n", 1), ("clv", clv), ("clv2", clv * clv), ("xy", ev * clv), ("xx", ev * ev)):
+        s[k] = s.get(k, 0) + v
+
+# ------------------------------------------------------------ labo : essaie des centaines de stratégies par jour
+EV_S, COTE_S, H_S = (0.0, 0.01, 0.02, 0.03, 0.05), (1.8, 2.5, 3.0), (6, 24, 48)   # pas au-delà de 3 : les grosses cotes battent la clôture mais perdent (-8 % sur 2 512 paris)
+def valide(r, o):
+    """Règle r = {sport, book, ev, cote, h}. Observation o = [match, sport, book, cote, ecart, heures, cloture, t]."""
+    return (r["sport"] in (None, o[1]) and r["book"] in (None, o[2]) and o[4] > r["ev"] and o[3] <= r["cote"] and o[5] <= r["h"])
+
+def serie(r, obs):
+    """Un seul pari par match, le meilleur écart : sinon on compterait plusieurs fois la même information."""
+    b = {}
+    for o in obs:
+        if valide(r, o) and (o[0] not in b or o[4] > b[o[0]][0]): b[o[0]] = (o[4], o[6])
+    return [c for _, c in b.values()]
+
+def t_de(x):
+    return statistics.fmean(x) / (statistics.stdev(x) / math.sqrt(len(x)) or 1e-9) if len(x) > 2 else 0.0
+
+def labo(obs, bannies=()):
+    """Apprend sur les 70 % les plus anciens, vérifie sur les 30 % récents. Le seuil monte avec le nombre d'essais."""
+    obs = sorted((o for o in obs if o[6] is not None), key=lambda o: o[7])
+    if len(obs) < 200: return {"testees": 0, "observations": len(obs), "championne": None, "podium": []}
+    cle = obs[int(len(obs) * .7)][7]; A = [o for o in obs if o[7] < cle]; vus = {o[0] for o in A}
+    B = [o for o in obs if o[7] >= cle and o[0] not in vus]; essais = []
+    for sp in [None] + sorted({o[1] for o in A}):
+        a1 = [o for o in A if sp in (None, o[1])]
+        for bk in [None] + sorted({o[2] for o in a1}):
+            a2 = [o for o in a1 if bk in (None, o[2])]
+            if len(a2) < 40: continue
+            for e in EV_S:
+                for c in COTE_S:
+                    for h in H_S:
+                        r = {"sport": sp, "book": bk, "ev": e, "cote": c, "h": h}; x = serie(r, a2)
+                        if len(x) >= 40: essais.append((t_de(x), len(x), statistics.fmean(x), r))
+    K = max(1, len(essais)); seuil = statistics.NormalDist().inv_cdf(1 - .05 / K); podium = []
+    for t, n, m, r in sorted((e for e in essais if e[2] > 0 and e[3] not in bannies), key=lambda e: -e[2] * math.sqrt(e[1]) * min(1, e[0] / seuil))[:5]:
+        y = serie(r, B); ok = t > seuil and len(y) >= 20 and t_de(y) > 1.64
+        podium.append({"regle": r, "n": n, "cloture": round(m, 4), "t": round(t, 2), "n_verif": len(y), "cloture_verif": round(statistics.fmean(y), 4) if y else None, "ok": ok})
+    return {"testees": K, "observations": len(obs), "seuil": round(seuil, 2), "podium": podium, "championne": next((p["regle"] for p in podium if p["ok"]), None)}
+
+# ------------------------------------------------------------ source de cotes
+class Api:
+    base = "https://api.the-odds-api.com/v4"
+    def __init__(self, cle): self.cle = cle; self.reste = None
+    def __call__(self, chemin, **p):
+        p["apiKey"] = self.cle
+        try:
+            with urllib.request.urlopen(f"{self.base}{chemin}?{urllib.parse.urlencode(p)}", timeout=30) as r:
+                x = r.headers.get("x-requests-remaining")
+                if x is not None: self.reste = float(x)
+                return json.load(r)
+        except urllib.error.HTTPError as e:      # ne jamais afficher l'URL : elle contient la clé
+            raise RuntimeError(f"{chemin} : réponse HTTP {e.code}") from None
+        except (urllib.error.URLError, TimeoutError, ValueError) as e:
+            raise RuntimeError(f"{chemin} : {type(e).__name__}") from None
+
+iso = lambda t: t.strftime("%Y-%m-%dT%H:%M:%SZ")
+lire = lambda s: D.datetime.fromisoformat(s.replace("Z", "+00:00"))
+
+def neuf(cfg):
+    return {"mode": "paper", "depart": cfg["depart"], "plancher": cfg["plancher"], "banque": cfg["depart"], "paris": [],
+            "sports": {}, "ligues": {}, "courbe": [], "passages": 0, "labo": {}, "jetons": 3.0, "dernier": None, "reste": None, "journal": []}
+
+def cotes_h2h(bk):
+    for m in bk.get("markets", []):
+        if m["key"] == "h2h":
+            o = {x["name"]: float(x["price"]) for x in m["outcomes"]}
+            if len(o) > 1 and all(v > 1 for v in o.values()): return o, m.get("last_update") or bk.get("last_update")
+    return None, None
+
+def reference(ev, cfg):
+    par = {b["key"]: b for b in ev["bookmakers"]}
+    for k in cfg["reference"]:
+        if k in par:
+            o, maj = cotes_h2h(par[k])
+            if o and 1.0 < sum(1 / c for c in o.values()) < 1.10: return dict(zip(o, sans_marge(list(o.values())))), maj, k
+    return None, None, None
+
+def analyser(etat, cfg, ev, ligue, groupe, now, obs):
+    """Met à jour la clôture des paris ouverts, puis cherche un pari."""
+    debut = lire(ev["commence_time"])
+    if debut <= now: return False
+    juste, maj, ref = reference(ev, cfg)
+    if not juste: return False
+    for o in obs:
+        if o[0] == ev["id"] and o[8] in juste and iso(now) > o[7]: o[6] = round(o[3] * juste[o[8]] - 1, 5); o[9] = int((debut - now).total_seconds() / 60)
+    deja = [p for p in etat["paris"] if p["match"] == ev["id"]]
+    for p in deja:
+        if p["etat"] == "ouvert" and p["choix"] in juste and iso(now) > p["pris"]:
+            p["cloture"] = round(p["cote"] * juste[p["choix"]] - 1, 5); p["cloture_min"] = int((debut - now).total_seconds() / 60)
+    if debut < now + D.timedelta(minutes=3) or (maj and now - lire(maj) > D.timedelta(minutes=20)): return False
+    champ = etat["labo"].get("championne"); vu = any(o[0] == ev["id"] for o in obs); h = round((debut - now).total_seconds() / 3600, 1)
+    best = None; offres = {}
+    for b in ev["bookmakers"]:
+        if b["key"] not in cfg["bookmakers"]: continue
+        o, m2 = cotes_h2h(b)
+        if not o or set(o) != set(juste) or (m2 and now - lire(m2) > D.timedelta(minutes=20)): continue
+        for nom, c in o.items():
+            e = juste[nom] * c - 1; ob = [ev["id"], groupe, b["key"], c, round(e, 5), h, None, iso(now), nom, 9999]
+            if 0 < e <= cfg["ev_max"]:
+                offres[b["key"], nom] = ob
+                if (valide(champ, ob) if champ else e > cfg["ev_min"] and c <= cfg["cote_max"]) and (best is None or e > best[0]): best = (e, nom, c, b["key"])
+    if not vu: obs.extend(offres.values())
+    if deja: return False
+    if not best: return False
+    e, nom, c, bk = best; s = etat["sports"].setdefault(groupe, {"prior": a_priori(groupe)})
+    engage = sum(p["mise"] for p in etat["paris"] if p["etat"] == "ouvert")
+    etat["paris"].append({"match": ev["id"], "ligue": ligue, "sport": groupe, "affiche": f'{ev["home_team"]} - {ev["away_team"]}',
+        "debut": ev["commence_time"], "pris": iso(now), "choix": nom, "cote": c, "book": bk, "ref": ref, "ev": round(e, 5),
+        "p": round(juste[nom], 5), "mise": mise(cfg, etat["banque"], engage, c, e, s), "etat": "ouvert", "cloture": None, "championne": bool(champ)})
+    return True
+
+def regler(etat, p, gagne, now):
+    p["etat"] = "annule" if gagne is None else "gagne" if gagne else "perdu"
+    p["gain"] = 0 if gagne is None else round(p["mise"] * (p["cote"] - 1) if gagne else -p["mise"], 2)
+    etat["banque"] = round(etat["banque"] + p["gain"], 2); p["regle"] = iso(now)
+    if p["mise"] and gagne is not None: etat["courbe"].append([iso(now), etat["banque"]])
+
+def passage(etat, cfg, api, now, obs):
+    j = []; etat.setdefault("labo", {})
+    # 0. labo : une fois par jour, sur les observations dont la clôture est connue
+    if etat["labo"].get("jour") != str(now.date()):
+        obs[:] = [o for o in obs if o[9] <= 180 or lire(o[7]) > now - D.timedelta(days=4)][-12000:]
+        faits = [o[:8] for o in obs if o[9] <= 180 and lire(o[7]) + D.timedelta(hours=o[5]) < now]
+        L = etat["labo"]; suivi = L.get("suivi", {}); ban = L.get("bannies", [])
+        if L.get("championne") and statut(suivi) == "coupé": ban = (ban + [L["championne"]])[-50:]; L["championne"] = None
+        r = labo(faits, ban)
+        if L.get("championne"): r["championne"] = L["championne"]        # elle garde sa place tant que ses paris réels la confirment
+        elif r["championne"]: suivi = {}
+        etat["labo"] = dict(r, jour=str(now.date()), suivi=suivi, bannies=ban)
+    # 1. apprentissage : dès le coup d'envoi, sans attendre le score (la clôture est un signal bien moins bruité)
+    for p in etat["paris"]:
+        if not p.get("appris") and lire(p["debut"]) <= now:
+            p["appris"] = True
+            if p["cloture"] is not None and p.get("cloture_min", 9999) <= 180:
+                apprendre(etat["sports"].setdefault(p["sport"], {"prior": a_priori(p["sport"])}), p["ev"], p["cloture"])
+                if p.get("championne") and etat["labo"].get("championne"): apprendre(etat["labo"]["suivi"], p["ev"], p["cloture"])
+    actifs = {s["key"]: s for s in api("/sports") if s.get("active") and not s.get("has_outrights")}
+    # 2. budget : crédits restants étalés jusqu'à la fin du mois
+    fin = (now.replace(day=1, hour=0, minute=0, second=0, microsecond=0) + D.timedelta(days=32)).replace(day=1)
+    jours = max((fin - now).total_seconds() / 86400, 0.5)
+    reste = api.reste if api.reste is not None else etat["reste"] if etat["reste"] is not None else cfg["credits_mois"]
+    ecoule = (now - lire(etat["dernier"])).total_seconds() / 86400 if etat["dernier"] else 0
+    par_jour = reste / jours
+    jetons = min(etat["jetons"] + ecoule * par_jour, max(4.0, par_jour), reste)
+    # 3. résultats
+    for lg in sorted({p["ligue"] for p in etat["paris"] if p["etat"] == "ouvert" and now - lire(p["debut"]) > D.timedelta(hours=3)}):
+        L = etat["ligues"].setdefault(lg, {}); ouverts = [p for p in etat["paris"] if p["ligue"] == lg and p["etat"] == "ouvert"]
+        if jetons >= 2 and (not L.get("scores") or now - lire(L["scores"]) > D.timedelta(hours=8)):
+            L["scores"] = iso(now); jetons -= 2
+            try: res = {g["id"]: g for g in api(f"/sports/{lg}/scores", daysFrom=3)}
+            except RuntimeError as e: j.append(str(e)); res = {}
+            for p in ouverts:
+                g = res.get(p["match"])
+                if g and g.get("completed") and g.get("scores"):
+                    try: sc = {x["name"]: float(x["score"]) for x in g["scores"]}; a, b = sc[g["home_team"]], sc[g["away_team"]]
+                    except (KeyError, TypeError, ValueError): continue
+                    v = g["home_team"] if a > b else g["away_team"] if b > a else "Draw"
+                    nul_ok = p.get("nul", p["sport"].lower().startswith("soccer"))
+                    regler(etat, p, None if v == "Draw" and not nul_ok else p["choix"] == v, now)
+        for p in ouverts:   # score jamais publié : pari neutralisé, il ne compte ni en gain ni en perte
+            if p["etat"] == "ouvert" and now - lire(p["debut"]) > D.timedelta(days=3): regler(etat, p, None, now)
+    # 4. choix des compétitions : clôtures imminentes d'abord, puis celles qui rapportent le plus de paris par crédit, avec exploration
+    urgent = {p["ligue"] for p in etat["paris"] if p["etat"] == "ouvert" and now < lire(p["debut"]) < now + D.timedelta(minutes=60)
+              and p.get("cloture_min", 9999) > 60}
+    cand = []; total = sum(L.get("lus", 0) for L in etat["ligues"].values()) + 1
+    if jetons >= 1:
+        for k, s in actifs.items():
+            L = etat["ligues"].setdefault(k, {})
+            if not L.get("evts_maj") or now - lire(L["evts_maj"]) > D.timedelta(hours=6):
+                try: L["prochains"] = [e["commence_time"] for e in api(f"/sports/{k}/events")][:200]; L["evts_maj"] = iso(now)
+                except RuntimeError as e: j.append(str(e)); continue
+            n = sum(now < lire(t) < now + D.timedelta(hours=cfg["horizon_h"]) for t in L.get("prochains", []))
+            if k in urgent: cand.append((1e9, k))
+            elif n:
+                lus = L.get("lus", 0); vu = L.get("vu"); age = (now - lire(vu)).total_seconds() / 3600 if vu else 99
+                if age < 1: continue
+                cand.append((((L.get("trouves", 0) + a_priori(s.get("group", ""))) / (lus + 1) + 0.5 * math.sqrt(math.log(total + 1) / (lus + 1))) * min(1, n / 5) * min(1, age / 12), k))
+    trouves = lus = 0
+    for _, k in sorted(cand, reverse=True):
+        if jetons < 1: break
+        L = etat["ligues"][k]; jetons -= 1; L["lus"] = L.get("lus", 0) + 1; L["vu"] = iso(now); lus += 1
+        try: evts = api(f"/sports/{k}/odds", bookmakers=",".join(cfg["reference"] + cfg["bookmakers"]), markets="h2h", oddsFormat="decimal",
+                        commenceTimeFrom=iso(now), commenceTimeTo=iso(now + D.timedelta(hours=cfg["horizon_h"])))
+        except RuntimeError as e: j.append(str(e)); continue
+        for ev in evts:
+            avant = len(etat["paris"])
+            if analyser(etat, cfg, ev, k, actifs[k].get("group", k), now, obs): trouves += 1; L["trouves"] = L.get("trouves", 0) + 1
+            if len(etat["paris"]) > avant: etat["paris"][-1]["nul"] = any("Draw" in (cotes_h2h(b)[0] or {}) for b in ev["bookmakers"])
+    etat.update(jetons=round(jetons, 3), dernier=iso(now), reste=api.reste, passages=etat["passages"] + 1)
+    for s in etat["sports"].values(): s["beta"] = round(beta(s), 3); s["statut"] = statut(s)
+    etat["journal"] = ([{"t": iso(now), "lues": lus, "trouves": trouves, "erreurs": j[:5]}] + etat["journal"])[:50]
+    return etat
+
+def diagnostic(cfg, api, now):
+    """Premier essai sur la vraie source, sans rien parier : coûte 1 à 3 crédits."""
+    sp = [s for s in api("/sports") if s.get("active") and not s.get("has_outrights")]
+    print(len(sp), "compétitions ouvertes, crédits restants :", api.reste); lus = 0
+    for s in sorted(sp, key=lambda s: not s["group"].lower().startswith("soccer")):
+        if lus == 3: break
+        if not any(now < lire(e["commence_time"]) < now + D.timedelta(hours=cfg["horizon_h"]) for e in api(f"/sports/{s['key']}/events")): continue
+        evts = api(f"/sports/{s['key']}/odds", bookmakers=",".join(cfg["reference"] + cfg["bookmakers"]), markets="h2h", oddsFormat="decimal"); lus += 1
+        vus = {}; ages = []
+        for e in evts:
+            for b in e["bookmakers"]:
+                o, maj = cotes_h2h(b); vus[b["key"]] = vus.get(b["key"], 0) + bool(o)
+                if maj: ages.append((now - lire(maj)).total_seconds() / 60)
+        print(f"{s['key']} : {len(evts)} matchs, référence trouvée sur {sum(reference(e, cfg)[0] is not None for e in evts)}, bookmakers {vus}, âge médian des cotes {statistics.median(ages) if ages else -1:.0f} min")
+    print("crédits restants :", api.reste, "- diagnostic terminé, aucun pari pris")
+
+def main():
+    cfg = json.load(open(os.path.join(ICI, "config.json"), encoding="utf-8")); cle = os.environ.get("ODDS_API_KEY", "").strip()
+    if not cle: sys.exit("Clé absente : ajoute le secret ODDS_API_KEY.")
+    if "--diagnostic" in sys.argv: return diagnostic(cfg, Api(cle), D.datetime.now(D.timezone.utc))
+    etat = json.load(open(ETAT, encoding="utf-8")) if os.path.exists(ETAT) else neuf(cfg)
+    obs = json.load(open(OBS, encoding="utf-8")) if os.path.exists(OBS) else []
+    etat = passage(etat, cfg, Api(cle), D.datetime.now(D.timezone.utc).replace(microsecond=0), obs)
+    for f, x in ((ETAT, etat), (OBS, obs)):
+        with open(f + ".tmp", "w", encoding="utf-8") as g: g.write(json.dumps(x, ensure_ascii=False, indent=0) if x is etat else "[" + ",\n".join(json.dumps(o, ensure_ascii=False) for o in x) + "]")
+        os.replace(f + ".tmp", f)
+    print(json.dumps(etat["journal"][0], ensure_ascii=False), "banque", etat["banque"], "crédits", etat["reste"])
+if __name__ == "__main__": main()

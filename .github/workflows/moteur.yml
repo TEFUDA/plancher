@@ -1,0 +1,29 @@
+name: moteur
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+    inputs:
+      diagnostic:
+        description: "Diagnostic seul (aucun pari)"
+        type: boolean
+        default: true
+permissions:
+  contents: write
+concurrency:
+  group: moteur
+  cancel-in-progress: false
+jobs:
+  passage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 moteur.py ${{ inputs.diagnostic && '--diagnostic' || '' }}
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+      - run: |
+          git config user.name moteur
+          git config user.email moteur@users.noreply.github.com
+          git add docs/data.json observations.json
+          git diff --cached --quiet || (git commit -qm "passage" && git push -q)
