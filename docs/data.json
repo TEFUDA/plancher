@@ -66,7 +66,10 @@
 "2027-01-04T01:20:00Z",
 "2027-01-05T01:15:00Z"
 ],
-"evts_maj": "2026-12-28T20:22:53Z"
+"evts_maj": "2026-12-28T20:22:53Z",
+"lus": 1,
+"vu": "2026-12-28T23:50:59Z",
+"trouves": 0.0
 },
 "aussierules_afl": {
 "prochains": [
@@ -566,8 +569,9 @@
 "2027-01-02T15:00:00Z"
 ],
 "evts_maj": "2026-12-28T20:22:53Z",
-"lus": 1,
-"vu": "2026-12-28T20:22:53Z"
+"lus": 2,
+"vu": "2026-12-28T23:50:59Z",
+"trouves": 0.0
 },
 "soccer_epl": {
 "prochains": [
@@ -593,8 +597,9 @@
 "2027-01-03T16:30:00Z"
 ],
 "evts_maj": "2026-12-28T20:22:53Z",
-"lus": 1,
-"vu": "2026-12-28T20:22:53Z"
+"lus": 2,
+"vu": "2026-12-28T23:50:59Z",
+"trouves": 1.2
 },
 "soccer_fa_cup": {
 "prochains": [
@@ -881,8 +886,9 @@
 "2027-01-03T14:30:00Z"
 ],
 "evts_maj": "2026-12-28T20:22:53Z",
-"lus": 1,
-"vu": "2026-12-28T20:22:53Z"
+"lus": 2,
+"vu": "2026-12-28T23:50:59Z",
+"trouves": 0.0
 },
 "soccer_switzerland_superleague": {
 "prochains": [
@@ -970,7 +976,7 @@
 }
 },
 "courbe": [],
-"passages": 2,
+"passages": 3,
 "labo": {
 "testees": 0,
 "observations": 0,
@@ -980,10 +986,16 @@
 "suivi": {},
 "bannies": []
 },
-"jetons": 0.644,
-"dernier": "2026-12-28T23:16:24Z",
-"reste": 475.0,
+"jetons": 0.271,
+"dernier": "2026-12-28T23:50:59Z",
+"reste": 450.0,
 "journal": [
+{
+"t": "2026-12-28T23:50:59Z",
+"lues": 4,
+"trouves": 0,
+"erreurs": []
+},
 {
 "t": "2026-12-28T23:16:24Z",
 "lues": 19,
@@ -996,5 +1008,15 @@
 "trouves": 0,
 "erreurs": []
 }
-]
+],
+"recherche": {},
+"savoir": {},
+"jours": {
+"2026-12-28": {
+"lus": 29,
+"termines": 0,
+"clotures": 0,
+"ecarts": 0
+}
+}
 }
