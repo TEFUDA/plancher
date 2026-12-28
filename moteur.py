@@ -261,20 +261,36 @@ def passage(etat, cfg, api, now, obs):
     etat["journal"] = ([{"t": iso(now), "lues": lus, "trouves": trouves, "erreurs": j[:5]}] + etat["journal"])[:50]
     return etat
 
-def diagnostic(cfg, api, now):
-    """Premier essai sur la vraie source, sans rien parier : coûte 1 à 3 crédits."""
+def diagnostic(cfg, api, now, n=15, temoins=("onexbet", "marathonbet", "betsson")):
+    """Mesure sans parier (n crédits au plus) : à quelle distance du juste prix cote chaque bookmaker ?
+    Les témoins étrangers servent à distinguer un défaut du moteur d'un vrai manque de bonnes cotes en France."""
     sp = [s for s in api("/sports") if s.get("active") and not s.get("has_outrights")]
-    print(len(sp), "compétitions ouvertes, crédits restants :", api.reste); lus = 0
+    print(len(sp), "compétitions ouvertes, crédits restants :", api.reste); lus = 0; E = {}; M_ = {}; rejets = {}; matchs = refs = 0; tops = []
     for s in sorted(sp, key=lambda s: not s["group"].lower().startswith("soccer")):
-        if lus == 3: break
+        if lus == n: break
         if not any(now < lire(e["commence_time"]) < now + D.timedelta(hours=cfg["horizon_h"]) for e in api(f"/sports/{s['key']}/events")): continue
-        evts = api(f"/sports/{s['key']}/odds", bookmakers=",".join(cfg["reference"] + cfg["bookmakers"]), markets="h2h", oddsFormat="decimal"); lus += 1
-        vus = {}; ages = []
-        for e in evts:
+        lus += 1; livres = cfg["bookmakers"] + list(temoins)
+        for e in api(f"/sports/{s['key']}/odds", bookmakers=",".join(cfg["reference"] + livres), markets="h2h", oddsFormat="decimal"):
+            if lire(e["commence_time"]) <= now: continue
+            matchs += 1; juste, maj, _ = reference(e, cfg)
+            if not juste: continue
+            refs += 1
             for b in e["bookmakers"]:
-                o, maj = cotes_h2h(b); vus[b["key"]] = vus.get(b["key"], 0) + bool(o)
-                if maj: ages.append((now - lire(maj)).total_seconds() / 60)
-        print(f"{s['key']} : {len(evts)} matchs, référence trouvée sur {sum(reference(e, cfg)[0] is not None for e in evts)}, bookmakers {vus}, âge médian des cotes {statistics.median(ages) if ages else -1:.0f} min")
+                if b["key"] not in livres: continue
+                o, m2 = cotes_h2h(b)
+                r = "pas de cotes" if not o else "issues différentes" if set(o) != set(juste) else "cotes anciennes" if m2 and now - lire(m2) > D.timedelta(minutes=20) else None
+                if r: rejets[b["key"], r] = rejets.get((b["key"], r), 0) + 1; continue
+                M_.setdefault(b["key"], []).append(sum(1 / c for c in o.values()) - 1)
+                for k, c in o.items():
+                    x = juste[k] * c - 1
+                    if c <= cfg["cote_max"]: E.setdefault(b["key"], []).append(x)
+                    tops.append((round(x, 4), b["key"], s["key"], k, c, round(1 / juste[k], 3)))
+    print(lus, "compétitions lues,", matchs, "matchs,", refs, "avec référence")
+    for k in cfg["bookmakers"] + list(temoins):
+        x = sorted(E.get(k, []))
+        if x: print(f"{k:14} {len(x):4} cotes <= {cfg['cote_max']:g} | marge médiane {100*statistics.median(M_[k]):.1f} % | écart médian {100*statistics.median(x):+.1f} % | meilleur {100*x[-1]:+.1f} % | au-dessus de 0 : {sum(v > 0 for v in x)} | au-dessus de {100*cfg['ev_min']:g} % : {sum(v > cfg['ev_min'] for v in x)}")
+    print("rejets", rejets)
+    for t in sorted(tops, reverse=True)[:12]: print("  ", t)
     print("crédits restants :", api.reste, "- diagnostic terminé, aucun pari pris")
 
 def main():
