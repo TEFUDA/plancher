@@ -4,7 +4,7 @@
 Un passage : lire les cotes -> retirer la marge du bookmaker de référence -> repérer les cotes décalées
 -> parier en paper -> relever la cote de clôture -> régler -> apprendre. Bibliothèque standard seulement.
 """
-import datetime as D, json, math, os, statistics, sys, urllib.error, urllib.parse, urllib.request
+import datetime as D, json, math, os, statistics, sys, time, urllib.error, urllib.parse, urllib.request
 ICI = os.path.dirname(os.path.abspath(__file__)); ETAT = os.path.join(ICI, "docs", "data.json"); OBS = os.path.join(ICI, "observations.json")
 # Part de l'écart affiché qui survit à la clôture, avant d'avoir vu un seul pari en direct.
 # Football, 13 247 paris 2012-2025 : 0,93 puis 0,81 sur la période de vérification ; ramené à 0,6 car les bookmakers français n'y sont pas.
@@ -108,6 +108,12 @@ class Api:
     base = "https://api.the-odds-api.com/v4"
     def __init__(self, cle): self.cle = cle; self.reste = None
     def __call__(self, chemin, **p):
+        for essai in range(4):          # la source limite la vitesse : on espace, puis on patiente si elle le demande
+            time.sleep(0.25 if essai == 0 else 2 * essai)
+            try: return self.lire_une_fois(chemin, dict(p))
+            except RuntimeError as e:
+                if "HTTP 429" not in str(e) or essai == 3: raise
+    def lire_une_fois(self, chemin, p):
         p["apiKey"] = self.cle
         try:
             with urllib.request.urlopen(f"{self.base}{chemin}?{urllib.parse.urlencode(p)}", timeout=30) as r:
