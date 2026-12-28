@@ -20,5 +20,10 @@
     "pmu_fr",
     "netbet_fr"
   ],
-  "credits_mois": 500
+  "credits_mois": 500,
+  "temoins": [
+    "onexbet",
+    "marathonbet",
+    "betsson"
+  ]
 }

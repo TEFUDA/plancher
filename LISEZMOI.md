@@ -17,3 +17,8 @@ Le moteur étale ses crédits sur le mois : un crédit lit une compétition chez
 
 ## Vérifier
 `python3 test_moteur.py` lance l'essai complet avec de fausses cotes.
+
+## Ce que le moteur apprend
+- `releves.json` : matchs en cours de suivi. `archive/AAAA-MM.jsonl` : matchs terminés, avec tous les prix, le juste prix au départ et à la clôture, et le résultat quand la source le donne.
+- Trois bookmakers étrangers (`temoins`) servent à apprendre. Le moteur ne parie jamais chez eux.
+- Une nouvelle règle ne remplace l'ancienne que si elle tient sur des matchs récents mis de côté.

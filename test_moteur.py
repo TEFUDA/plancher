@@ -25,24 +25,26 @@ class Faux:
             proche = (e["t"] - s.now).total_seconds() < 3 * 3600
             br = .003 if x[2] == "bon" or proche else .03; bb = .03 if x[2] == "bon" else .003
             mk = lambda k, c: dict(key=k, markets=[dict(key="h2h", last_update=M.iso(s.now), outcomes=[dict(name="A" + i, price=c[0]), dict(name="B" + i, price=c[1])])])
-            out.append(dict(id=i, commence_time=M.iso(e["t"]), home_team="A" + i, away_team="B" + i, bookmakers=[mk("pinnacle", s.cot(e["p"], 1.025, br)), mk("winamax_fr", s.cot(e["p"], 1.05, bb)), mk("betclic_fr", s.cot(e["p"], 1.05, bb))]))
+            out.append(dict(id=i, commence_time=M.iso(e["t"]), home_team="A" + i, away_team="B" + i, bookmakers=[mk("pinnacle", s.cot(e["p"], 1.025, br)), mk("winamax_fr", s.cot(e["p"], 1.05, bb)), mk("betclic_fr", s.cot(e["p"], 1.05, bb)), mk("onexbet", s.cot(e["p"], 1.04, bb))]))
         return out
 fins = []
 for g in range(3):
-    api = Faux(g); e = M.neuf(cfg); O = []; now = D.datetime(2027, 1, 1, tzinfo=D.timezone.utc)
+    api = Faux(g); e = M.neuf(cfg); O = []; RL = {}; FI = []; TF = 0; now = D.datetime(2027, 1, 1, tzinfo=D.timezone.utc)
     for _ in range(30 * 24):
-        api.maj(now); M.passage(e, cfg, api, now, O); now += D.timedelta(hours=1)
+        api.maj(now); M.passage(e, cfg, api, now, O, RL, FI); TF += len(FI); FI.clear(); now += D.timedelta(hours=1)
         eng = sum(p["mise"] for p in e["paris"] if p["etat"] == "ouvert")
         assert e["banque"] - eng >= cfg["plancher"] - 1e-6, (e["banque"], eng)
         json.dumps(e)
+    assert not any(p["book"] in cfg["temoins"] for p in e["paris"])
+    print("matchs archivés", TF, "savoir", {k: (v["matchs"], v["clotures"], v["resultats"], round(v["ll0"] / max(1, v["resultats"]), 3), round(v["ll1"] / max(1, v["resultats"]), 3)) for k, v in e["savoir"].items()}, "recherche", {k: (v["n"], v["beta"]) for k, v in e["recherche"].items()}); assert TF == sum(v["matchs"] for v in e["savoir"].values()) > 500
     ids = [p["match"] for p in e["paris"]]; assert len(ids) == len(set(ids))
     assert abs(cfg["depart"] + sum(p.get("gain", 0) for p in e["paris"]) - e["banque"]) < .02 and api.reste > 0
     fins.append((e["banque"], len(ids), {k: (s.get("n"), s["beta"], s["statut"]) for k, s in e["sports"].items()}, {k: e["labo"].get(k) for k in ("testees", "observations", "seuil", "championnes")}))
 for f in fins: print(f)
 api.maj(now); M.diagnostic(cfg, api, now)
 # régime gratuit : le budget doit tenir le mois
-api = Faux(99, 500); e = M.neuf(cfg); O = []; now = D.datetime(2027, 1, 1, tzinfo=D.timezone.utc)
-while now.month == 1: api.maj(now); M.passage(e, cfg, api, now, O); now += D.timedelta(hours=1)
+api = Faux(99, 500); e = M.neuf(cfg); O = []; RL = {}; FI = []; TF = 0; now = D.datetime(2027, 1, 1, tzinfo=D.timezone.utc)
+while now.month == 1: api.maj(now); M.passage(e, cfg, api, now, O, RL, FI); TF += len(FI); FI.clear(); now += D.timedelta(hours=1)
 print("gratuit : crédits restants", api.reste, "paris", len(e["paris"])); assert api.reste >= 0
 # du bruit pur ne doit presque jamais produire une championne
 r = random.Random(5); faux = sum(M.labo([[i, r.choice("abc"), r.choice("xyz"), r.uniform(1.3, 6), r.uniform(0, .1), r.uniform(1, 48), r.gauss(0, .04), f"{i:06d}"] for i in range(1500)])["championnes"] != {} for _ in range(20))
