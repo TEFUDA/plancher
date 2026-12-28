@@ -47,6 +47,13 @@ def mise(cfg, banque, engage, cote, ev, s):
     m = math.floor(m * 10 + 1e-9) / 10
     return m if m >= cfg["mise_min"] else 0.0
 
+def feu(s):
+    """Un sport n'est déclaré prêt pour du réel que si l'avantage est net ET que le compte paper y gagne."""
+    n = s.get("n", 0)
+    if n < 300: return f"{n} paris sur 300"
+    m = s["clv"] / n; e = 1.96 * math.sqrt(max(s["clv2"] / n - m * m, 1e-9) / n)
+    return "avantage non prouvé" if m - e <= 0 else "compte paper négatif" if s.get("gain", 0) <= 0 else "prêt"
+
 def apprendre(s, ev, clv):
     for k, v in (("n", 1), ("clv", clv), ("clv2", clv * clv), ("xy", ev * clv), ("xx", ev * ev)):
         s[k] = s.get(k, 0) + v
@@ -70,7 +77,7 @@ def t_de(x):
 def labo(obs, bannies=()):
     """Apprend sur les 70 % les plus anciens, vérifie sur les 30 % récents. Le seuil monte avec le nombre d'essais."""
     obs = sorted((o for o in obs if o[6] is not None), key=lambda o: o[7])
-    if len(obs) < 200: return {"testees": 0, "observations": len(obs), "championne": None, "podium": []}
+    if len(obs) < 200: return {"testees": 0, "observations": len(obs), "championnes": {}, "podium": []}
     cle = obs[int(len(obs) * .7)][7]; A = [o for o in obs if o[7] < cle]; vus = {o[0] for o in A}
     B = [o for o in obs if o[7] >= cle and o[0] not in vus]; essais = []
     for sp in [None] + sorted({o[1] for o in A}):
@@ -83,11 +90,18 @@ def labo(obs, bannies=()):
                     for h in H_S:
                         r = {"sport": sp, "book": bk, "ev": e, "cote": c, "h": h}; x = serie(r, a2)
                         if len(x) >= 40: essais.append((t_de(x), len(x), statistics.fmean(x), r))
-    K = max(1, len(essais)); seuil = statistics.NormalDist().inv_cdf(1 - .05 / K); podium = []
-    for t, n, m, r in sorted((e for e in essais if e[2] > 0 and e[3] not in bannies), key=lambda e: -e[2] * math.sqrt(e[1]) * min(1, e[0] / seuil))[:5]:
+    K = max(1, len(essais)); seuil = statistics.NormalDist().inv_cdf(1 - .05 / K); podium = []; champs = {}
+    note = lambda e: -e[2] * math.sqrt(e[1]) * min(1, e[0] / seuil)
+    def verifier(t, n, m, r):
         y = serie(r, B); ok = t > seuil and len(y) >= 20 and t_de(y) > 1.64
-        podium.append({"regle": r, "n": n, "cloture": round(m, 4), "t": round(t, 2), "n_verif": len(y), "cloture_verif": round(statistics.fmean(y), 4) if y else None, "ok": ok})
-    return {"testees": K, "observations": len(obs), "seuil": round(seuil, 2), "podium": podium, "championne": next((p["regle"] for p in podium if p["ok"]), None)}
+        return {"regle": r, "n": n, "cloture": round(m, 4), "t": round(t, 2), "n_verif": len(y), "cloture_verif": round(statistics.fmean(y), 4) if y else None, "ok": ok}
+    bons = sorted((e for e in essais if e[2] > 0 and e[3] not in bannies), key=note)
+    # une championne par sport ; "*" sert aux sports qui n'ont pas encore la leur
+    for sp in {e[3]["sport"] for e in bons}:
+        v = next((v for v in (verifier(*e) for e in [e for e in bons if e[3]["sport"] == sp][:5]) if v["ok"]), None)
+        if v: champs[sp or "*"] = v["regle"]
+    podium = [verifier(*e) for e in bons[:5]]
+    return {"testees": K, "observations": len(obs), "seuil": round(seuil, 2), "podium": podium, "championnes": champs}
 
 # ------------------------------------------------------------ source de cotes
 class Api:
@@ -140,7 +154,7 @@ def analyser(etat, cfg, ev, ligue, groupe, now, obs):
         if p["etat"] == "ouvert" and p["choix"] in juste and iso(now) > p["pris"]:
             p["cloture"] = round(p["cote"] * juste[p["choix"]] - 1, 5); p["cloture_min"] = int((debut - now).total_seconds() / 60)
     if debut < now + D.timedelta(minutes=3) or (maj and now - lire(maj) > D.timedelta(minutes=20)): return False
-    champ = etat["labo"].get("championne"); vu = any(o[0] == ev["id"] for o in obs); h = round((debut - now).total_seconds() / 3600, 1)
+    ch = etat["labo"].get("championnes", {}); cc = groupe if groupe in ch else "*" if "*" in ch else None; champ = ch.get(cc); vu = any(o[0] == ev["id"] for o in obs); h = round((debut - now).total_seconds() / 3600, 1)
     best = None; offres = {}
     for b in ev["bookmakers"]:
         if b["key"] not in cfg["bookmakers"]: continue
@@ -158,7 +172,7 @@ def analyser(etat, cfg, ev, ligue, groupe, now, obs):
     engage = sum(p["mise"] for p in etat["paris"] if p["etat"] == "ouvert")
     etat["paris"].append({"match": ev["id"], "ligue": ligue, "sport": groupe, "affiche": f'{ev["home_team"]} - {ev["away_team"]}',
         "debut": ev["commence_time"], "pris": iso(now), "choix": nom, "cote": c, "book": bk, "ref": ref, "ev": round(e, 5),
-        "p": round(juste[nom], 5), "mise": mise(cfg, etat["banque"], engage, c, e, s), "etat": "ouvert", "cloture": None, "championne": bool(champ)})
+        "p": round(juste[nom], 5), "mise": mise(cfg, etat["banque"], engage, c, e, s), "etat": "ouvert", "cloture": None, "championne": cc})
     return True
 
 def regler(etat, p, gagne, now):
@@ -173,11 +187,12 @@ def passage(etat, cfg, api, now, obs):
     if etat["labo"].get("jour") != str(now.date()):
         obs[:] = [o for o in obs if o[9] <= 180 or lire(o[7]) > now - D.timedelta(days=4)][-12000:]
         faits = [o[:8] for o in obs if o[9] <= 180 and lire(o[7]) + D.timedelta(hours=o[5]) < now]
-        L = etat["labo"]; suivi = L.get("suivi", {}); ban = L.get("bannies", [])
-        if L.get("championne") and statut(suivi) == "coupé": ban = (ban + [L["championne"]])[-50:]; L["championne"] = None
-        r = labo(faits, ban)
-        if L.get("championne"): r["championne"] = L["championne"]        # elle garde sa place tant que ses paris réels la confirment
-        elif r["championne"]: suivi = {}
+        L = etat["labo"]; suivi = L.get("suivi", {}); ban = L.get("bannies", []); tient = {}
+        for k, regle in L.get("championnes", {}).items():
+            if statut(suivi.get(k, {})) == "coupé": ban = (ban + [regle])[-50:]
+            else: tient[k] = regle                                     # garde sa place tant que ses paris la confirment
+        r = labo(faits, ban); r["championnes"] = {**r["championnes"], **tient}
+        suivi = {k: suivi[k] for k in tient if k in suivi}
         etat["labo"] = dict(r, jour=str(now.date()), suivi=suivi, bannies=ban)
     # 1. apprentissage : dès le coup d'envoi, sans attendre le score (la clôture est un signal bien moins bruité)
     for p in etat["paris"]:
@@ -185,7 +200,7 @@ def passage(etat, cfg, api, now, obs):
             p["appris"] = True
             if p["cloture"] is not None and p.get("cloture_min", 9999) <= 180:
                 apprendre(etat["sports"].setdefault(p["sport"], {"prior": a_priori(p["sport"])}), p["ev"], p["cloture"])
-                if p.get("championne") and etat["labo"].get("championne"): apprendre(etat["labo"]["suivi"], p["ev"], p["cloture"])
+                if p.get("championne") in etat["labo"].get("championnes", {}): apprendre(etat["labo"]["suivi"].setdefault(p["championne"], {}), p["ev"], p["cloture"])
     actifs = {s["key"]: s for s in api("/sports") if s.get("active") and not s.get("has_outrights")}
     # 2. budget : crédits restants étalés jusqu'à la fin du mois
     fin = (now.replace(day=1, hour=0, minute=0, second=0, microsecond=0) + D.timedelta(days=32)).replace(day=1)
@@ -239,7 +254,10 @@ def passage(etat, cfg, api, now, obs):
             if analyser(etat, cfg, ev, k, actifs[k].get("group", k), now, obs): trouves += 1; L["trouves"] = L.get("trouves", 0) + 1
             if len(etat["paris"]) > avant: etat["paris"][-1]["nul"] = any("Draw" in (cotes_h2h(b)[0] or {}) for b in ev["bookmakers"])
     etat.update(jetons=round(jetons, 3), dernier=iso(now), reste=api.reste, passages=etat["passages"] + 1)
-    for s in etat["sports"].values(): s["beta"] = round(beta(s), 3); s["statut"] = statut(s)
+    for k, s in etat["sports"].items():
+        q = [p for p in etat["paris"] if p["sport"] == k and p["mise"] and p["etat"] in ("gagne", "perdu")]
+        s["regles"] = len(q); s["mises"] = round(sum(p["mise"] for p in q), 2); s["gain"] = round(sum(p["gain"] for p in q), 2)
+    for s in etat["sports"].values(): s["beta"] = round(beta(s), 3); s["statut"] = statut(s); s["feu"] = feu(s)
     etat["journal"] = ([{"t": iso(now), "lues": lus, "trouves": trouves, "erreurs": j[:5]}] + etat["journal"])[:50]
     return etat
 

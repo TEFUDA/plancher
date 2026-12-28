@@ -37,7 +37,7 @@ for g in range(3):
         json.dumps(e)
     ids = [p["match"] for p in e["paris"]]; assert len(ids) == len(set(ids))
     assert abs(cfg["depart"] + sum(p.get("gain", 0) for p in e["paris"]) - e["banque"]) < .02 and api.reste > 0
-    fins.append((e["banque"], len(ids), {k: (s.get("n"), s["beta"], s["statut"]) for k, s in e["sports"].items()}, {k: e["labo"].get(k) for k in ("testees", "observations", "seuil", "championne")}))
+    fins.append((e["banque"], len(ids), {k: (s.get("n"), s["beta"], s["statut"]) for k, s in e["sports"].items()}, {k: e["labo"].get(k) for k in ("testees", "observations", "seuil", "championnes")}))
 for f in fins: print(f)
 api.maj(now); M.diagnostic(cfg, api, now)
 # régime gratuit : le budget doit tenir le mois
@@ -45,7 +45,11 @@ api = Faux(99, 500); e = M.neuf(cfg); O = []; now = D.datetime(2027, 1, 1, tzinf
 while now.month == 1: api.maj(now); M.passage(e, cfg, api, now, O); now += D.timedelta(hours=1)
 print("gratuit : crédits restants", api.reste, "paris", len(e["paris"])); assert api.reste >= 0
 # du bruit pur ne doit presque jamais produire une championne
-r = random.Random(5); faux = sum(M.labo([[i, r.choice("abc"), r.choice("xyz"), r.uniform(1.3, 6), r.uniform(0, .1), r.uniform(1, 48), r.gauss(0, .04), f"{i:06d}"] for i in range(1500)])["championne"] is not None for _ in range(20))
+r = random.Random(5); faux = sum(M.labo([[i, r.choice("abc"), r.choice("xyz"), r.uniform(1.3, 6), r.uniform(0, .1), r.uniform(1, 48), r.gauss(0, .04), f"{i:06d}"] for i in range(1500)])["championnes"] != {} for _ in range(20))
 print("fausses championnes sur 20 essais de bruit :", faux); assert faux <= 1
 assert M.mise(cfg, 35.5, 0, 2, .05, {}) == 0
+# deux sports, chacun avec sa bonne règle : le labo doit trouver les deux séparément
+o = [[i, sp, "x", r.uniform(1.3, 3), e := r.uniform(0, .1), 12, r.gauss(e if sp == "a" else .02, .03), f"{i:06d}"] for i in range(1600) for sp in [r.choice("ab")]]
+c = M.labo(o)["championnes"]; print("par sport :", c); assert {"a", "b"} <= set(c)
+assert M.feu({"n": 400, "clv": 8, "clv2": 1, "gain": 3}) == "prêt" and M.feu({"n": 400, "clv": 8, "clv2": 1, "gain": -3}) != "prêt" and M.feu({"n": 20}) == "20 paris sur 300"
 print("OK")
