@@ -6,6 +6,7 @@ x=x[x.compet.str.contains('winner')&x.deb.notna()&x.r.notna()&(x.cote>1)];g0=np.
 nn=lambda s:set(re.findall('[a-z0-9]+',unicodedata.normalize('NFKD',s).encode('ascii','ignore').decode().lower()))-{'fc','cf','sc','ac','de','club','city','united'}
 f=glob.glob('/home/claude/chasse/donnees/brut/trang*/data/match_result.csv')[0];r=pd.read_csv(f);RS={}
 for q in r.itertuples():RS.setdefault((str(q.date),str(q.time)[:5]),[]).append((nn(str(q.home)),nn(str(q.away)),q.HG,q.AG))
+x['j']=x.deb.dt.date;u=x.groupby(['match','j']).deb.transform('max');x=x[x.deb==u];x=x.sort_values('r').drop_duplicates(['match','j','r','issue','livre_no']);x['compet']=x.groupby(['match','j']).compet.transform('first')
 R=[];nm=tr=0
 for (cp,mt,db),g in x.groupby(['compet','match','deb'],sort=False):
     if '-v-' not in mt:continue
