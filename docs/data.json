@@ -3000,7 +3000,7 @@
 }
 },
 "courbe": [],
-"passages": 11,
+"passages": 12,
 "labo": {
 "testees": 0,
 "observations": 0,
@@ -3010,10 +3010,18 @@
 "suivi": {},
 "bannies": []
 },
-"jetons": 27.102,
-"dernier": "2026-12-29T09:46:20Z",
+"jetons": 29.028,
+"dernier": "2026-12-29T10:03:45Z",
 "reste": 411.0,
 "journal": [
+{
+"t": "2026-12-29T10:03:45Z",
+"lues": 0,
+"trouves": 0,
+"gratuits": 0,
+"ouverts": 0,
+"erreurs": []
+},
 {
 "t": "2026-12-29T09:46:20Z",
 "lues": 0,
@@ -3167,142 +3175,12 @@
 "jour": "2026-12-29",
 "matchs": 1374
 },
-"apisports": {
-"Soccer": {
-"t": "2026-12-29T09:46:20Z",
-"requetes": 28,
-"reste": 99,
-"programme": 311,
-"suivis": 65,
-"erreur": "{'access': 'Your account is suspended, check on https://dashboard.api-football.com.'}",
-"finis": 0
-},
-"Basketball": {
-"t": "2026-12-29T09:46:20Z",
-"requetes": 28,
-"reste": 99,
-"programme": 554,
-"suivis": 48,
-"erreur": "{'access': 'Your account is suspended, check on https://dashboard.api-football.com.'}",
-"finis": 0
-},
-"Ice Hockey": {
-"t": "2026-12-29T09:46:20Z",
-"requetes": 28,
-"reste": 99,
-"programme": 393,
-"suivis": 41,
-"erreur": "{'access': 'Your account is suspended, check on https://dashboard.api-football.com.'}",
-"finis": 0
-},
-"Baseball": {
-"t": "2026-12-29T09:46:20Z",
-"requetes": 16,
-"reste": 72,
-"programme": 38,
-"suivis": 0,
-"erreur": null,
-"finis": 0
-},
-"Handball": {
-"t": "2026-12-29T09:46:20Z",
-"requetes": 24,
-"reste": 50,
-"programme": 46,
-"suivis": 13,
-"erreur": null,
-"finis": 0
-},
-"Rugby": {
-"t": "2026-12-29T09:46:20Z",
-"requetes": 3,
-"reste": 94,
-"programme": 2,
-"suivis": 0,
-"erreur": null,
-"finis": 0
-},
-"Volleyball": {
-"t": "2026-12-29T09:46:20Z",
-"requetes": 28,
-"reste": 99,
-"programme": 101,
-"suivis": 25,
-"erreur": "{'access': 'Your account is suspended, check on https://dashboard.api-football.com.'}",
-"finis": 0
-},
-"Aussie Rules": {
-"t": "2026-12-29T09:46:20Z",
-"requetes": 3,
-"reste": 94,
-"programme": 0,
-"suivis": 0,
-"erreur": null,
-"finis": 0
-}
-},
-"couverts": [
-"Basketball",
-"Handball",
-"Ice Hockey",
-"Soccer",
-"Volleyball"
-],
-"controle": {
-"Soccer": {
-"matchs": 65,
-"pinnacle": 35,
-"bookmakers": 7,
-"marge": 4.5,
-"ecart_max": 7.5,
-"suspects": 0,
-"compares": 31,
-"desaccord": 0.3,
-"gros_desaccords": 0
-},
-"Basketball": {
-"matchs": 48,
-"pinnacle": 8,
-"bookmakers": 0.0,
-"marge": 4.2,
-"ecart_max": 22.6,
-"suspects": 2,
-"compares": 3,
-"desaccord": 0.0,
-"gros_desaccords": 0
-},
-"Ice Hockey": {
-"matchs": 41,
-"pinnacle": 0,
-"bookmakers": 0,
-"marge": 3.9,
-"ecart_max": 3.4,
-"suspects": 0,
-"compares": 13,
-"desaccord": 0.4,
-"gros_desaccords": 0
-},
-"Handball": {
-"matchs": 13,
-"pinnacle": 0,
-"bookmakers": 0,
-"marge": 5.9,
-"ecart_max": 6.3,
-"suspects": 0,
-"compares": 0,
-"desaccord": null,
-"gros_desaccords": 0
-},
-"Volleyball": {
-"matchs": 25,
-"pinnacle": 0,
-"bookmakers": 0,
-"marge": 5.6,
-"ecart_max": 9.7,
-"suspects": 0,
-"compares": 0,
-"desaccord": null,
-"gros_desaccords": 0
-}
+"apisports": {},
+"couverts": [],
+"controle": {},
+"collecte": {
+"t": null,
+"probleme": null,
+"frais": false
 }
 }
