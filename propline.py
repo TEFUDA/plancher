@@ -258,6 +258,8 @@ def cotes(S, api, now, horizon, garde=120, maxi=60, rapide=0):
             for q in (e.get("home_team_id"), e.get("away_team_id")):
                 if q and e["commence_time"] not in Z.get(q, []): Z[q] = sorted(Z.get(q, []) + [e["commence_time"]])[-12:]
         for e in E:
+            try: import carnet, ufc; carnet.noter(S, k, e, now); ufc.lire(S, k, e, now)
+            except Exception as x: err.append(f"carnet ou ufc : {type(x).__name__} {str(x)[:50]}")
             if M.lire(e["commence_time"]) > now + D.timedelta(hours=horizon): continue
             try: import pistes; pistes.lignes(S, k, e, groupe(k), now)
             except Exception as x: err.append(f"lignes : {type(x).__name__} {str(x)[:50]}")

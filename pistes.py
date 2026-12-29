@@ -246,6 +246,9 @@ def regler(S, G, now):
         else: ok = x["rang"] == (0 if a > b else 1)
         y = gain(x, a, b) if ok is None else x["cote"] - 1 if ok else -1.0; ajouter(z(), x, y, now); noter(B, x, y, now); x["ok"] = y > 0; x["y"] = round(y, 3)
         if x.get("vu", 0) >= 4: ajouter(B["bilan"].setdefault("tient " + x["piste"], {}), x, y, now)          # la cote était encore là quelques minutes plus tard
+        if x["piste"].startswith("retard "):                              # tranches choisies d'avance le 29/12/2026 : gros écart, coupes
+            if x["ecart"] >= .05: ajouter(B["bilan"].setdefault("tranche gros écart", {}), x, y, now)
+            if any(c in x["ligue"] for c in ("cup", "copa", "coppa", "coupe", "pokal")): ajouter(B["bilan"].setdefault("tranche coupes", {}), x, y, now)
         if x.get("rep") == "oui": ajouter(B["bilan"].setdefault("trouvée " + x["piste"], {}), x, y, now)
         B.setdefault("clos", []).append({c: v for c, v in x.items() if c != "suite" or x["piste"] == "absences"}); del B["ouverts"][k]
     B["clos"] = B.get("clos", [])[-8000:]; vieux = M.iso(now - D.timedelta(days=5)); S["finals"] = {k: v for k, v in S.get("finals", {}).items() if v[2] > vieux}
@@ -267,6 +270,8 @@ def tic(S, api, now, garde=150):
         if api.reste is not None and api.reste < (90 if f is joueurs.regler else garde): continue
         try: f(S, api, now)
         except Exception as e: err.append(f"piste {f.__name__} : {type(e).__name__} {str(e)[:60]}")
+    try: import carnet; carnet.clore(S, now)
+    except Exception as e: err.append(f"carnet : {type(e).__name__} {str(e)[:50]}")
     try: A = B.setdefault("alertes", {}); alerte.bienvenue(A); alerte.reponses(A, B["ouverts"], now)
     except Exception as e: err.append(f"alerte : {type(e).__name__}")
     vieux = M.iso(now - D.timedelta(days=5)); B["vus"] = {k: t for k, t in B["vus"].items() if t > vieux}; B["total"] = {k: v for k, v in B["total"].items() if v[1] > vieux}; B["prolong"] = {k: v for k, v in B["prolong"].items() if k > vieux[:10]}
@@ -275,8 +280,9 @@ def tic(S, api, now, garde=150):
 def resume(S):
     B = base(S); R = {}
     for n in NOMS: z = dict(B["bilan"].get(n, {"n": 0})); z["ouverts"] = sum(x["piste"] == n for x in B["ouverts"].values()); R[n] = z
-    for n in ("meneurs", "lignes", "lignesfr", "retard", "france", "tient", "trouvée"): R[n] = {k: {**B["bilan"].get(k, {}), "ouverts": sum(x["piste"] == k for x in B["ouverts"].values())} for k in sorted({x["piste"] for x in B["ouverts"].values()} | set(B["bilan"])) if k.startswith(n + " ")}
+    for n in ("meneurs", "lignes", "lignesfr", "retard", "france", "tient", "trouvée", "tranche"): R[n] = {k: {**B["bilan"].get(k, {}), "ouverts": sum(x["piste"] == k for x in B["ouverts"].values())} for k in sorted({x["piste"] for x in B["ouverts"].values()} | set(B["bilan"])) if k.startswith(n + " ")}
     L = [v for v in B.get("livres", {}).values() if v.get("clv_n", 0) >= 20]; R["monde"] = {"livres": len(B.get("livres", {})), "juges": len(L), "battent": sum(v["clv"] > 0 for v in L)}
+    import carnet, ufc; R["carnet"] = carnet.resume(S); R["ufc"] = {**B["bilan"].get("ufc modèle", {}), "ouverts": sum(x["piste"] == "ufc modèle" for x in B["ouverts"].values()), **ufc.resume(B, D.datetime.now(D.timezone.utc))}
     import joueurs; R["joueurs"] = joueurs.resume(B)
     R["alertes"] = alerte.resume(B.get("alertes", {}))
     R["reperes"] = {"blesses": len(B["bless"] or {}), "prolongations": sum(map(len, B["prolong"].values())) // 2, "mots": B["mots"]}; return R

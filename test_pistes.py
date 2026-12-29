@@ -79,3 +79,14 @@ S8 = {"comp": {"basketball_nba": {"prochains": [iso(t0 + D.timedelta(hours=2))]}
 assert Jo.lire(S8, aj, t0 + D.timedelta(minutes=5)) == 0; vuj[0] = t0 + D.timedelta(minutes=31); Jo.lire(S8, aj, vuj[0]); assert x8["vu"] == 31; aj.moi = (1.9, 1.9); vuj[0] = t0 + D.timedelta(minutes=62); Jo.lire(S8, aj, vuj[0]); assert x8["fini"] == 62
 Jo.regler(S8, aj, t0 + D.timedelta(hours=3)); assert not x8.get("fin"); Jo.regler(S8, aj, t0 + D.timedelta(hours=7)); B8 = Z.base(S8); assert abs(B8["bilan"]["joueurs NBA player_points"]["gain"] - 1.12) < .001 and B8["bilan"]["tient joueurs"]["n"] == 1, B8["bilan"]
 assert Z.resume(S8)["joueurs"]["joueurs NBA player_points"]["n"] == 1; Jo.regler(S8, aj, t0 + D.timedelta(hours=9)); assert B8["bilan"]["joueurs NBA player_points"]["n"] == 1; vuj[0] = t0 - D.timedelta(hours=1); assert not any(Jo.paires(jeuj("", (2.12, 1.7))[0], {"player_points"}, t0)[0].values()); print("joueurs : tout est bon")
+
+import ufc as U, carnet as Ca
+def comb(moi, n=6, h=60): return {"id": "77", "home_team": moi[0], "away_team": moi[1], "commence_time": iso(t0 + D.timedelta(hours=h)), "live": False, "bookmakers": [{"key": f"l{j}", "markets": [{"key": "h2h", "outcomes": [{"side": s_, "name": x_, "price": am(c_), "last_seen_at": iso(vuj[0])} for s_, x_, c_ in (("home", moi[0], 1.9 + j * .01), ("away", moi[1], 1.92))]}]} for j in range(n)]}
+FU = U.fiches()["combattants"]; ks = sorted(FU, key=lambda k: FU[k]["elo"]); faible, fort = FU[ks[0]]["nom"], FU[ks[-1]]["nom"]; vuj[0] = t0
+q1, q2 = U.proba(FU[ks[-1]], FU[ks[0]], .5, t0), U.proba(FU[ks[0]], FU[ks[-1]], .5, t0); assert q1 > .5 and abs(q1 + q2 - 1) < 1e-9
+S9 = {}; U.lire(S9, "mma_ufc", comb((fort, faible)), t0); x9 = Z.base(S9)["ouverts"]["ufc modèle#pl-77|h2h"]; assert x9["rang"] == 0 and abs(x9["cote"] - 1.95) < .01 and x9["choix"] == fort, x9
+U.lire(S9, "mma_ufc", comb((fort, faible)), t0 + D.timedelta(minutes=20)); assert x9["vu"] == 20 and len(Z.base(S9)["ouverts"]) == 1
+S10 = {}; U.lire(S10, "mma_ufc", comb(("Inconnu Total", faible)), t0); assert not Z.base(S10)["ouverts"]; U.lire(S10, "mma_ufc", comb((fort, faible), 2), t0); assert not Z.base(S10)["ouverts"]
+S9["finals"] = {"pl-77": [1, 0, iso(t0)]}; Z.regler(S9, {}, t0 + D.timedelta(hours=70)); assert Z.base(S9)["bilan"]["ufc modèle"]["n"] == 1 and Z.resume(S9)["ufc"]["n"] == 1
+SC = {}; Ca.noter(SC, "mma_ufc", comb((fort, faible), 3), t0); assert len(SC["carnet"]["77"]["o"]) == 3 and "f" not in SC["carnet"]["77"]; vuj[0] = t0 + D.timedelta(hours=58); Ca.noter(SC, "mma_ufc", comb((fort, faible)), vuj[0]); Ca.clore(SC, t0 + D.timedelta(hours=61)); assert not SC["carnet"] and SC["carnet_bilan"]["MMA"]["l0"][0] == 1
+vuj[0] = t0; SD = {}; Ca.noter(SD, "mma_ufc", comb((fort, faible), 12), t0); assert not SD["carnet"]; print("ufc et carnet : tout est bon")
