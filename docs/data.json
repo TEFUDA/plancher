@@ -3000,7 +3000,7 @@
 }
 },
 "courbe": [],
-"passages": 9,
+"passages": 10,
 "labo": {
 "testees": 0,
 "observations": 0,
@@ -3010,10 +3010,18 @@
 "suivi": {},
 "bannies": []
 },
-"jetons": 24.405,
-"dernier": "2026-12-29T09:21:48Z",
+"jetons": 26.159,
+"dernier": "2026-12-29T09:37:46Z",
 "reste": 411.0,
 "journal": [
+{
+"t": "2026-12-29T09:37:46Z",
+"lues": 0,
+"trouves": 0,
+"gratuits": 0,
+"ouverts": 0,
+"erreurs": []
+},
 {
 "t": "2026-12-29T09:21:48Z",
 "lues": 0,
@@ -3150,5 +3158,86 @@
 "vus": "2026-12-28nfl-2026_16_NYG_DET",
 "jour": "2026-12-29",
 "matchs": 1374
+},
+"apisports": {
+"Soccer": {
+"t": "2026-12-29T09:37:46Z",
+"requetes": 7,
+"reste": 96,
+"programme": 311,
+"suivis": 30,
+"erreur": "{'plan': 'Free plans are limited to a maximum value of 3 for the Page parameter'}",
+"finis": 0
+},
+"Basketball": {
+"t": "2026-12-29T09:37:46Z",
+"requetes": 45,
+"reste": 64,
+"programme": 554,
+"suivis": 32,
+"erreur": null,
+"finis": 0
+},
+"Ice Hockey": {
+"t": "2026-12-29T09:37:46Z",
+"requetes": 45,
+"reste": 64,
+"programme": 393,
+"suivis": 32,
+"erreur": null,
+"finis": 0
+},
+"Baseball": {
+"t": "2026-12-29T09:37:46Z",
+"requetes": 21,
+"reste": 88,
+"programme": 38,
+"suivis": 0,
+"erreur": null,
+"finis": 0
+},
+"Handball": {
+"t": "2026-12-29T09:37:46Z",
+"requetes": 43,
+"reste": 66,
+"programme": 46,
+"suivis": 13,
+"erreur": null,
+"finis": 0
+},
+"Rugby": {
+"t": "2026-12-29T09:37:46Z",
+"requetes": 3,
+"reste": 99,
+"programme": 2,
+"suivis": 0,
+"erreur": null,
+"finis": 0
+},
+"Volleyball": {
+"t": "2026-12-29T09:37:46Z",
+"requetes": 45,
+"reste": 64,
+"programme": 101,
+"suivis": 24,
+"erreur": null,
+"finis": 0
+},
+"Aussie Rules": {
+"t": "2026-12-29T09:37:46Z",
+"requetes": 3,
+"reste": 99,
+"programme": 0,
+"suivis": 0,
+"erreur": null,
+"finis": 0
 }
+},
+"couverts": [
+"Basketball",
+"Handball",
+"Ice Hockey",
+"Soccer",
+"Volleyball"
+]
 }
