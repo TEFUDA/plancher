@@ -101,21 +101,33 @@ class FauxPL:
         liv = lambda k, P: {"key": k, "markets": [{"key": "h2h", "period": None, "suspended_at": None, "outcomes": [{"name": k + c_, "side": c_, "price": p, "last_seen_at": vu} for c_, p in P]}]}
         if c == "/sports": return [{"key": k, "active": True} for k in ("soccer_epl", "tennis", "horse_racing", "soccer_fa_cup")]
         if "/scores" in c: assert "tennis" not in c and "fa_cup" not in c; return [{"id": 7, "status": "final", "home_score": 2, "away_score": 0}] if FauxPL.fini else [{"id": 99, "status": "final", "home_score": 1, "away_score": 1}]
+        if "tennis" in c and "/odds" not in c or c.endswith(("fa_cup/standings", "fa_cup/injuries", "fa_cup/splits")): raise RuntimeError("PropLine : HTTP 404")
+        if c.endswith("standings"): return {"teams": [{"team_id": "a", "abbreviation": "HUL", "games_played": 10, "points": 24, "points_for": 20, "points_against": 10}, {"team_id": "b", "abbreviation": "LEE", "games_played": 10, "points": 9, "points_for": 10, "points_against": 16}]}
+        if c.endswith("injuries"): return {"players": [{"team_abbr": "LEE", "status_code": "out"}] * 3 + [{"team_abbr": "HUL", "status_code": "questionable"}]}
+        if c.endswith("splits"): return {"games": [{"event_id": "7", "markets": {"moneyline": [{"side": "home", "bets_pct": 40, "handle_pct": 65}, {"side": "away", "bets_pct": 60, "handle_pct": 35}], "total": []}}]}
         if FauxPL.fini or "horse" in c: return []
+        L_ = lambda k, m, p, o, u: {"key": k, "markets": [{"key": m, "outcomes": [{"name": "Over" if m == "totals" else "zz", "side": None if m == "totals" else "home", "point": p, "price": o, "last_seen_at": vu}, {"name": "Under" if m == "totals" else "yy", "side": None if m == "totals" else "away", "point": p if m == "totals" else -p, "price": u, "last_seen_at": vu}]}]}
         d = "2026-12-29T20:00:00Z"
         if "tennis" in c: return [{"id": 8, "home_team": "X Un", "away_team": "Y Deux", "commence_time": d, "bookmakers": [liv("pinnacle", [("home", -105), ("away", -105)]), liv("betclic", [("home", 110), ("away", -140)])]}]
         i = 7 if "epl" in c else 9
-        return [{"id": i, "home_team": "Hull%d" % i, "away_team": "Leeds%d" % i, "commence_time": d, "bookmakers": [liv("pinnacle", [("home", 100), ("draw", 250), ("away", 290)]), liv("winamax", [("home", 112), ("draw", 240), ("away", 250)]), liv("fliff", [("home", 900), ("draw", 240), ("away", 250)])]}]
+        return [{"id": i, "home_team": "Hull%d" % i, "away_team": "Leeds%d" % i, "home_team_id": "a", "away_team_id": "b", "commence_time": d, "bookmakers": [L_("pinnacle", "totals", 2.5, -105, -105), L_("winamax", "totals", 2.5, -110, -110), L_("pinnacle", "totals", 2.25, -130, 110), L_("pinnacle", "spreads", -.5, 102, -115), L_("onexbet", "spreads", -.5, 100, -115), liv("kalshi", [("home", 110), ("draw", 250), ("away", 250)]), liv("unibet", [("home", 100), ("draw", 240), ("away", 280)]), liv("pinnacle", [("home", 100), ("draw", 250), ("away", 290)]), liv("winamax", [("home", 112), ("draw", 240), ("away", 250)]), liv("fliff", [("home", 900), ("draw", 240), ("away", 250)])]}]
 class FauxOA:
     reste = 0
     def __call__(s, c, **p): return []
 assert PL.decimale(360) == 4.6 and PL.decimale(-150) == 1.6667
-sp_ = {"comp": {"soccer_epl": {"finaux": 3}, "tennis": {"finaux": 3}}}; ep = M.neuf(cfg); op, rp, fp_ = [], {}, []
-M.passage(ep, cfg, FauxOA(), np_, op, rp, fp_, pl=(sp_, FauxPL()))
-assert set(rp) == {"pl-7", "pl-8", "pl-9"} and set(rp["pl-7"]["prix"]) == {"winamax_fr"}, rp
+cp_ = {}; sp_ = {"comp": {"soccer_epl": {"finaux": 3}, "tennis": {"finaux": 3}}}; ep = M.neuf(cfg); op, rp, fp_ = [], {}, []
+M.passage(ep, cfg, FauxOA(), np_, op, rp, fp_, pl=(sp_, FauxPL(), cp_))
+V7 = rp["pl-7"]["f"]["Hull7"]; assert V7[2:8] == [40, 25, 3, .5, 4, 8.0] and len(V7) == 10 and V7[0] is not None and V7[1] < 0, V7
+assert rp["pl-7|total2.5"]["eq"] == ["Plus de 2.5", "Moins de 2.5"] and rp["pl-7|total2.5"]["sport"] == "Soccer Totaux" and rp["pl-7|hand-0.5"]["eq"] == ["Hull7 -0.5", "Leeds7 +0.5"]
+assert set(rp) == {"pl-7", "pl-8", "pl-9", "pl-7|total2.5", "pl-7|hand-0.5", "pl-9|total2.5", "pl-9|hand-0.5"} and set(rp["pl-7"]["prix"]) == {"winamax_fr"}, rp
 assert [p["match"] for p in ep["paris"]] == ["pl-7"] and ep["paris"][0]["choix"] == "Hull7" and ep["paris"][0]["nul"], ep["paris"]     # ni tennis, ni coupe
-FauxPL.t = np_ + D_.timedelta(hours=7); M.passage(ep, cfg, FauxOA(), FauxPL.t, op, rp, fp_, pl=(sp_, FauxPL())); assert rp["pl-7"]["min1"] == 60 and ep["paris"][0]["cloture"] is not None
+FauxPL.t = np_ + D_.timedelta(hours=7); M.passage(ep, cfg, FauxOA(), FauxPL.t, op, rp, fp_, pl=(sp_, FauxPL(), cp_)); assert rp["pl-7"]["min1"] == 60 and ep["paris"][0]["cloture"] is not None
 FauxPL.t = np_ + D_.timedelta(hours=12); FauxPL.fini = True; sp_["comp"]["soccer_epl"].pop("score", None)
-M.passage(ep, cfg, FauxOA(), FauxPL.t, op, rp, fp_, pl=(sp_, FauxPL())); assert ep["paris"][0]["etat"] == "gagne" and [x["id"] for x in fp_] == ["pl-7"] and "pl-7" not in rp
+M.passage(ep, cfg, FauxOA(), FauxPL.t, op, rp, fp_, pl=(sp_, FauxPL(), cp_)); assert ep["paris"][0]["etat"] == "gagne" and {x["id"]: x["res"] for x in fp_} == {"pl-7": "Hull7", "pl-7|total2.5": "Moins de 2.5", "pl-7|hand-0.5": "Hull7 -0.5"} and "pl-7" not in rp
 assert PL.double({"commence_time": "2026-12-29T20:30:00Z", "home_team": "Hull9", "away_team": "Leeds9"}, rp, False) and not PL.double({"commence_time": "2026-12-29T20:30:00Z", "home_team": "Hull9", "away_team": "Leeds9"}, rp, True)
 print("PropLine OK")
+assert "pl-7" not in cp_ and len(cp_["pl-9"]["n0"]) == 4 and ep["livres"]["Soccer"]["winamax"][3] == 1 and fp_[0]["livres"]["pin"], (cp_, ep["livres"])
+assert M_T.lire(M_T.DD, "Soccer Infos", dict)["matchs"] == 1 and M_T.lire(M_T.DD, "Soccer Totaux", dict)["matchs"] == 1
+x_ = {"sport": "z Infos", "ligue": "z", "eq": ["A", "B"], "p0": {"A": .5, "B": .5}, "prix": {"onexbet": {"A": 2.1, "B": 1.9}}, "res": "A", "f": {"A": [.01, None, 40, 25, 3, .5, 6, 8.0, .01, 1], "B": [-.01, None, 60, -25, -3, -.5, 6, 8.0, .01, -1]}}
+base_ = [0, 0, .01, .1, 1, 3, .02] + [None] * 8; E_ = {}; M_T.jouer([base_ + [[[4, 1, 2]]], base_ + [[[4, 1, 4]]], base_ + [[[1, 1, 0]]], base_ + [[[3, 1, 15], [2, -1, 50]]]], E_, x_, cfg); assert set(E_) == {"0", "3"}, E_
+print("Infos OK")

@@ -4,7 +4,7 @@
 Un passage : lire les cotes -> retirer la marge du bookmaker de référence -> repérer les cotes décalées
 -> parier en paper -> relever la cote de clôture -> régler -> apprendre. Bibliothèque standard seulement.
 """
-import datetime as D, json, math, os, statistics, sys, time, urllib.error, urllib.parse, urllib.request
+import gzip, datetime as D, json, math, os, statistics, sys, time, urllib.error, urllib.parse, urllib.request
 ICI = os.path.dirname(os.path.abspath(__file__)); ETAT = os.path.join(ICI, "docs", "data.json"); OBS = os.path.join(ICI, "prive", "observations.json"); REL = os.path.join(ICI, "prive", "releves.json"); ARCH = os.path.join(ICI, "prive", "archive")
 # Part de l'écart affiché qui survit à la clôture, avant d'avoir vu un seul pari en direct.
 # Football, 13 247 paris 2012-2025 : 0,93 puis 0,81 sur la période de vérification ; ramené à 0,6 car les bookmakers français n'y sont pas.
@@ -23,7 +23,7 @@ def sans_marge(cotes):
         else: haut = k
     return [x ** k for x in q]
 
-def a_priori(sport): return next((v for k, v in A_PRIORI.items() if sport.lower().startswith(k)), DEFAUT)
+def a_priori(sport): return DEFAUT if sport.endswith((" Totaux", " Handicap")) else next((v for k, v in A_PRIORI.items() if sport.lower().startswith(k)), DEFAUT)
 
 def depart_de(etat, sport):
     """Fiabilité de départ : celle mesurée chez les témoins dès 50 matchs, sinon celle de l'historique."""
@@ -210,10 +210,10 @@ def analyser(etat, cfg, ev, ligue, groupe, now, obs, rel):
                 if b["key"] in cfg["bookmakers"] and (valide(champ, ob) if champ else e > cfg["ev_min"] and c <= cfg["cote_max"]) and (best is None or e > best[0]): best = (e, nom, c, b["key"])
     if not vu: obs.extend(offres.values())
     if deja: return False
-    if not best: return False
+    if not best or any(p["etat"] == "ouvert" and p["match"].split("|")[0] == ev["id"].split("|")[0] for p in etat["paris"]): return False      # un seul pari par match, tous types confondus
     e, nom, c, bk = best; s = etat["sports"].setdefault(groupe, {}); s["prior"] = depart_de(etat, groupe)
     engage = sum(p["mise"] for p in etat["paris"] if p["etat"] == "ouvert")
-    etat["paris"].append({"match": ev["id"], "ligue": ligue, "sport": groupe, "affiche": f'{ev["home_team"]} - {ev["away_team"]}',
+    etat["paris"].append({"match": ev["id"], "ligue": ligue, "sport": groupe, "affiche": ev.get("affiche") or f'{ev["home_team"]} - {ev["away_team"]}',
         "debut": ev["commence_time"], "pris": iso(now), "choix": nom, "cote": c, "book": bk, "ref": ref, "ev": round(e, 5),
         "p": round(juste[nom], 5), "mise": mise(cfg, etat["banque"], engage, c, e, s), "etat": "ouvert", "cloture": None, "championne": cc})
     return True
@@ -225,7 +225,7 @@ def regler(etat, p, gagne, now):
     if p["mise"] and gagne is not None: etat["courbe"].append([iso(now), etat["banque"]])
 
 def passage(etat, cfg, api, now, obs, rel, finis, plus=(), pl=None):
-    """pl : (état privé, client) de PropLine, ou rien."""
+    """pl : (état privé, client, carnet des cotes) de PropLine, ou rien."""
     j = []; etat.setdefault("labo", {}); rech = etat.setdefault("recherche", {}); savoir = etat.setdefault("savoir", {}); jour = str(now.date())
     # 0. labo : une fois par jour, sur les observations dont la clôture est connue
     if etat["labo"].get("jour") != str(now.date()):
@@ -302,6 +302,11 @@ def passage(etat, cfg, api, now, obs, rel, finis, plus=(), pl=None):
             if p["etat"] == "ouvert" and now - lire(p["debut"]) > D.timedelta(days=3): regler(etat, p, None, now)
     # matchs terminés : comptés dans le savoir, puis rangés dans l'archive
     for i in [i for i, x in rel.items() if now - lire(x["debut"]) > (D.timedelta(hours=3) if x["res"] else D.timedelta(days=2.5))]: finis.append({"id": i, **rel.pop(i)})
+    if pl:
+        import propline
+        for x in finis:
+            c = pl[2].pop(x["id"], None)
+            if c: propline.noter(etat.setdefault("livres", {}), x, c); x["livres"] = c
     B = bilan(finis); ajouter(savoir, B)
     import tournoi as T
     if isinstance(api, Api):
@@ -309,7 +314,7 @@ def passage(etat, cfg, api, now, obs, rel, finis, plus=(), pl=None):
         try: libres = ouvert.jouer(etat, cfg, jour, T)
         except Exception as e: libres = 0; j.append("données ouvertes : " + type(e).__name__)
     else: libres = 0
-    etat.setdefault("tournoi", {}).update(T.passer(finis + list(plus), {**cfg, "couverts": etat.get("couverts", [])}, jour))
+    etat.setdefault("tournoi", {}).update(T.passer(finis + [{**x, "sport": x["sport"] + " Infos"} for x in finis if x.get("f") and x["ligne"][0] == "h2h"] + list(plus), {**cfg, "couverts": etat.get("couverts", [])}, jour))
     jx = etat.setdefault("jours", {}).setdefault(jour, {"lus": 0, "termines": 0, "clotures": 0, "ecarts": 0})
     jx["termines"] += len(finis); jx["clotures"] += sum(b["clotures"] for b in B.values()); jx["ecarts"] += len(M_)
     for k in sorted(etat["jours"])[:-60]: del etat["jours"][k]
@@ -323,16 +328,18 @@ def passage(etat, cfg, api, now, obs, rel, finis, plus=(), pl=None):
         try: E = propline.cotes(pl[0], pl[1], now, cfg["horizon_h"])
         except RuntimeError as e: E = []; j.append(str(e))
         for lg, gr, juge, ev in E:
-            if ev["id"] not in rel and propline.double(ev, rel, True): continue
+            if ev["ligne"][0] == "h2h" and ev["id"] not in rel and propline.double(ev, rel, True): continue
             nr = len(rel); avant = len(etat["paris"])
             if analyser(etat, cfg if juge else muet, ev, lg, gr, now, obs, rel): trouves += 1
+            if ev["id"] in rel: propline.suivre(pl[2], ev, now)
+            if len(rel) > nr: rel[ev["id"]].update(ligne=ev["ligne"], affiche=ev["affiche"], **({"f": ev["f"]} if ev["f"] else {}))
             jx["propline"] += len(rel) - nr; jx["lus"] += len(rel) - nr
             if len(etat["paris"]) > avant: etat["paris"][-1]["nul"] = any("Draw" in (cotes_h2h(b)[0] or {}) for b in ev["bookmakers"])
         P = {}
         for i, x in rel.items():
             if i.startswith("pl-"):
-                q = P.setdefault(x["sport"], [0, 0, 0]); q[0] += 1; q[1] += any(k.endswith("_fr") for k in x["prix"]); q[2] += propline.juge(pl[0], x["ligue"][3:])
-        etat["propline"] = {"t": iso(now), "reste": pl[1].reste, "requetes": pl[1].n, "sports": {k: {"suivis": v[0], "cotes_fr": v[1], "resultats": v[2]} for k, v in sorted(P.items())}, "erreurs": pl[0].get("erreurs", [])}
+                q = P.setdefault(x["sport"], [0, 0, 0]); q[0] += 1; q[1] += any(k.endswith("_fr") for k in x["prix"]); q[2] += propline.juge(pl[0], x["ligue"][3:], x.get("ligne", ["h2h"])[0] != "h2h")
+        etat["propline"] = {"t": iso(now), "reste": pl[1].reste, "requetes": pl[1].n, "bookmakers": len({b for c in pl[2].values() for b in c["n1"]}), "cotes": sum(len(o) for c in pl[2].values() for o in c["n1"].values()), "infos": sum(any(None not in v[2:6] for v in x["f"].values()) for x in rel.values() if x.get("f")), "sports": {k: {"suivis": v[0], "cotes_fr": v[1], "resultats": v[2]} for k, v in sorted(P.items())}, "erreurs": pl[0].get("erreurs", [])}
     # 4. choix des compétitions : clôtures imminentes d'abord, puis celles qui apportent le plus de matchs nouveaux
     urgent = {p["ligue"] for p in etat["paris"] if p["etat"] == "ouvert" and now < lire(p["debut"]) < now + D.timedelta(minutes=60)
               and p.get("cloture_min", 9999) > 60}
@@ -418,7 +425,7 @@ def main():
     if rel is None: rel = ouvre(os.path.join(ICI, "releves.json"), {})
     if not os.path.exists(ARCH) and os.path.isdir(os.path.join(ICI, "archive")): import shutil; shutil.copytree(os.path.join(ICI, "archive"), ARCH)
     c3 = os.environ.get("PROPLINE_API_KEY", "").strip()
-    import propline; pl = (sp, propline.Api(c3)) if c3 else None
+    import propline; fc = os.path.join(PR, "livres.json"); carnet = ouvre(fc, {}); pl = (sp, propline.Api(c3), carnet) if c3 else None
     now = D.datetime.now(D.timezone.utc).replace(microsecond=0)
     # collecte API-Sports : elle tourne sur l'ordinateur de Loïc (collecteur.py) ; ici, on lit seulement son résumé
     f2 = os.path.join(ICI, "docs", "collecte.json"); c = json.load(open(f2, encoding="utf-8")) if os.path.exists(f2) else {}
@@ -429,9 +436,9 @@ def main():
     if finis:
         os.makedirs(ARCH, exist_ok=True)
         for x in finis:
-            with open(os.path.join(ARCH, x["debut"][:7] + ".jsonl"), "a", encoding="utf-8") as g: g.write(json.dumps(x, ensure_ascii=False) + "\n")
+            with gzip.open(os.path.join(ARCH, x["debut"][:7] + ".jsonl.gz"), "at", encoding="utf-8") as g: g.write(json.dumps(x, ensure_ascii=False) + "\n")
     lignes = lambda x: "[" + ",\n".join(json.dumps(o, ensure_ascii=False) for o in x) + "]"
-    for f, t in ((OBS, lignes(obs)), (REL, json.dumps(rel, ensure_ascii=False, indent=0)), (ETAT, json.dumps(etat, ensure_ascii=False, indent=0)), (fp, json.dumps(sp))):
+    for f, t in ((OBS, lignes(obs)), (REL, json.dumps(rel, ensure_ascii=False, indent=0)), (ETAT, json.dumps(etat, ensure_ascii=False, indent=0)), (fp, json.dumps(sp)), (fc, json.dumps(carnet, separators=(",", ":")))):
         with open(f + ".tmp", "w", encoding="utf-8") as g: g.write(t)
         os.replace(f + ".tmp", f)
     print(json.dumps(etat["journal"][0], ensure_ascii=False), "banque", etat["banque"], "crédits", etat["reste"])

@@ -12,10 +12,17 @@ VIDE = [None, None, None, None, None, None, None, []]
 MINI = 10
 NOUVEAUX = 10000      # modèles tirés au départ dans un sport sans historique
 
-def alea(g, u=None):
+def alea(g, u=None, infos=False):
     while True:
         u_ = g.randrange(2) if u is None else u; e = (-.2 if u_ else -.08) + g.randrange(30) * .005; a, b = g.choice(CM), g.choice(CX)
-        if a < b: return [u_, g.randrange(5), round(e, 3), round(e + .01 + g.randrange(20) * .005, 3), a, b, g.choice(F)] + VIDE
+        if a < b:
+            r = [u_, g.randrange(5), round(e, 3), round(e + .01 + g.randrange(20) * .005, 3), a, b, g.choice(F)] + VIDE
+            return r + [[condition(g) for _ in range(g.choice((1, 1, 2)))]] if infos else r
+
+# Conditions des modèles « infos », évaluées sur ce qui était connu à la première lecture du match. Le rang suit propline.convertir.
+SEUILS = {0: (-.03, -.02, -.01, 0, .01, .02, .03), 1: (-.03, -.02, -.01, 0, .01, .02, .03), 2: (30, 40, 50, 60, 70, 80), 3: (-30, -15, -5, 5, 15, 30), 4: (-4, -2, -1, 1, 2, 4), 5: (-.3, -.15, -.05, .05, .15, .3), 6: (5, 15, 30, 50, 75, 100), 7: (3, 6, 12, 24, 48), 8: (.005, .01, .015, .02, .03), 9: (-3, -1, 1, 3)}
+def condition(g): k = g.randrange(10); return [k, g.choice((1, -1)), g.choice(SEUILS[k])]
+def respecte(C, v): return bool(v) and all(v[k] is not None and s * (v[k] - x) >= 0 for k, s, x in C)
 
 def note(r, s):
     """Rendement moyen estimé : vérification + direct, ramené vers 0 par 150 paris neutres. L'apprentissage ne compte pas, il a servi à choisir."""
@@ -45,7 +52,7 @@ def options(x, cfg, u):
     L = cfg["bookmakers"] if u else cfg["bookmakers"] + cfg["temoins"] + ["ouvert"]; eq = x["eq"]; fav = max(x["p0"], key=x["p0"].get); O = []
     for n, p in x["p0"].items():
         c = max((x["prix"][k][n] for k in L if k in x["prix"]), default=0)
-        if c > 1: O.append((1 if n == eq[0] else 3 if n == eq[1] else 2, c, p * c - 1, n == x["res"], n == fav))
+        if c > 1: O.append((1 if n == eq[0] else 3 if n == eq[1] else 2, c, p * c - 1, n == x["res"], n == fav, (x.get("f") or {}).get(n)))
     return sorted(O, key=lambda o: -o[2])
 
 def jouer(M, E, x, cfg, sortis=()):
@@ -53,8 +60,8 @@ def jouer(M, E, x, cfg, sortis=()):
     OP = (options(x, cfg, 0), options(x, cfg, 1))
     for i, r in enumerate(M):
         if i in sortis: continue
-        for k, c, e, g, f in OP[r[0]]:
-            if r[2] < e <= r[3] and r[4] < c <= r[5] and (r[1] == 0 or r[1] == k or r[1] == 4 and f):
+        for k, c, e, g, f, v in OP[r[0]]:
+            if r[2] < e <= r[3] and r[4] < c <= r[5] and (r[1] == 0 or r[1] == k or r[1] == 4 and f) and (len(r) < 16 or respecte(r[15], v)):
                 s = E.setdefault(str(i), [50.0, 0, 0, 0.0, 0.0]); y = c - 1 if g else -1.0
                 s[0] = round(s[0] + min(r[6] * s[0], .1 * (s[0] - 35), 20) * y, 3); s[1] += 1; s[2] += g; s[3] = round(s[3] + y, 4); s[4] = round(s[4] + y * y, 4)
                 break
@@ -72,7 +79,7 @@ def passer(finis, cfg, jour, semaine=None, seul=None):
         L = par.get(sp, []); g = random.Random(sp)
         D = lire(DD, sp, lambda: {"sport": sp, "matchs": 0, "etat": {}, "jours": [], "sortis": {}, "semaines": [], "semaine": semaine, "neufs": 0})
         if not L and D["semaine"] >= semaine: continue
-        B = lire(DM, sp, lambda: {"sport": sp, "debut": None, "coupe": None, "essayes": NOUVEAUX, "m": [alea(g) for _ in range(NOUVEAUX)]})
+        B = lire(DM, sp, lambda: {"sport": sp, "debut": None, "coupe": None, "essayes": NOUVEAUX, "m": [alea(g, infos=sp.endswith((" Infos", " Totaux", " Handicap")) and (sp.endswith(" Infos") or i % 2 == 0)) for i in range(NOUVEAUX)]})
         if not D["matchs"] and B["coupe"] is None: ecrire(DM, sp, B)
         M, E, X = B["m"], D["etat"], D["sortis"]
         if D["semaine"] < semaine:                # nouvelle semaine : on trie sur ce qui a été joué jusque-là
