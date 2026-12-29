@@ -1,6 +1,8 @@
 {
-  "depart": 50.0,
-  "plancher": 35.0,
+  "depart": 100.0,
+  "apport_mensuel": 100.0,
+  "part_plancher": 0.7,
+  "mise_max": 50.0,
   "ev_min": 0.01,
   "ev_max": 0.1,
   "cote_max": 3.0,

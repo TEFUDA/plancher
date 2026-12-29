@@ -49,7 +49,7 @@ def mise(cfg, banque, engage, cote, ev, s):
     if st == "essai": m *= 0.5
     m = max(m, cfg["mise_min"]) if avantage > 0 else 0
     m = min(m, cfg["part_coussin"] * (banque - cfg["plancher"] - engage))
-    m = math.floor(m * 10 + 1e-9) / 10
+    m = math.floor(min(m, cfg["mise_max"]) * 10 + 1e-9) / 10
     return m if m >= cfg["mise_min"] else 0.0
 
 def feu(s):
@@ -134,7 +134,7 @@ iso = lambda t: t.strftime("%Y-%m-%dT%H:%M:%SZ")
 lire = lambda s: D.datetime.fromisoformat(s.replace("Z", "+00:00"))
 
 def neuf(cfg):
-    return {"mode": "paper", "depart": cfg["depart"], "plancher": cfg["plancher"], "banque": cfg["depart"], "paris": [],
+    return {"mode": "paper", "depart": cfg["depart"], "plancher": round(cfg["depart"] * cfg["part_plancher"], 2), "banque": cfg["depart"], "paris": [],
             "sports": {}, "ligues": {}, "courbe": [], "passages": 0, "labo": {}, "jetons": 3.0, "dernier": None, "reste": None, "journal": []}
 
 def cotes_h2h(bk):
@@ -218,6 +218,17 @@ def analyser(etat, cfg, ev, ligue, groupe, now, obs, rel):
         "p": round(juste[nom], 5), "mise": mise(cfg, etat["banque"], engage, c, e, s), "etat": "ouvert", "cloture": None, "championne": cc})
     return True
 
+def apport(etat, cfg, now):
+    """Versement mensuel de la banque principale. Le plancher suit le total versé. Un versement n'est jamais compté comme un gain."""
+    mois = now.strftime("%Y-%m")
+    if "verse" not in etat:
+        etat["banque"] = round(cfg["depart"] + etat["banque"] - etat["depart"], 2); etat["depart"] = etat["verse"] = cfg["depart"]; etat["mois"] = mois
+    while etat["mois"] < mois:
+        a, m = map(int, etat["mois"].split("-")); etat["mois"] = f"{a + 1}-01" if m == 12 else f"{a}-{m + 1:02d}"
+        etat["banque"] = round(etat["banque"] + cfg["apport_mensuel"], 2); etat["verse"] = round(etat["verse"] + cfg["apport_mensuel"], 2); etat["courbe"].append([iso(now), etat["banque"], cfg["apport_mensuel"]])
+    etat["plancher"] = round(cfg["part_plancher"] * etat["verse"], 2)
+    return {**cfg, "plancher": etat["plancher"]}
+
 def regler(etat, p, gagne, now):
     p["etat"] = "annule" if gagne is None else "gagne" if gagne else "perdu"
     p["gain"] = 0 if gagne is None else round(p["mise"] * (p["cote"] - 1) if gagne else -p["mise"], 2)
@@ -250,7 +261,7 @@ def lire_propline(etat, cfg, pl, now, obs, rel, j, jx, rapide=0):
 
 def passage(etat, cfg, api, now, obs, rel, finis, plus=(), pl=None):
     """pl : (état privé, client, carnet des cotes) de PropLine, ou rien."""
-    j = []; etat.setdefault("labo", {}); rech = etat.setdefault("recherche", {}); savoir = etat.setdefault("savoir", {}); jour = str(now.date())
+    cfg = apport(etat, cfg, now); j = []; etat.setdefault("labo", {}); rech = etat.setdefault("recherche", {}); savoir = etat.setdefault("savoir", {}); jour = str(now.date())
     # 0. labo : une fois par jour, sur les observations dont la clôture est connue
     if etat["labo"].get("jour") != str(now.date()):
         obs[:] = [o for o in obs if o[9] <= 180 or lire(o[7]) > now - D.timedelta(days=4)][-12000:]
@@ -335,6 +346,9 @@ def passage(etat, cfg, api, now, obs, rel, finis, plus=(), pl=None):
     import tournoi as T
     if isinstance(api, Api):
         import ouvert
+        if not etat.get("nfl_apports"):              # la NFL est rejouée depuis 2022 avec les versements mensuels
+            etat["nfl_apports"] = True; etat["ouvert"] = {}; f = os.path.join(T.DD, "American Football.json")
+            if os.path.exists(f): os.remove(f)
         try: libres = ouvert.jouer(etat, cfg, jour, T)
         except Exception as e: libres = 0; j.append("données ouvertes : " + type(e).__name__)
     else: libres = 0
@@ -459,7 +473,7 @@ def main():
         reste = pl[1].reste if pl[1].reste is not None else 300; tranches = max(1, (24 - now.hour - now.minute / 60) * 12)
         n = min(6, int((reste - 200) / tranches + .5)); j = []
         if n < 1: continue
-        lire_propline(etat, cfg, pl, now, obs, rel, j, jx, rapide=n); tours += 1; garder()
+        lire_propline(etat, apport(etat, cfg, now), pl, now, obs, rel, j, jx, rapide=n); tours += 1; garder()
         if j: print(j[:3], flush=True)
     if tours: print("lectures rapides :", tours); bilan_()
     V = etat.get("vitesse", {})

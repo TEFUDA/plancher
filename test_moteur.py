@@ -35,13 +35,13 @@ for g in range(2):
     for _ in range(30 * 24):
         api.maj(now); M.passage(e, cfg, api, now, O, RL, FI); TF += len(FI); FI.clear(); now += D.timedelta(hours=1)
         eng = sum(p["mise"] for p in e["paris"] if p["etat"] == "ouvert")
-        assert e["banque"] - eng >= cfg["plancher"] - 1e-6, (e["banque"], eng)
+        assert e["banque"] - eng >= e["plancher"] - 1e-6, (e["banque"], eng)
         json.dumps(e)
     assert not any(p["book"] in cfg["temoins"] for p in e["paris"])
     print("matchs archivés", TF, "savoir", {k: (v["matchs"], v["clotures"], v["resultats"], round(v["ll0"] / max(1, v["resultats"]), 3), round(v["ll1"] / max(1, v["resultats"]), 3)) for k, v in e["savoir"].items()}, "recherche", {k: (v["n"], v["beta"]) for k, v in e["recherche"].items()}); assert TF == sum(v["matchs"] for v in e["savoir"].values()) > 500
     print("  tournoi", e["tournoi"])
     ids = [p["match"] for p in e["paris"]]; assert len(ids) == len(set(ids))
-    assert abs(cfg["depart"] + sum(p.get("gain", 0) for p in e["paris"]) - e["banque"]) < .02 and api.reste > 0
+    assert abs(e["verse"] + sum(p.get("gain", 0) for p in e["paris"]) - e["banque"]) < .02 and api.reste > 0
     fins.append((e["banque"], len(ids), {k: (s.get("n"), s["beta"], s["statut"]) for k, s in e["sports"].items()}, {k: e["labo"].get(k) for k in ("testees", "observations", "seuil", "championnes")}))
 for f in fins: print(f)
 api.maj(now); M.diagnostic(cfg, api, now)
@@ -52,12 +52,12 @@ print("gratuit : crédits restants", api.reste, "paris", len(e["paris"])); asser
 # du bruit pur ne doit presque jamais produire une championne
 r = random.Random(5); faux = sum(M.labo([[i, r.choice("abc"), r.choice("xyz"), r.uniform(1.3, 6), r.uniform(0, .1), r.uniform(1, 48), r.gauss(0, .04), f"{i:06d}"] for i in range(1500)])["championnes"] != {} for _ in range(20))
 print("fausses championnes sur 20 essais de bruit :", faux); assert faux <= 1
-assert M.mise(cfg, 35.5, 0, 2, .05, {}) == 0
+assert M.mise({**cfg, "plancher": 70}, 70.5, 0, 2, .05, {}) == 0
 # deux sports, chacun avec sa bonne règle : le labo doit trouver les deux séparément
 o = [[i, sp, "x", r.uniform(1.3, 3), e := r.uniform(0, .1), 12, r.gauss(e if sp == "a" else .02, .03), f"{i:06d}"] for i in range(1600) for sp in [r.choice("ab")]]
 c = M.labo(o)["championnes"]; print("par sport :", c); assert {"a", "b"} <= set(c)
 assert M.feu({"n": 400, "clv": 8, "clv2": 1, "gain": 3}) == "prêt" and M.feu({"n": 400, "clv": 8, "clv2": 1, "gain": -3}) != "prêt" and M.feu({"n": 20}) == "20 paris sur 300"
-D = M_T.lire(M_T.DD, "bon", dict); assert all(s[0] >= 35 - 1e-6 for s in D["etat"].values()) and D["matchs"] > 300; print("semaines", D["semaines"]); assert D["semaines"] and D["semaines"][-1]["reste"] == 1000 - len(D["sortis"]) < 1000 and all(b["reste"] < a["reste"] for a, b in zip(D["semaines"], D["semaines"][1:]) if a["reste"] > 100)
+D = M_T.lire(M_T.DD, "bon", dict); assert all(s[0] >= 70 - 1e-6 for s in D["etat"].values()) and D["matchs"] > 300; print("semaines", D["semaines"]); assert D["semaines"] and D["semaines"][-1]["reste"] == 1000 - len(D["sortis"]) < 1000 and all(b["reste"] < a["reste"] for a, b in zip(D["semaines"], D["semaines"][1:]) if a["reste"] > 100)
 import resultats as RS
 N0 = D_.datetime(2026, 12, 28, 12, tzinfo=D_.timezone.utc); X = lambda a, b, l="soccer_epl": {"sport": "Soccer", "ligue": l, "debut": "2026-12-27T15:00:00Z", "eq": [a, b], "p0": {a: .4, "Draw": .3, b: .3}, "res": None}
 Q = {"1": X("Manchester United", "Nottingham Forest"), "2": X("Manchester City", "Leeds United"), "3": X("Brighton and Hove Albion", "Arsenal")}
@@ -88,7 +88,13 @@ AS.collecter(eb, "k", na + D_.timedelta(hours=5), client=Coupe); assert Coupe.ap
 AS.collecter(eb, "k", na + D_.timedelta(hours=21), client=Coupe); assert Coupe.appels == n1 + 1
 AS.collecter(eb, "k", na + D_.timedelta(hours=30), client=Coupe); assert Coupe.appels == n1 + 1
 r = [0, 0, .01, .1, 1, 3, .02]; x = {"id": "1", "sport": "z", "eq": ["A", "B"], "ligue": "z", "p0": {"A": .5, "B": .5}, "prix": {"onexbet": {"A": 2.1, "B": 1.9}, "winamax_fr": {"A": 1.9, "B": 1.9}}, "res": "A"}
-E_ = {}; M_T.jouer([r, [1] + r[1:]], E_, x, cfg); assert E_ == {"0": [51.1, 1, 1, 1.1, 1.21]}, E_
+E_ = {}; M_T.jouer([r, [1] + r[1:]], E_, x, cfg); assert E_ == {"0": [102.2, 1, 1, 1.1, 1.21]}, E_
+d_ = {"etat": {"0": [55.0, 3, 2, 1, 1], "1": [45.0, 1, 0, 0, 0]}, "sortis": {"1": "x"}, "jours": [["2026-12-28", {"0": 55.0}]], "semaines": [{"mediane": 52.0}]}
+assert M_T.verse(d_, "2026-12", cfg) == 100 and d_["etat"]["0"][0] == 110 and d_["jours"][0][1]["0"] == 110 and d_["semaines"][0]["mediane"] == 104
+assert M_T.verse(d_, "2027-02", cfg) == 300 and d_["etat"]["0"][0] == 310 and d_["etat"]["1"][0] == 90 and M_T.verse(d_, "2027-02", cfg) == 300 and [a[0] for a in d_["apports"]] == ["2026-12", "2027-01", "2027-02"]
+m_ = M.neuf(cfg); c_ = M.apport(m_, cfg, D_.datetime(2026, 12, 29, tzinfo=D_.timezone.utc)); assert (m_["banque"], c_["plancher"]) == (100, 70)
+c_ = M.apport(m_, cfg, D_.datetime(2027, 2, 1, tzinfo=D_.timezone.utc)); assert (m_["banque"], m_["verse"], c_["plancher"], len(m_["courbe"])) == (300, 300, 210, 2)
+v_ = {**M.neuf({**cfg, "depart": 50.0}), "banque": 48.0}; M.apport(v_, cfg, np_ if "np_" in globals() else D_.datetime(2026, 12, 29, tzinfo=D_.timezone.utc)); assert (v_["banque"], v_["verse"]) == (98, 100)
 print("OK")
 # PropLine : conversion, pari, clôture, résultat, tennis sans vainqueur, doublon entre sources
 import propline as PL

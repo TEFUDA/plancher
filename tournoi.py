@@ -1,4 +1,4 @@
-"""Tournoi : 10 000 modèles par sport, 50 € fictifs chacun. Aucun pari réel.
+"""Tournoi : 10 000 modèles par sport, 100 € fictifs chacun au départ, puis 100 € versés chaque mois. Aucun pari réel.
 
 Un modèle est une règle fixe. Son pari dépend seulement de ce qui était connu avant le match (juste prix et cotes
 de la première lecture) : on peut donc le calculer une fois le résultat tombé sans tricher, sans stocker 10 000 paris ouverts.
@@ -55,15 +55,32 @@ def options(x, cfg, u):
         if c > 1: O.append((1 if n == eq[0] else 3 if n == eq[1] else 2, c, p * c - 1, n == x["res"], n == fav, (x.get("f") or {}).get(n)))
     return sorted(O, key=lambda o: -o[2])
 
-def jouer(M, E, x, cfg, sortis=()):
-    """E : numéro du modèle -> [banque, paris, gagnés, somme des gains pour 1 €, somme des carrés]"""
+def verse(D, mois, cfg):
+    """Versement mensuel : 100 € au départ, puis 100 € par mois civil, pour tous les modèles en lice. D["apports"] = [[mois, total versé]]."""
+    dep, ap = cfg.get("depart", 100.0), cfg.get("apport_mensuel", 100.0); A = D.setdefault("apports", [])
+    if not A:
+        if D["etat"]:                               # ancien format, parti de 50 €
+            c = lambda b: round(dep + (b - 50) * dep / 50, 3)
+            for s in D["etat"].values(): s[0] = c(s[0])
+            for _, v in D["jours"]:
+                for i in v: v[i] = round(c(v[i]), 2)
+            for z in D["semaines"]: z["mediane"] = round(c(z["mediane"]), 2)
+        A.append([mois, dep])
+    while A[-1][0] < mois:
+        a, m = map(int, A[-1][0].split("-")); a, m = (a + 1, 1) if m == 12 else (a, m + 1); A.append([f"{a}-{m:02d}", round(A[-1][1] + ap, 2)])
+        for i, s in D["etat"].items():
+            if i not in D["sortis"]: s[0] = round(s[0] + ap, 3)
+    return A[-1][1]
+
+def jouer(M, E, x, cfg, sortis=(), total=100.0):
+    """E : numéro du modèle -> [banque (versements compris), paris, gagnés, somme des gains pour 1 €, somme des carrés]"""
     OP = (options(x, cfg, 0), options(x, cfg, 1))
     for i, r in enumerate(M):
         if i in sortis: continue
         for k, c, e, g, f, v in OP[r[0]]:
             if r[2] < e <= r[3] and r[4] < c <= r[5] and (r[1] == 0 or r[1] == k or r[1] == 4 and f) and (len(r) < 16 or respecte(r[15], v)):
-                s = E.setdefault(str(i), [50.0, 0, 0, 0.0, 0.0]); y = c - 1 if g else -1.0
-                s[0] = round(s[0] + min(r[6] * s[0], .1 * (s[0] - 35), 20) * y, 3); s[1] += 1; s[2] += g; s[3] = round(s[3] + y, 4); s[4] = round(s[4] + y * y, 4)
+                s = E.setdefault(str(i), [total, 0, 0, 0.0, 0.0]); y = c - 1 if g else -1.0
+                s[0] = round(s[0] + max(0, min(r[6] * s[0], .1 * (s[0] - cfg.get("part_plancher", .7) * total), cfg.get("mise_max", 50))) * y, 3); s[1] += 1; s[2] += g; s[3] = round(s[3] + y, 4); s[4] = round(s[4] + y * y, 4)
                 break
 
 def passer(finis, cfg, jour, semaine=None, seul=None):
@@ -78,7 +95,8 @@ def passer(finis, cfg, jour, semaine=None, seul=None):
     for sp in sorted({seul} if seul else set(par) | set(connus)):
         L = par.get(sp, []); g = random.Random(sp)
         D = lire(DD, sp, lambda: {"sport": sp, "matchs": 0, "etat": {}, "jours": [], "sortis": {}, "semaines": [], "semaine": semaine, "neufs": 0})
-        if not L and D["semaine"] >= semaine: continue
+        if not L and D["semaine"] >= semaine and (D.get("apports") or [[""]])[-1][0] >= jour[:7]: continue
+        total = verse(D, jour[:7], cfg)
         B = lire(DM, sp, lambda: {"sport": sp, "debut": None, "coupe": None, "essayes": NOUVEAUX, "m": [alea(g, infos=sp.endswith((" Infos", " Totaux", " Handicap")) and (sp.endswith(" Infos") or i % 2 == 0)) for i in range(NOUVEAUX)]})
         if not D["matchs"] and B["coupe"] is None: ecrire(DM, sp, B)
         M, E, X = B["m"], D["etat"], D["sortis"]
@@ -88,12 +106,12 @@ def passer(finis, cfg, jour, semaine=None, seul=None):
                 for u in (0, 1):
                     V = sorted((i for i, r in enumerate(M) if r[0] == u and str(i) not in X), key=lambda i: note(M[i], E.get(str(i))))
                     for i in V[:max(0, min(len(V) // 5, len(V) - 50))]: X[str(i)] = D["semaine"]; n += 1
-                vivants = [i for i in range(len(M)) if str(i) not in X]; b = sorted(E[str(i)][0] for i in vivants if str(i) in E) or [50]
+                vivants = [i for i in range(len(M)) if str(i) not in X]; b = sorted(E[str(i)][0] for i in vivants if str(i) in E) or [total]
                 D["semaines"].append({"s": D["semaine"], "matchs": D["neufs"], "sortis": n, "reste": len(vivants), "mediane": round(b[len(b) // 2], 2), "tete": max(vivants, key=lambda i: note(M[i], E.get(str(i))))})
                 D["neufs"] = 0
             D["semaine"] = semaine
         hors = {int(i) for i in X}
-        for x in L: jouer(M, E, x, cfg, hors)
+        for x in L: jouer(M, E, x, cfg, hors, total)
         D["matchs"] += len(L); D["neufs"] += len(L)
         # une photo des banques par jour ; au-delà de 60 jours, une par semaine. La photo ne garde que ce qui a bougé.
         P = {j: v for j, v in D["jours"]}; vu = {}
@@ -109,7 +127,7 @@ def passer(finis, cfg, jour, semaine=None, seul=None):
                 vieux[c] = j
         D["jours"] = [[j, P[j]] for j in sorted(P)]
         seuil = statistics.NormalDist().inv_cdf(1 - .05 / B["essayes"]); D["seuil"] = round(seuil, 2)
-        D["prouves"] = [int(i) for i, s in E.items() if i not in X and s[1] >= 300 and s[0] > 50 and t_de(s) > seuil]
+        D["prouves"] = [int(i) for i, s in E.items() if i not in X and s[1] >= 300 and s[0] > total and t_de(s) > seuil]
         ecrire(DD, sp, D); v = [s for i, s in E.items() if i not in X]
-        resume[sp] = {"en_lice": len(M) - len(X), "sortis": len(X), "matchs": D["matchs"], "ont_parie": len(v), "gagnants": sum(s[0] > 50 for s in v), "prouves": len(D["prouves"]), "essayes": B["essayes"], "jour": jour}
+        resume[sp] = {"en_lice": len(M) - len(X), "sortis": len(X), "matchs": D["matchs"], "ont_parie": len(v), "gagnants": sum(s[0] > total for s in v), "prouves": len(D["prouves"]), "essayes": B["essayes"], "jour": jour, "verse": total}
     return resume
