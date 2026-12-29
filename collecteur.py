@@ -45,6 +45,10 @@ def main(client=A.Client, libre=occupe, pause=30, now=None):
     if not cle or not prive: sys.exit("Clé ou dossier privé absent.")
     now = now or D.datetime.now(D.timezone.utc).replace(microsecond=0); cfg = lire(os.path.join(ICI, "config.json"), {})
     fe, fa = os.path.join(prive, "apisports.json"), os.path.join(prive, "attente.json"); etat, attente = lire(fe, {}), lire(fa, []); pb = None
+    q = lire(M.ETAT, {}).get("propline") or {}                  # les sports déjà couverts par PropLine n'ont pas besoin d'être collectés deux fois
+    if q.get("t") and now - M.lire(q["t"]) < D.timedelta(hours=36):
+        for sp in [s for s in A.SPORTS if q["sports"].get(s, {}).get("suivis")]:
+            del A.SPORTS[sp]; etat.pop(sp, None)
     try: client("v3.football", cle)("status")                    # un seul appel d'essai : si le compte est bloqué, on s'arrête là
     except Exception as e: pb = "compte suspendu" if "suspend" in str(e).lower() else "accès impossible : " + (str(e)[:120] or type(e).__name__)
     if not pb:

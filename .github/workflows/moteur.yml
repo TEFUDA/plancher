@@ -2,6 +2,8 @@ name: moteur
 on:
   schedule:
     - cron: "7,22,37,52 * * * *"
+  push:                          # chaque envoi du PC déclenche aussi un passage
+    paths: ["docs/collecte.json"]
   workflow_dispatch:
     inputs:
       diagnostic:
@@ -19,11 +21,31 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/cache@v4      # données des sources : hors du dépôt public, leurs règles interdisent de les publier
+        with:
+          path: prive
+          key: prive-${{ github.run_id }}
+          restore-keys: prive-
       - run: python3 moteur.py ${{ inputs.diagnostic && '--diagnostic' || '' }}
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+          PROPLINE_API_KEY: ${{ secrets.PROPLINE_API_KEY }}
       - run: |
           git config user.name moteur
           git config user.email moteur@users.noreply.github.com
-          git add -A docs observations.json releves.json; [ -d archive ] && git add archive
+          git add -A docs
           git diff --cached --quiet || (git commit -qm "passage" && (git push -q || (git pull -q --rebase -X theirs && git push -q)))
+      - id: copie                   # une copie chiffrée par jour, au cas où le cache serait perdu
+        run: |
+          [ -d prive ] || exit 0
+          [ "$(cat prive/copie.txt 2>/dev/null)" = "$(date -u +%F)" ] && exit 0
+          tar cz prive | openssl enc -aes-256-cbc -pbkdf2 -iter 600000 -salt -pass env:CLE -out copie.bin
+          date -u +%F > prive/copie.txt; echo "faite=oui" >> "$GITHUB_OUTPUT"
+        env:
+          CLE: ${{ secrets.PROPLINE_API_KEY }}
+      - if: steps.copie.outputs.faite == 'oui'
+        uses: actions/upload-artifact@v4
+        with:
+          name: copie-chiffree
+          path: copie.bin
+          retention-days: 30

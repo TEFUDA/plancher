@@ -90,3 +90,32 @@ AS.collecter(eb, "k", na + D_.timedelta(hours=30), client=Coupe); assert Coupe.a
 r = [0, 0, .01, .1, 1, 3, .02]; x = {"id": "1", "sport": "z", "eq": ["A", "B"], "ligue": "z", "p0": {"A": .5, "B": .5}, "prix": {"onexbet": {"A": 2.1, "B": 1.9}, "winamax_fr": {"A": 1.9, "B": 1.9}}, "res": "A"}
 E_ = {}; M_T.jouer([r, [1] + r[1:]], E_, x, cfg); assert E_ == {"0": [51.1, 1, 1, 1.1, 1.21]}, E_
 print("OK")
+# PropLine : conversion, pari, clôture, résultat, tennis sans vainqueur, doublon entre sources
+import propline as PL
+np_ = D_.datetime(2026, 12, 29, 12, tzinfo=D_.timezone.utc)
+class FauxPL:
+    t = np_; fini = False
+    def __init__(s): s.reste, s.n = 900, 0
+    def __call__(s, c):
+        s.n += 1; vu = M.iso(FauxPL.t)
+        liv = lambda k, P: {"key": k, "markets": [{"key": "h2h", "period": None, "suspended_at": None, "outcomes": [{"name": k + c_, "side": c_, "price": p, "last_seen_at": vu} for c_, p in P]}]}
+        if c == "/sports": return [{"key": k, "active": True} for k in ("soccer_epl", "tennis", "horse_racing", "soccer_fa_cup")]
+        if "/scores" in c: assert "tennis" not in c and "fa_cup" not in c; return [{"id": 7, "status": "final", "home_score": 2, "away_score": 0}] if FauxPL.fini else [{"id": 99, "status": "final", "home_score": 1, "away_score": 1}]
+        if FauxPL.fini or "horse" in c: return []
+        d = "2026-12-29T20:00:00Z"
+        if "tennis" in c: return [{"id": 8, "home_team": "X Un", "away_team": "Y Deux", "commence_time": d, "bookmakers": [liv("pinnacle", [("home", -105), ("away", -105)]), liv("betclic", [("home", 110), ("away", -140)])]}]
+        i = 7 if "epl" in c else 9
+        return [{"id": i, "home_team": "Hull%d" % i, "away_team": "Leeds%d" % i, "commence_time": d, "bookmakers": [liv("pinnacle", [("home", 100), ("draw", 250), ("away", 290)]), liv("winamax", [("home", 112), ("draw", 240), ("away", 250)]), liv("fliff", [("home", 900), ("draw", 240), ("away", 250)])]}]
+class FauxOA:
+    reste = 0
+    def __call__(s, c, **p): return []
+assert PL.decimale(360) == 4.6 and PL.decimale(-150) == 1.6667
+sp_ = {"comp": {"soccer_epl": {"finaux": 3}, "tennis": {"finaux": 3}}}; ep = M.neuf(cfg); op, rp, fp_ = [], {}, []
+M.passage(ep, cfg, FauxOA(), np_, op, rp, fp_, pl=(sp_, FauxPL()))
+assert set(rp) == {"pl-7", "pl-8", "pl-9"} and set(rp["pl-7"]["prix"]) == {"winamax_fr"}, rp
+assert [p["match"] for p in ep["paris"]] == ["pl-7"] and ep["paris"][0]["choix"] == "Hull7" and ep["paris"][0]["nul"], ep["paris"]     # ni tennis, ni coupe
+FauxPL.t = np_ + D_.timedelta(hours=7); M.passage(ep, cfg, FauxOA(), FauxPL.t, op, rp, fp_, pl=(sp_, FauxPL())); assert rp["pl-7"]["min1"] == 60 and ep["paris"][0]["cloture"] is not None
+FauxPL.t = np_ + D_.timedelta(hours=12); FauxPL.fini = True; sp_["comp"]["soccer_epl"].pop("score", None)
+M.passage(ep, cfg, FauxOA(), FauxPL.t, op, rp, fp_, pl=(sp_, FauxPL())); assert ep["paris"][0]["etat"] == "gagne" and [x["id"] for x in fp_] == ["pl-7"] and "pl-7" not in rp
+assert PL.double({"commence_time": "2026-12-29T20:30:00Z", "home_team": "Hull9", "away_team": "Leeds9"}, rp, False) and not PL.double({"commence_time": "2026-12-29T20:30:00Z", "home_team": "Hull9", "away_team": "Leeds9"}, rp, True)
+print("PropLine OK")
