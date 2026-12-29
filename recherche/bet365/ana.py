@@ -1,0 +1,20 @@
+import pandas as pd,numpy as np
+d=pd.read_pickle('trig.pkl');F=d.c.between(1.2,2.5)
+def L(nom,k,col='c',q=1.,an=True):
+    x=d[k&d[col].notna()].sort_values(['m','av'],ascending=[True,False]).drop_duplicates('m');c=x[col].values*q
+    if len(x)<80:return print(f'  {nom:50} {len(x)}')
+    y=np.where(x.w,c-1,-1.);v=c*x.pf.values-1;print(f'  {nom:50} {len(x):5} {100*y.mean():+6.2f} % ± {196*y.std()/len(x)**.5:4.2f} | clôture {100*np.nanmean(v):+5.2f} % ± {196*np.nanstd(v)/len(x)**.5:.2f}'+(' | '+' '.join(f'{int(a)%100}:{100*y[x.an==a].mean():+.0f}({(x.an==a).sum()})' for a in np.unique(x.an)) if an else ''))
+print('BET365 en retard sur Pinnacle, SBOBET, Singbet ; favoris 1,2-2,5 ; première occasion dans les 72 h')
+for t in(0,.01,.02,.03,.04,.06):L(f'écart > {t:.0%}',F&(d.t==t))
+T=F&(d.t==.02)
+print('vitesse');x=d[T];print('  durée médiane',x.dur.median(),'min ; encore là 5 min',round(100*(x.dur>5).mean()),'% 15 min',round(100*(x.dur>15).mean()),'% 60 min',round(100*(x.dur>60).mean()),'%');print('  par an',x.groupby('an').dur.median().to_dict())
+L('> 2 %, cote obtenue 5 min après',T,'c5');L('> 2 %, cote obtenue 15 min après',T,'c15');L('> 2 %, cote obtenue 60 min après',T,'c60')
+L('> 2 %, encore ≥ 98 % de la cote 5 min après',T&(d.c5>=d.c*.98),'c5')
+for q in(.98,.95,.93):L(f'> 2 %, cote {100-100*q:.0f} % plus basse',T,q=q,an=False)
+print('moment')
+for a,b in((2,60),(60,360),(360,1440),(1440,2880),(2880,4321)):L(f'{a/60:.0f}-{b/60:.0f} h avant',T&(d.av>=a)&(d.av<b),an=False)
+print('fraîcheur : dernier changement de Bet365')
+for a,b in((-1,1),(1,60),(60,720),(720,1e9)):L(f'{a}-{b} min',T&(d.age>a)&(d.age<=b),an=False)
+print('toutes issues');L('> 2 %, cote 1,2-4',d.t==.02);L('> 4 %, cote 1,2-4',d.t==.04);L('nuls > 2 %',(d.t==.02)&(d.s==1));L('cote 2,5-4 > 2 %',(d.t==.02)&d.c.between(2.5,4))
+print('compétitions, > 2 %')
+for l in d[T].league_name.value_counts().index[:16]:L(l[:30],T&(d.league_name==l),an=False)
