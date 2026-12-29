@@ -36,11 +36,11 @@ def lire_match(S, lg, gr, ev, now):
     B = base(S); h = (M.lire(ev["commence_time"]) - now).total_seconds() / 3600; c = lg[3:]; i = ev["id"]; L = ev["livres"]
     if h <= 0 or not L: return
     noms = [ev["home_team"], ev["away_team"]] + (["Draw"] if any(len(o) == 3 for o in L.values()) else []); pin = L.get("pinnacle")
-    for n in ("retard", "france", "meneurs"):
+    for n in ("retard", "france", "allemagne", "meneurs"):
         x = B["ouverts"].get(f"{n} {gr}#{i}")
         if x and "fini" not in x and len(L.get(x["livre"], [])) == len(noms):       # combien de minutes la bonne cote est-elle restée affichée ?
             m = round((now - M.lire(x["t"])).total_seconds() / 60)
-            if L[x["livre"]][x["rang"]] >= x["cote"] * .995: x["vu"] = m
+            if L[x["livre"]][x["rang"]] * (ALLEMAGNE[x["livre"]] if n == "allemagne" else 1) >= x["cote"] * .995: x["vu"] = m
             else: x["fini"] = m
         if x and pin and len(pin) == len(noms): x["p1"] = round(M.sans_marge(pin)[x["rang"]], 4)
     if h > .05: retard(S, B, lg, gr, ev, noms, L, now); meneurs(B, lg, gr, ev, noms, L, now)
@@ -62,6 +62,19 @@ def lire_match(S, lg, gr, ev, now):
             O = [o[r] for b, o in L.items() if reel(b) and len(o) == 2]
             if O and statistics.median(O) < lim: prendre(B, "favoris", i, c, ev["commence_time"], r, noms, L, now)
 
+# Allemagne : bookmakers de la liste officielle (GGL) que l'on suit, et part gardée après la taxe de 5,3 % quand le client la paie (relevé du 29/12/2026)
+# Winamax : on lit le site français, la cote allemande peut différer. MMA et esport n'y sont presque pas proposés.
+ALLEMAGNE = {"tipico": 1, "winamax": 1, "merkurbets": .947, "admiralbet_de": .947, "interwetten": .947, "sport888": .95, "betway": .947}
+ALLEMAGNE_SPORTS = {f"{s}{t}" for s in ("Soccer", "Tennis", "Basketball", "Ice Hockey", "American Football", "Volleyball", "Baseball") for t in ("", " Totaux", " Handicap")}
+def nets(L, F, r, pin):
+    """Même règle de retard, sur la cote nette de taxe."""
+    R = []
+    for b in F:
+        if b not in ALLEMAGNE: continue
+        c = L[b][r] * ALLEMAGNE[b]; med = statistics.median(f[r] for d, f in F.items() if d != b); e = min(c * med, c * pin[r]) - 1
+        if 1.2 <= c <= 2.5 and .02 < e and c * med - 1 < .3: R.append((round(c, 4), b, e))
+    return R
+
 def retard(S, B, lg, gr, ev, noms, L, now):
     """La règle vérifiée sur 57 000 paris de football (2005-2015), 14 000 (2015-2016) et 1 900 (2012-2026) : favori entre 1,20 et 2,50,
     cote d'un bookmaker à plus de 2 % au-dessus du juste prix des autres ET de celui de Pinnacle. Mêmes seuils dans tous les sports, sans réglage."""
@@ -72,7 +85,7 @@ def retard(S, B, lg, gr, ev, noms, L, now):
         if not reel(b): continue
         c = L[b][r]; med = statistics.median(f[r] for d, f in F.items() if d != b); e = min(c * med, c * pin[r]) - 1
         if 1.2 <= c <= 2.5 and .02 < e and c * med - 1 < .3: vus.append((c, b, e))
-    for nom, V in (("retard", vus), ("france", [v for v in vus if v[1] in alerte.FRANCE])):
+    for nom, V in (("retard", vus), ("france", [v for v in vus if v[1] in alerte.FRANCE]), ("allemagne", [] if gr not in ALLEMAGNE_SPORTS else nets(L, F, r, pin))):
         k = f"{nom} {gr}#{ev['id']}"
         if not V or k in B["ouverts"] or k in B["vus"]: continue
         c, b, e = max(V); fr = [L[d][r] for d in P.FR if d in L and len(L[d]) == len(noms)]
@@ -280,7 +293,7 @@ def tic(S, api, now, garde=150):
 def resume(S):
     B = base(S); R = {}
     for n in NOMS: z = dict(B["bilan"].get(n, {"n": 0})); z["ouverts"] = sum(x["piste"] == n for x in B["ouverts"].values()); R[n] = z
-    for n in ("meneurs", "lignes", "lignesfr", "retard", "france", "tient", "trouvée", "tranche"): R[n] = {k: {**B["bilan"].get(k, {}), "ouverts": sum(x["piste"] == k for x in B["ouverts"].values())} for k in sorted({x["piste"] for x in B["ouverts"].values()} | set(B["bilan"])) if k.startswith(n + " ")}
+    for n in ("meneurs", "lignes", "lignesfr", "retard", "france", "allemagne", "tient", "trouvée", "tranche"): R[n] = {k: {**B["bilan"].get(k, {}), "ouverts": sum(x["piste"] == k for x in B["ouverts"].values())} for k in sorted({x["piste"] for x in B["ouverts"].values()} | set(B["bilan"])) if k.startswith(n + " ")}
     L = [v for v in B.get("livres", {}).values() if v.get("clv_n", 0) >= 20]; R["monde"] = {"livres": len(B.get("livres", {})), "juges": len(L), "battent": sum(v["clv"] > 0 for v in L)}
     import carnet, ufc; R["carnet"] = carnet.resume(S); R["ufc"] = {**B["bilan"].get("ufc modèle", {}), "ouverts": sum(x["piste"] == "ufc modèle" for x in B["ouverts"].values()), **ufc.resume(B, D.datetime.now(D.timezone.utc))}
     import joueurs; R["joueurs"] = joueurs.resume(B)

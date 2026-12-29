@@ -90,3 +90,9 @@ S10 = {}; U.lire(S10, "mma_ufc", comb(("Inconnu Total", faible)), t0); assert no
 S9["finals"] = {"pl-77": [1, 0, iso(t0)]}; Z.regler(S9, {}, t0 + D.timedelta(hours=70)); assert Z.base(S9)["bilan"]["ufc modèle"]["n"] == 1 and Z.resume(S9)["ufc"]["n"] == 1
 SC = {}; Ca.noter(SC, "mma_ufc", comb((fort, faible), 3), t0); assert len(SC["carnet"]["77"]["o"]) == 3 and "f" not in SC["carnet"]["77"]; vuj[0] = t0 + D.timedelta(hours=58); Ca.noter(SC, "mma_ufc", comb((fort, faible)), vuj[0]); Ca.clore(SC, t0 + D.timedelta(hours=61)); assert not SC["carnet"] and SC["carnet_bilan"]["MMA"]["l0"][0] == 1
 vuj[0] = t0; SD = {}; Ca.noter(SD, "mma_ufc", comb((fort, faible), 12), t0); assert not SD["carnet"]; print("ufc et carnet : tout est bon")
+
+def cas(b, c): return {**{f"l{j}": [1.9, 1.9] for j in range(8)}, "pinnacle": [1.93, 1.95], b: [c, 1.7]}
+def alle(b, c):
+    S_ = {}; Z.retard(S_, Z.base(S_), "pl-tennis_atp", "Tennis", {"id": "pl-5|h2h", "commence_time": iso(t0 + D.timedelta(hours=5)), "ligne": ("h2h",)}, ["A", "B"], cas(b, c), t0); return Z.base(S_)["ouverts"].get("allemagne Tennis#pl-5|h2h")
+x11 = [alle("tipico", 1.8) , alle("tipico", 2.12), alle("interwetten", 2.12), alle("interwetten", 2.3), alle("draftkings", 2.3)]
+assert x11[0] is None and x11[2] is None and x11[4] is None and x11[1]["cote"] == 2.12 and abs(x11[3]["cote"] - 2.1781) < .001, x11; print("allemagne : tout est bon")
