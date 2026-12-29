@@ -39,11 +39,10 @@
     "Tennis": {
       "cote_min": 1.05,
       "cote_max": 1.5,
-      "ev_min": 0.01
+      "ev_min": 0.0
     }
   },
   "vote_min": {
-    "Soccer": 0.1,
-    "Tennis": 0.2
+    "Soccer": 0.1
   }
 }
