@@ -10,6 +10,7 @@ CM, CX, F = [1, 1.2, 1.4, 1.6, 1.8, 2, 2.5, 3, 4, 5], [1.3, 1.5, 1.7, 2, 2.3, 2.
 VIDE = [None, None, None, None, None, None, None, []]
 
 MINI = 10
+NOUVEAUX = 10000      # modèles tirés au départ dans un sport sans historique
 
 def alea(g, u=None):
     while True:
@@ -71,7 +72,7 @@ def passer(finis, cfg, jour, semaine=None, seul=None):
         L = par.get(sp, []); g = random.Random(sp)
         D = lire(DD, sp, lambda: {"sport": sp, "matchs": 0, "etat": {}, "jours": [], "sortis": {}, "semaines": [], "semaine": semaine, "neufs": 0})
         if not L and D["semaine"] >= semaine: continue
-        B = lire(DM, sp, lambda: {"sport": sp, "debut": None, "coupe": None, "essayes": 1000, "m": [alea(g) for _ in range(1000)]})
+        B = lire(DM, sp, lambda: {"sport": sp, "debut": None, "coupe": None, "essayes": NOUVEAUX, "m": [alea(g) for _ in range(NOUVEAUX)]})
         if not D["matchs"] and B["coupe"] is None: ecrire(DM, sp, B)
         M, E, X = B["m"], D["etat"], D["sortis"]
         if D["semaine"] < semaine:                # nouvelle semaine : on trie sur ce qui a été joué jusque-là

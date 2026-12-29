@@ -394,6 +394,8 @@ def main():
         os.makedirs(os.path.dirname(f2), exist_ok=True)
         with open(f2, "w", encoding="utf-8") as g: json.dump(e2, g, ensure_ascii=False)
         for k, v in etat["apisports"].items(): print(k, v)
+        etat["controle"] = apisports.controle(e2, rel)
+        for k, v in etat["controle"].items(): print("controle", k, v)
     etat = passage(etat, cfg, Api(cle), now, obs, rel, finis, plus)
     if finis:
         os.makedirs(ARCH, exist_ok=True)

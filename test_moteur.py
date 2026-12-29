@@ -28,7 +28,7 @@ class Faux:
             out.append(dict(id=i, commence_time=M.iso(e["t"]), home_team="A" + i, away_team="B" + i, bookmakers=[mk("pinnacle", s.cot(e["p"], 1.025, br)), mk("winamax_fr", s.cot(e["p"], 1.05, bb)), mk("betclic_fr", s.cot(e["p"], 1.05, bb)), mk("onexbet", s.cot(e["p"], 1.04, bb))]))
         return out
 import tempfile, os, time
-M_T.DM = tempfile.mkdtemp(); M_T.DD = tempfile.mkdtemp()
+M_T.NOUVEAUX = 1000; M_T.DM = tempfile.mkdtemp(); M_T.DD = tempfile.mkdtemp()
 fins = []
 for g in range(2):
     api = Faux(g); e = M.neuf(cfg); O = []; RL = {}; FI = []; TF = 0; now = D.datetime(2027, 1, 1, tzinfo=D.timezone.utc)
