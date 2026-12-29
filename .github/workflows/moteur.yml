@@ -19,11 +19,6 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/cache@v4      # données API-Sports : gardées hors du dépôt public
-        with:
-          path: prive
-          key: apisports-${{ github.run_id }}
-          restore-keys: apisports-
       - run: python3 moteur.py ${{ inputs.diagnostic && '--diagnostic' || '' }}
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}

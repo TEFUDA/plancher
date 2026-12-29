@@ -384,19 +384,13 @@ def main():
     etat = json.load(open(ETAT, encoding="utf-8")) if os.path.exists(ETAT) else neuf(cfg)
     obs = json.load(open(OBS, encoding="utf-8")) if os.path.exists(OBS) else []
     rel = json.load(open(REL, encoding="utf-8")) if os.path.exists(REL) else {}; finis = []
-    now = D.datetime.now(D.timezone.utc).replace(microsecond=0); plus = []; c2 = os.environ.get("API_SPORTS_KEY", "").strip()
-    if c2:
-        import apisports
-        f2 = os.path.join(ICI, "prive", "apisports.json"); e2 = json.load(open(f2, encoding="utf-8")) if os.path.exists(f2) else {}
-        plus = apisports.collecter(e2, c2, now)
-        etat["apisports"] = {k: {**v.get("dernier", {}), "finis": v.get("finis", 0)} for k, v in e2.items()}
-        etat["couverts"] = [] if apisports.suspendu(e2) else sorted(k for k, v in e2.items() if v.get("suivis") or v.get("finis"))
-        os.makedirs(os.path.dirname(f2), exist_ok=True)
-        with open(f2, "w", encoding="utf-8") as g: json.dump(e2, g, ensure_ascii=False)
-        for k, v in etat["apisports"].items(): print(k, v)
-        etat["controle"] = apisports.controle(e2, rel)
-        for k, v in etat["controle"].items(): print("controle", k, v)
-    etat = passage(etat, cfg, Api(cle), now, obs, rel, finis, plus)
+    now = D.datetime.now(D.timezone.utc).replace(microsecond=0)
+    # collecte API-Sports : elle tourne sur l'ordinateur de Loïc (collecteur.py) ; ici, on lit seulement son résumé
+    f2 = os.path.join(ICI, "docs", "collecte.json"); c = json.load(open(f2, encoding="utf-8")) if os.path.exists(f2) else {}
+    frais = bool(c) and now - lire(c["t"]) < D.timedelta(hours=36)
+    etat["couverts"] = c["couverts"] if frais else []; etat["apisports"] = c.get("apisports", {}); etat["controle"] = c.get("controle", {}); etat["collecte"] = {"t": c.get("t"), "probleme": c.get("probleme"), "frais": frais}
+    etat.setdefault("tournoi", {}).update(c.get("tournoi", {}))
+    etat = passage(etat, cfg, Api(cle), now, obs, rel, finis)
     if finis:
         os.makedirs(ARCH, exist_ok=True)
         for x in finis:

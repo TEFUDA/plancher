@@ -28,5 +28,5 @@ Le moteur étale ses crédits sur le mois : un crédit lit une compétition chez
 Chaque semaine, les 20 % les moins bons sortent dans chaque sport qui a eu au moins 20 matchs. Page : `docs/tournoi.html`.
 
 ## Collecte gratuite multi-sports (API-Sports)
-Offre gratuite : 100 requêtes par jour et par sport. Crée un seul compte, puis ajoute la clé comme secret `API_SPORTS_KEY`.
+Offre gratuite : 100 requêtes par jour et par sport, un seul compte. Elle refuse les adresses IP partagées : la collecte tourne donc sur l'ordinateur de Loïc (`collecteur.py`, installé par `pc/installer-plancher.cmd`), jamais sur GitHub.
 Sans cette clé, le reste du moteur fonctionne normalement. Les données lues restent dans le cache privé du dépôt, pas dans les fichiers publics.

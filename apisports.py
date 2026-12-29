@@ -55,7 +55,10 @@ def un_sport(sp, S, api, now, budget):
             for g in api(chemin, date=d.strftime("%Y-%m-%d"))["response"]:
                 try: m = match(g, foot); prog[str(m["id"])] = m
                 except (KeyError, TypeError, ValueError): continue
-        except RuntimeError: continue
+        except RuntimeError as e:
+            if "suspend" in str(e).lower(): break
+    if "suspend" in str(api.err).lower():
+        S["dernier"] = {"t": M.iso(now), "requetes": api.n, "suivis": len(suivis), "erreur": api.err}; return finis
     for i in list(suivis):
         x, m = suivis[i], prog.get(i)
         if m and m["etat"] in FINI and m["score"]:
