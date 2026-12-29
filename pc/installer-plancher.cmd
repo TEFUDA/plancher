@@ -32,8 +32,19 @@ function Installer {
     & git -C $depot push --dry-run -q origin HEAD:main
     if ($LASTEXITCODE -ne 0) { Arret 'GitHub refuse l''envoi. Connecte-toi avec le compte TEFUDA puis relance ce fichier.'; return }
     Write-Host '3/4 Cle API-Sports du PREMIER compte (elle ne s''affiche pas, et reste chiffree sur ce PC).'
-    $s = Read-Host 'Colle la cle puis Entree' -AsSecureString
-    if ($s.Length -lt 20) { Arret 'Cle trop courte.'; return }
+    $s = $null
+    foreach ($essai in 1..4) {
+        $lu = Read-Host 'Colle la cle (clic droit pour coller) puis Entree' -AsSecureString
+        $k = (New-Object System.Net.NetworkCredential('', $lu)).Password -replace '[^0-9A-Za-z]', ''
+        if ($k.Length -ne 32) { Write-Host "Cette cle a $($k.Length) caracteres au lieu de 32. Copie celle de dashboard.api-football.com, menu Account puis My Access." -ForegroundColor Yellow; continue }
+        try { $r = Invoke-RestMethod 'https://v3.football.api-sports.io/status' -Headers @{ 'x-apisports-key' = $k } -TimeoutSec 30 } catch { Write-Host "API-Sports ne repond pas : $($_.Exception.Message)" -ForegroundColor Yellow; continue }
+        $e = "$($r.errors | ConvertTo-Json -Compress)"
+        if ($e -match 'token|key') { Write-Host 'API-Sports ne reconnait pas cette cle : verifie que c''est celle du PREMIER compte.' -ForegroundColor Yellow; continue }
+        if ($e -match 'suspend') { Write-Host 'Cle reconnue, mais le compte est encore suspendu. La collecte repartira seule quand il sera retabli.' -ForegroundColor Yellow } else { Write-Host 'Cle acceptee.' -ForegroundColor Green }
+        $s = ConvertTo-SecureString $k -AsPlainText -Force; break
+    }
+    Remove-Variable k -ErrorAction SilentlyContinue
+    if (-not $s) { Arret 'Aucune cle valable. Relance ce fichier quand tu as la bonne.'; return }
     $s | ConvertFrom-SecureString | Set-Content (Join-Path $base 'cle.txt') -Encoding UTF8
     Write-Host '4/4 Tache automatique a 8 h, 13 h et 18 h 30, puis premier essai...'
     $lancer = Join-Path $depot 'pc\lancer.ps1'
