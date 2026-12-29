@@ -90,7 +90,8 @@ def gain(x, a, b):
 def lignes(S, k, e, gr, now):
     """Football : handicaps et totaux sur toutes les lignes, quarts compris (historique Bet365 2018-2026 : +3,1 % ± 1,8 sur 9 871 handicaps)."""
     h = (M.lire(e["commence_time"]) - now).total_seconds() / 3600
-    if gr != "Soccer" or P.coupe(k) or not .05 < h < 72: return
+    if gr not in P.LIGNES or P.coupe(k) or "/" in e["home_team"] or not .05 < h < 72: return
+    sp = "" if gr == "Soccer" else gr + " "
     B = base(S); R = {}; H, A = e["home_team"], e["away_team"]
     for b in e.get("bookmakers") or []:
         if b["key"] in P.SOCIAUX or b["key"] in P.BOURSES: continue
@@ -109,7 +110,7 @@ def lignes(S, k, e, gr, now):
     i = "pl-" + str(e["id"])
     for t in ("total", "hand"):
         for zone in ("lignes", "lignesfr"):
-            cle_ = f"{zone} {t}#{i}"; x = B["ouverts"].get(cle_)
+            cle_ = f"{zone} {sp}{t}#{i}"; x = B["ouverts"].get(cle_)
             if x: suivre(x, R.get((t, x["ligne"]), {}), now); continue
             if cle_ in B["vus"]: continue
             best = None
@@ -123,10 +124,10 @@ def lignes(S, k, e, gr, now):
                         if .02 < ecart < .15 and 1.3 <= o[r] <= 3.5 and (best is None or ecart > best[0]): best = (ecart, l, b, r, o[r], F["pinnacle"][r], len(L))
             if not best: continue
             ec, l, b, r, c, p, n = best; g = f"{l:g}".replace(".", ","); s_ = f"{(l if r == 0 else -l):+g}".replace(".", ",").replace("+0", "0")
-            nom = (("Plus de " if r == 0 else "Moins de ") + g + " buts") if t == "total" else f"{(H, A)[r]} handicap {s_}"
-            B["ouverts"][cle_] = x = {"piste": f"{zone} {t}", "id": i, "ligue": k, "debut": e["commence_time"], "t": M.iso(now), "rang": r, "choix": nom, "cote": c, "livre": b, "ecart": round(ec, 4), "nb": n, "type": t, "ligne": l, "quart": True, "fr": c if b in P.FR else None, "p0": round(p, 4), "p1": round(p, 4), "suite": []}
+            nom = (("Plus de " if r == 0 else "Moins de ") + g + (" buts" if gr in ("Soccer", "Ice Hockey") else "")) if t == "total" else f"{(H, A)[r]} handicap {s_}"
+            B["ouverts"][cle_] = x = {"piste": f"{zone} {sp}{t}", "id": i, "ligue": k, "debut": e["commence_time"], "t": M.iso(now), "rang": r, "choix": nom, "cote": c, "livre": b, "ecart": round(ec, 4), "nb": n, "type": t, "ligne": l, "quart": True, "fr": c if b in P.FR else None, "p0": round(p, 4), "p1": round(p, 4), "suite": []}
             B["vus"][cle_] = M.iso(now)
-            if zone == "lignesfr": alerter(S, x, f"{H} - {A}", "Football", p, now)
+            if zone == "lignesfr": gr in ("Soccer", "Tennis") and alerter(S, x, f"{H} - {A}", "Football" if gr == "Soccer" else "Tennis", p, now)
 
 def suivre(x, L, now):
     """Dernier juste prix de Pinnacle, et durée pendant laquelle la bonne cote est restée affichée."""
@@ -222,6 +223,10 @@ def ajouter(z, x, y, now):
         if x["fr"]: z["fr"] += 1; z["gain_fr"] = round(z["gain_fr"] + (x["fr"] - 1 if y > 0 else -1), 4)
     if x["p1"]: v = x["cote"] * x["p1"] - 1; z["clv_n"] += 1; z["clv"] = round(z["clv"] + v, 5); z["clv2"] = round(z["clv2"] + v * v, 6); z["clv_plus"] += v > 0
 
+def noter(B, x, y, now):
+    """Classement mondial : ce que vaut le retard de chaque bookmaker, tous sports confondus. Les pistes « france » sont exclues pour ne pas compter deux fois."""
+    if x["piste"].split()[0] in ("retard", "lignes", "meneurs"): ajouter(B.setdefault("livres", {}).setdefault(x["livre"], {}), x, y, now)
+
 def regler(S, G, now):
     """G : {ligue: matchs terminés} lus ici ; S["finals"] : ceux que le moteur a déjà lus."""
     B = base(S); fin = {k: (float(v[0]), float(v[1])) for k, v in S.get("finals", {}).items()}
@@ -229,7 +234,7 @@ def regler(S, G, now):
     for k, x in list(B["ouverts"].items()):
         z = lambda: B["bilan"].setdefault(x["piste"], {}); age = now - M.lire(x["debut"]); f = fin.get(x["id"].split("|")[0]); sans = P.groupe(x["ligue"]) == "Soccer" and P.coupe(x["ligue"]) or P.groupe(x["ligue"]) in P.SANS_SCORE and x.get("type", "h2h") == "h2h"
         if f is None or sans:
-            if age > D.timedelta(hours=6 if sans else 96): ajouter(z(), x, None, now); del B["ouverts"][k]
+            if age > D.timedelta(hours=6 if sans else 96): ajouter(z(), x, None, now); noter(B, x, None, now); del B["ouverts"][k]
             continue
         a, b = f
         if x["piste"] == "mitemps": ok = a + b < x["ligne"]
@@ -239,7 +244,7 @@ def regler(S, G, now):
         elif a == b and x.get("nul"): ok = x["rang"] == 2
         elif a == b: del B["ouverts"][k]; continue
         else: ok = x["rang"] == (0 if a > b else 1)
-        y = gain(x, a, b) if ok is None else x["cote"] - 1 if ok else -1.0; ajouter(z(), x, y, now); x["ok"] = y > 0; x["y"] = round(y, 3)
+        y = gain(x, a, b) if ok is None else x["cote"] - 1 if ok else -1.0; ajouter(z(), x, y, now); noter(B, x, y, now); x["ok"] = y > 0; x["y"] = round(y, 3)
         if x.get("vu", 0) >= 4: ajouter(B["bilan"].setdefault("tient " + x["piste"], {}), x, y, now)          # la cote était encore là quelques minutes plus tard
         if x.get("rep") == "oui": ajouter(B["bilan"].setdefault("trouvée " + x["piste"], {}), x, y, now)
         B.setdefault("clos", []).append({c: v for c, v in x.items() if c != "suite" or x["piste"] == "absences"}); del B["ouverts"][k]
@@ -270,5 +275,6 @@ def resume(S):
     B = base(S); R = {}
     for n in NOMS: z = dict(B["bilan"].get(n, {"n": 0})); z["ouverts"] = sum(x["piste"] == n for x in B["ouverts"].values()); R[n] = z
     for n in ("meneurs", "lignes", "lignesfr", "retard", "france", "tient", "trouvée"): R[n] = {k: {**B["bilan"].get(k, {}), "ouverts": sum(x["piste"] == k for x in B["ouverts"].values())} for k in sorted({x["piste"] for x in B["ouverts"].values()} | set(B["bilan"])) if k.startswith(n + " ")}
+    L = [v for v in B.get("livres", {}).values() if v.get("clv_n", 0) >= 20]; R["monde"] = {"livres": len(B.get("livres", {})), "juges": len(L), "battent": sum(v["clv"] > 0 for v in L)}
     R["alertes"] = alerte.resume(B.get("alertes", {}))
     R["reperes"] = {"blesses": len(B["bless"] or {}), "prolongations": sum(map(len, B["prolong"].values())) // 2, "mots": B["mots"]}; return R

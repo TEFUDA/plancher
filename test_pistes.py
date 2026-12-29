@@ -60,3 +60,7 @@ O6["lignesfr hand#pl-80"]["rep"] = "oui"; S6["finals"] = {"pl-80": [1, 0, iso(t0
 Z.resume(S6); A6 = Z.base(S6)["alertes"]; assert alerte.resume(A6)["envoyees"] == 1
 x6 = {"livre": "winamax", "choix": "X", "cote": 2.0, "debut": iso(t0 + D.timedelta(hours=9))}; assert not alerte.envoyer(A6, x6, "a", "Football", .52, t0.replace(hour=2)), "pas la nuit"; assert not alerte.envoyer(A6, {**x6, "livre": "bovada"}, "a", "Football", .52, now[0]), "France seulement"
 print("alertes et quarts : tout est bon"); print(envois[0]["title"], "|", envois[0]["message"].replace("\n", " / "))
+
+E7 = {"id": "90", "home_team": "Lakers", "away_team": "Bulls", "commence_time": iso(t0 + D.timedelta(hours=1)), "bookmakers": [livre(f"b{k}", [sp(1.9, 1.95, -5)]) for k in range(5)] + [livre("pinnacle", [sp(1.9, 2.02, -5)]), livre("loin", [sp(2.12, 1.72, -5)])]}
+S7 = {}; Z.lignes(S7, "basketball_nba", E7, "Basketball", now[0]); O7 = Z.base(S7)["ouverts"]; assert O7["lignes Basketball hand#pl-90"]["livre"] == "loin", O7; S7["finals"] = {"pl-90": [105, 100, iso(t0)]}
+Z.regler(S7, {}, t0 + D.timedelta(hours=5)); B7 = Z.base(S7); assert B7["bilan"]["lignes Basketball hand"]["gain"] == 0 and B7["livres"]["loin"]["n"] == 1 and Z.resume(S7)["monde"]["livres"] == 1; print("monde : tout est bon")
