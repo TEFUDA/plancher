@@ -1,5 +1,5 @@
 """Essai de bout en bout avec une fausse source de cotes (rien n'est réel ici)."""
-import datetime as D, json, random, math, moteur as M, tournoi as M_T
+import datetime as D, datetime as D_, json, random, math, moteur as M, tournoi as M_T
 cfg = json.load(open("config.json"))
 class Faux:
     """'Bon' : la référence est juste, les bookmakers se trompent. 'Piege' : c'est la référence qui se trompe."""
@@ -58,6 +58,12 @@ o = [[i, sp, "x", r.uniform(1.3, 3), e := r.uniform(0, .1), 12, r.gauss(e if sp 
 c = M.labo(o)["championnes"]; print("par sport :", c); assert {"a", "b"} <= set(c)
 assert M.feu({"n": 400, "clv": 8, "clv2": 1, "gain": 3}) == "prêt" and M.feu({"n": 400, "clv": 8, "clv2": 1, "gain": -3}) != "prêt" and M.feu({"n": 20}) == "20 paris sur 300"
 D = M_T.lire(M_T.DD, "bon", dict); assert all(s[0] >= 35 - 1e-6 for s in D["etat"].values()) and D["matchs"] > 300; print("semaines", D["semaines"]); assert D["semaines"] and D["semaines"][-1]["reste"] == 1000 - len(D["sortis"]) < 1000 and all(b["reste"] < a["reste"] for a, b in zip(D["semaines"], D["semaines"][1:]) if a["reste"] > 100)
+import resultats as RS
+N0 = D_.datetime(2026, 12, 28, 12, tzinfo=D_.timezone.utc); X = lambda a, b, l="soccer_epl": {"sport": "Soccer", "ligue": l, "debut": "2026-12-27T15:00:00Z", "eq": [a, b], "p0": {a: .4, "Draw": .3, b: .3}, "res": None}
+Q = {"1": X("Manchester United", "Nottingham Forest"), "2": X("Manchester City", "Leeds United"), "3": X("Brighton and Hove Albion", "Arsenal")}
+ev = lambda a, b, x, y, s="FT": {"strHomeTeam": a, "strAwayTeam": b, "intHomeScore": x, "intAwayScore": y, "strStatus": s}
+assert RS.completer(Q, N0, lambda c: {"events": [ev("Manchester United", "Nottingham Forest", "2", "0"), ev("Brighton", "Arsenal", "1", "1"), ev("Manchester City", "Leeds United", "1", "0", "HT")]}, pause=0) == 2
+assert (Q["1"]["res"], Q["2"]["res"], Q["3"]["res"]) == ("Manchester United", None, "Draw")
 r = [0, 0, .01, .1, 1, 3, .02]; x = {"id": "1", "sport": "z", "eq": ["A", "B"], "p0": {"A": .5, "B": .5}, "prix": {"onexbet": {"A": 2.1, "B": 1.9}, "winamax_fr": {"A": 1.9, "B": 1.9}}, "res": "A"}
 E_ = {}; M_T.jouer([r, [1] + r[1:]], E_, x, cfg); assert E_ == {"0": [51.1, 1, 1, 1.1, 1.21]}, E_
 print("OK")

@@ -15,12 +15,12 @@ def rejeu(b,sport):
             if cl==cl:M.apprendre(s,e,cl)
         if op:B=round(B+pl,2);c.append([str(dt.date()),B])
     v=np.array([x[1] for x in c]);return dict(fin=B,n=n,mises=round(mis,1),mini=float(v.min()),creux=round(100*float((1-v/np.maximum.accumulate(v)).max()),1),beta=round(M.beta(s),3),statut=M.statut(s),courbe=c)
-A=pd.read_pickle('/tmp/A.pkl')
+A=pd.read_pickle('/tmp/A.pkl');A=A[A.date<'2025-07-23']   # Pinnacle n'est plus fiable après cette date
 def df(b):
     d=pd.DataFrame(b);d['match']=d.date.astype(str)+'_'+(np.arange(len(d))//2).astype(str);return d
-t=df(m2_tennis(tennis()));fb,_=m2_foot();f=pd.DataFrame(fb);f['match']=[f"m{i//3}" for i in range(len(f))]
+t=df(m2_tennis(tennis()));fb,_=m2_foot();fb=[x for x in fb if x['date']<pd.Timestamp('2025-07-23')];f=pd.DataFrame(fb);f['match']=[f"m{i//3}" for i in range(len(f))]
 R=lambda r:one(r[(r.ev>cfg['ev_min'])&(r.ev<=cfg['ev_max'])&(r.o<=cfg['cote_max'])])
-P={'Championnats 2012-2020 (réglage)':(A[A.saison<=2020],'Soccer'),'Championnats 2021-2025 (vérification)':(A[A.saison>=2021],'Soccer'),'Coupes d\'Europe 2024-2026':(f,'Soccer'),'Tennis 2004-2014':(t,'Tennis')}
+P={'Championnats 2012-2020 (réglage)':(A[A.saison<=2020],'Soccer'),'Championnats 2021-2024 (vérification)':(A[A.saison>=2021],'Soccer'),'Coupes d\'Europe 2024-2025':(f,'Soccer'),'Tennis 2004-2014':(t,'Tennis')}
 old=json.load(open('/home/claude/plancher/app/docs/historique.json'))
 out=dict(m1=old['m1'],n={**old['n'],'championnats':189897},rejeu={},tranches=[])
 for k,(d,sp) in P.items():

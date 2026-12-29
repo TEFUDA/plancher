@@ -261,6 +261,9 @@ def passage(etat, cfg, api, now, obs, rel, finis):
     par_jour = reste / jours
     jetons = min(etat["jetons"] + ecoule * par_jour, max(4.0, par_jour), reste)
     # 3. résultats
+    import resultats
+    try: gratuits = resultats.completer(rel, now) if isinstance(api, Api) else 0      # d'abord la source gratuite, puis les crédits
+    except Exception as e: gratuits = 0; j.append("résultats gratuits : " + type(e).__name__)
     att = {}
     for x in rel.values():
         if x["res"] is None and x["p1"] and D.timedelta(hours=3) < now - lire(x["debut"]) < D.timedelta(days=2.5): att[x["ligue"]] = att.get(x["ligue"], 0) + 1
@@ -331,7 +334,7 @@ def passage(etat, cfg, api, now, obs, rel, finis):
         s["regles"] = len(q); s["mises"] = round(sum(p["mise"] for p in q), 2); s["gain"] = round(sum(p["gain"] for p in q), 2)
     for s in rech.values(): s["beta"] = round(beta(s), 3)
     for s in etat["sports"].values(): s["beta"] = round(beta(s), 3); s["statut"] = statut(s); s["feu"] = feu(s)
-    etat["journal"] = ([{"t": iso(now), "lues": lus, "trouves": trouves, "erreurs": j[:5]}] + etat["journal"])[:50]
+    etat["journal"] = ([{"t": iso(now), "lues": lus, "trouves": trouves, "gratuits": gratuits, "erreurs": j[:5]}] + etat["journal"])[:50]
     return etat
 
 def diagnostic(cfg, api, now, n=15):

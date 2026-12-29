@@ -1,3 +1,4 @@
+# Football coupé au 23/07/2025 : après cette date, les cotes Pinnacle de la source ne sont plus fiables.
 """Prépare les matchs de 6 sports : prix réel, cote française reconstituée (marge 8,5 %), juste prix, résultat."""
 import warnings;warnings.filterwarnings('ignore')
 import sys;sys.path[:0]=['/home/claude/plancher/recherche','/home/claude/plancher/app']
@@ -12,7 +13,7 @@ def ecrire(nom,date,sais,prix,p,win):
     """prix, p, win : (n,3) ; colonne 1 = nul (0 si le sport n'en a pas)"""
     o=np.lexsort((pd.to_datetime(date).values,np.asarray(sais)));fr=francais(p);fr=np.where(fr>1.01,fr,0)
     A=np.c_[np.asarray(sais)[o],prix[o],fr[o],p[o],win[o]].astype('float32');A.tofile(f'/home/claude/evo/{nom}.bin');print(nom,len(A),int(A[0,0]),int(A[-1,0]))
-a=pd.read_pickle('/tmp/mince.pkl').reset_index(drop=True);num=lambda c:pd.to_numeric(a[c],errors='coerce')
+a=pd.read_pickle('/tmp/mince.pkl');a=a[a.date<'2025-07-23'].reset_index(drop=True)  ;num=lambda c:pd.to_numeric(a[c],errors='coerce')
 P=np.c_[num('PSH'),num('PSD'),num('PSA')].astype(float);m=(1/P).sum(1);ok=(P>1).all(1)&(m>1)&(m<1.1);O=np.zeros((len(a),3))
 for b in BK:
     if b+'H' in a:
