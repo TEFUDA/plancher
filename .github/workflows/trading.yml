@@ -3,6 +3,9 @@ name: trading
 on:
   schedule:
     - cron: "6,36 * * * *"
+  workflow_run:                  # secours : l'horloge de GitHub saute des passages, on suit aussi ceux du moteur de paris
+    workflows: ["moteur"]
+    types: [completed]
   workflow_dispatch:
     inputs:
       commande:
