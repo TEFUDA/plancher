@@ -5,7 +5,9 @@
   "mise_max": 50.0,
   "ev_min": 0.01,
   "ev_max": 0.1,
-  "cote_max": 3.0,
+  "cote_max": 2.5,
+  "cote_min": 1.2,
+  "favori_seul": true,
   "fraction_kelly": 0.5,
   "plafond_mise": 0.02,
   "part_coussin": 0.1,
@@ -27,5 +29,17 @@
     "onexbet",
     "marathonbet",
     "betsson"
-  ]
+  ],
+  "reglages": {
+    "Soccer": {
+      "cote_min": 1.2,
+      "cote_max": 2.5,
+      "ev_min": 0.01
+    },
+    "Tennis": {
+      "cote_min": 1.05,
+      "cote_max": 1.5,
+      "ev_min": 0.01
+    }
+  }
 }

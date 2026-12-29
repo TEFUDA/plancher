@@ -83,6 +83,30 @@ def jouer(M, E, x, cfg, sortis=(), total=100.0):
                 s[0] = round(s[0] + max(0, min(r[6] * s[0], .1 * (s[0] - cfg.get("part_plancher", .7) * total), cfg.get("mise_max", 50))) * y, 3); s[1] += 1; s[2] += g; s[3] = round(s[3] + y, 4); s[4] = round(s[4] + y * y, 4)
                 break
 
+def graines(infos):
+    """Le profil qui a tenu sur l'historique (favori, cote en retard, petite cote), décliné en variantes, seul ou avec une information en plus."""
+    C = [None] + ([[[5, 1, .05]], [[8, 1, .01]], [[3, 1, 5]], [[4, 1, 1]], [[5, 1, .05], [8, 1, .01]]] if infos else [])
+    return [[u, 4, e, .15, a, b, f] + VIDE + ([c] if c else []) for u in (0, 1) for e in (0, .01, .02) for a, b in ((1, 1.5), (1.2, 1.5), (1.2, 1.7), (1.2, 2), (1.2, 2.3), (1.2, 2.6), (1.4, 2), (1.4, 2.6)) for f in (.01, .015) for c in C]
+
+NAISSANCES = 200       # nouveaux modèles par semaine et par sport
+def perdant(s):
+    """Dehors dès que la perte n'est plus une simple malchance (100 paris), et dans tous les cas après 300 paris négatifs."""
+    return bool(s) and (s[1] >= 100 and t_de(s) < -1 or s[1] >= 300 and s[3] <= 0)
+
+def enfant(p, g):
+    """Variante d'un bon modèle : un ou deux réglages changent un peu. Elle repart de zéro et n'est jugée que sur les matchs suivants."""
+    for _ in range(50):
+        r = list(p[:7]) + VIDE + ([[list(c) for c in p[15]]] if len(p) > 15 else [])
+        for k in g.sample(range(1, 7), g.choice((1, 1, 2))):
+            if k == 1: r[1] = g.randrange(5)
+            elif k in (2, 3): r[k] = round(r[k] + g.choice((-.01, -.005, .005, .01)), 3)
+            elif k == 4: r[4] = CM[min(len(CM) - 1, max(0, CM.index(r[4]) + g.choice((-1, 1))))] if r[4] in CM else g.choice(CM)
+            elif k == 5: r[5] = CX[min(len(CX) - 1, max(0, CX.index(r[5]) + g.choice((-1, 1))))] if r[5] in CX else g.choice(CX)
+            else: r[6] = g.choice(F)
+        if len(r) > 15 and g.random() < .3: r[15][g.randrange(len(r[15]))] = condition(g)
+        if r[2] < r[3] and r[4] < r[5] and r[:7] + r[15:] != p[:7] + p[15:]: return r
+    return None
+
 def passer(finis, cfg, jour, semaine=None, seul=None):
     """Chaque jour : les modèles en lice jouent les matchs terminés. Chaque semaine : les 20 % les moins bons de chaque sport sortent,
     séparément pour la France et le monde, jusqu'à 50 finalistes de chaque côté. Il faut au moins MINI nouveaux matchs dans la semaine."""
@@ -100,14 +124,25 @@ def passer(finis, cfg, jour, semaine=None, seul=None):
         B = lire(DM, sp, lambda: {"sport": sp, "debut": None, "coupe": None, "essayes": NOUVEAUX, "m": [alea(g, infos=sp.endswith((" Infos", " Totaux", " Handicap")) and (sp.endswith(" Infos") or i % 2 == 0)) for i in range(NOUVEAUX)]})
         if not D["matchs"] and B["coupe"] is None: ecrire(DM, sp, B)
         M, E, X = B["m"], D["etat"], D["sortis"]
+        if not D.get("graines"):
+            G = graines(sp.endswith((" Infos", " Totaux", " Handicap"))); D["graines"] = [len(M), len(M) + len(G)]; M.extend(G); B["essayes"] += len(G); ecrire(DM, sp, B)
         if D["semaine"] < semaine:                # nouvelle semaine : on trie sur ce qui a été joué jusque-là
             if D["neufs"] >= MINI:
                 n = 0
                 for u in (0, 1):
                     V = sorted((i for i, r in enumerate(M) if r[0] == u and str(i) not in X), key=lambda i: note(M[i], E.get(str(i))))
                     for i in V[:max(0, min(len(V) // 5, len(V) - 50))]: X[str(i)] = D["semaine"]; n += 1
+                for i, s in E.items():
+                    if i not in X and perdant(s): X[i] = D["semaine"]; n += 1
+                # la relève : la moitié descend des meilleurs, l'autre moitié est nouvelle
+                parents = sorted((i for i in range(len(M)) if str(i) not in X and (E.get(str(i)) or [0, 0])[1] >= 30 and E[str(i)][3] > 0), key=lambda i: -note(M[i], E[str(i)]))[:20]; nes = 0
+                h = random.Random(f"{sp} {semaine}"); infos = any(len(r) > 15 for r in M[:50])
+                for k in range(NAISSANCES if n else 0):
+                    r = enfant(M[h.choice(parents)], h) if parents and k % 2 else alea(h, infos=infos)
+                    if r: M.append(r); nes += 1
+                if nes: B["essayes"] += nes; ecrire(DM, sp, B)
                 vivants = [i for i in range(len(M)) if str(i) not in X]; b = sorted(E[str(i)][0] for i in vivants if str(i) in E) or [total]
-                D["semaines"].append({"s": D["semaine"], "matchs": D["neufs"], "sortis": n, "reste": len(vivants), "mediane": round(b[len(b) // 2], 2), "tete": max(vivants, key=lambda i: note(M[i], E.get(str(i))))})
+                D["semaines"].append({"s": D["semaine"], "matchs": D["neufs"], "sortis": n, "nes": nes, "reste": len(vivants), "mediane": round(b[len(b) // 2], 2), "tete": max(vivants, key=lambda i: note(M[i], E.get(str(i))), default=0)})
                 D["neufs"] = 0
             D["semaine"] = semaine
         hors = {int(i) for i in X}

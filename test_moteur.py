@@ -1,6 +1,6 @@
 """Essai de bout en bout avec une fausse source de cotes (rien n'est réel ici)."""
 import datetime as D, datetime as D_, json, random, math, moteur as M, tournoi as M_T
-cfg = json.load(open("config.json"))
+cfg = {**json.load(open("config.json")), "favori_seul": False, "cote_max": 3.0, "cote_min": 1, "reglages": {}}
 class Faux:
     """'Bon' : la référence est juste, les bookmakers se trompent. 'Piege' : c'est la référence qui se trompe."""
     def __init__(s, seed, credits=20000): s.r = random.Random(seed); s.reste = credits; s.ev = {}; s.now = None; s.c = 0
@@ -57,7 +57,7 @@ assert M.mise({**cfg, "plancher": 70}, 70.5, 0, 2, .05, {}) == 0
 o = [[i, sp, "x", r.uniform(1.3, 3), e := r.uniform(0, .1), 12, r.gauss(e if sp == "a" else .02, .03), f"{i:06d}"] for i in range(1600) for sp in [r.choice("ab")]]
 c = M.labo(o)["championnes"]; print("par sport :", c); assert {"a", "b"} <= set(c)
 assert M.feu({"n": 400, "clv": 8, "clv2": 1, "gain": 3}) == "prêt" and M.feu({"n": 400, "clv": 8, "clv2": 1, "gain": -3}) != "prêt" and M.feu({"n": 20}) == "20 paris sur 300"
-D = M_T.lire(M_T.DD, "bon", dict); assert all(s[0] >= 70 - 1e-6 for s in D["etat"].values()) and D["matchs"] > 300; print("semaines", D["semaines"]); assert D["semaines"] and D["semaines"][-1]["reste"] == 1000 - len(D["sortis"]) < 1000 and all(b["reste"] < a["reste"] for a, b in zip(D["semaines"], D["semaines"][1:]) if a["reste"] > 100)
+D = M_T.lire(M_T.DD, "bon", dict); assert all(s[0] >= 70 - 1e-6 for s in D["etat"].values()) and D["matchs"] > 300; print("semaines", D["semaines"]); assert D["semaines"] and D["semaines"][-1]["reste"] == 1000 + D["graines"][1] - D["graines"][0] + sum(z["nes"] for z in D["semaines"]) - len(D["sortis"]) and sum(z["nes"] for z in D["semaines"]) > 0
 import resultats as RS
 N0 = D_.datetime(2026, 12, 28, 12, tzinfo=D_.timezone.utc); X = lambda a, b, l="soccer_epl": {"sport": "Soccer", "ligue": l, "debut": "2026-12-27T15:00:00Z", "eq": [a, b], "p0": {a: .4, "Draw": .3, b: .3}, "res": None}
 Q = {"1": X("Manchester United", "Nottingham Forest"), "2": X("Manchester City", "Leeds United"), "3": X("Brighton and Hove Albion", "Arsenal")}
@@ -142,3 +142,6 @@ PL.chronometrer(V_, X_, {"pinnacle": [1.95, 1.95], "aa": [2.1, 1.7], "bb": [1.95
 FauxPL.fini = False; FauxPL.t = np_ + D_.timedelta(hours=6); sr_ = {"comp": {"soccer_epl": {"prochains": ["2026-12-29T20:00:00Z"], "fr": True}, "tennis": {"prochains": ["2026-12-30T20:00:00Z"]}}, "liste": ["soccer_epl", "tennis"], "liste_t": M.iso(np_), "version": 3}
 fr_ = FauxPL(); assert {x[0] for x in PL.cotes(sr_, fr_, FauxPL.t, 96, rapide=3)} == {"pl-soccer_epl"}
 print("Vitesse OK")
+assert M_T.perdant([90, 100, 40, -15.0, 100.0]) and not M_T.perdant([90, 100, 48, -3.0, 100.0]) and M_T.perdant([90, 300, 48, -3.0, 300.0]) and not M_T.perdant(None)
+print("Relève OK")
+cr_ = json.load(open("config.json")); assert {**cr_, **cr_["reglages"]["Tennis"]}["cote_max"] == 1.5 and cr_["cote_max"] == 2.5 and len(M_T.graines(False)) == 96

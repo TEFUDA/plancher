@@ -198,7 +198,7 @@ def analyser(etat, cfg, ev, ligue, groupe, now, obs, rel):
     if debut < now + D.timedelta(minutes=3) or (maj and now - lire(maj) > D.timedelta(minutes=20)): return False
     relever(rel, cfg, ev, ligue, groupe, now, juste, debut)
     ch = etat["labo"].get("championnes", {}); cc = groupe if groupe in ch else "*" if "*" in ch else None; champ = ch.get(cc); vu = any(o[0] == ev["id"] for o in obs); h = round((debut - now).total_seconds() / 3600, 1)
-    best = None; offres = {}
+    best = None; offres = {}; R_ = {**cfg, **cfg.get("reglages", {}).get(groupe, {})}        # chaque sport a ses propres réglages de départ
     for b in ev["bookmakers"]:
         if b["key"] not in cfg["bookmakers"] + cfg["temoins"]: continue     # les témoins étrangers font apprendre, on ne parie jamais chez eux
         o, m2 = cotes_h2h(b)
@@ -207,7 +207,7 @@ def analyser(etat, cfg, ev, ligue, groupe, now, obs, rel):
             e = juste[nom] * c - 1; ob = [ev["id"], groupe, b["key"], c, round(e, 5), h, None, iso(now), nom, 9999]
             if 0 < e <= cfg["ev_max"]:
                 offres[b["key"], nom] = ob
-                if b["key"] in cfg["bookmakers"] and (valide(champ, ob) if champ else e > cfg["ev_min"] and c <= cfg["cote_max"]) and (best is None or e > best[0]): best = (e, nom, c, b["key"])
+                if b["key"] in cfg["bookmakers"] and (valide(champ, ob) if champ else e > R_["ev_min"] and R_.get("cote_min", 1) <= c <= R_["cote_max"] and (not cfg.get("favori_seul") or juste[nom] == max(juste.values()))) and (best is None or e > best[0]): best = (e, nom, c, b["key"])
     if not vu: obs.extend(offres.values())
     if deja: return False
     if not best or any(p["etat"] == "ouvert" and p["match"].split("|")[0] == ev["id"].split("|")[0] for p in etat["paris"]): return False      # un seul pari par match, tous types confondus
