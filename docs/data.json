@@ -109,7 +109,7 @@
 "a9323f3671761db3d8268f78f341cfd1"
 ]
 ],
-"evts_maj": "2026-12-29T09:06:25Z",
+"evts_maj": "2026-12-29T15:26:06Z",
 "lus": 3,
 "vu": "2026-12-29T09:06:25Z",
 "trouves": 0.2,
@@ -122,7 +122,7 @@
 "2fafe499a85b232a84fe79c00d818447"
 ]
 ],
-"evts_maj": "2026-12-29T09:06:25Z"
+"evts_maj": "2026-12-29T15:26:06Z"
 },
 "americanfootball_nfl": {
 "prochains": [
@@ -191,7 +191,7 @@
 "37bc346543da471e067b695b862ccfe9"
 ]
 ],
-"evts_maj": "2026-12-29T09:06:25Z",
+"evts_maj": "2026-12-29T15:26:06Z",
 "lus": 1,
 "vu": "2026-12-28T23:50:59Z",
 "trouves": 0.0
@@ -271,7 +271,7 @@
 "f1911841d4d434e12d824b8d5097bc54"
 ]
 ],
-"evts_maj": "2026-12-29T09:06:25Z"
+"evts_maj": "2026-12-29T15:26:06Z"
 },
 "basketball_euroleague": {
 "prochains": [
@@ -316,7 +316,7 @@
 "1a7f36b268c716b94643afcf7c046ce9"
 ]
 ],
-"evts_maj": "2026-12-29T09:06:25Z",
+"evts_maj": "2026-12-29T15:26:06Z",
 "lus": 4,
 "vu": "2026-12-29T11:11:58Z",
 "trouves": 0.4,
@@ -361,17 +361,13 @@
 "d71e6cdb6fb61191229763c7fbf314cb"
 ]
 ],
-"evts_maj": "2026-12-29T09:06:25Z",
+"evts_maj": "2026-12-29T15:26:06Z",
 "lus": 2,
 "vu": "2026-12-29T04:46:19Z",
 "trouves": 0.0
 },
 "basketball_nbl": {
 "prochains": [
-[
-"2026-12-29T08:30:00Z",
-"36709adcd363e7a66b1f5f8ae2468a9b"
-],
 [
 "2026-12-30T08:36:00Z",
 "434026630f5695054655b034d942c7f4"
@@ -389,7 +385,7 @@
 "77b0e238e3dfc24db06738dac91fd91f"
 ]
 ],
-"evts_maj": "2026-12-29T09:06:25Z",
+"evts_maj": "2026-12-29T15:26:06Z",
 "lus": 4,
 "vu": "2026-12-29T11:11:58Z",
 "trouves": 0.0,
@@ -622,11 +618,11 @@
 "d09c21f35215b283f7dbe83fbef42919"
 ]
 ],
-"evts_maj": "2026-12-29T09:06:25Z",
-"lus": 6,
-"vu": "2026-12-29T14:15:18Z",
+"evts_maj": "2026-12-29T15:26:06Z",
+"lus": 7,
+"vu": "2026-12-29T15:26:06Z",
 "trouves": 0.2,
-"utiles": 2
+"utiles": 9
 },
 "basketball_wncaab": {
 "prochains": [
@@ -702,27 +698,32 @@
 "aa70824280c51538db27814895fd7123"
 ]
 ],
-"evts_maj": "2026-12-29T09:06:25Z"
+"evts_maj": "2026-12-29T15:26:06Z"
 },
 "cricket_big_bash": {
 "prochains": [
-[
-"2026-12-29T08:15:00Z",
-"e2e522ad2c092914ef58d3e8417dd8bf"
-],
 [
 "2026-12-30T08:15:00Z",
 "edcd0b0d1afcd79c39590a99917aa387"
 ],
 [
+"2026-12-31T08:15:00Z",
+"9c80d295f50899ae5097d4eb42ffc94d"
+],
+[
 "2027-01-01T05:00:00Z",
 "8386eafcfc62cb6e60386959f46f5e3d"
+],
+[
+"2027-01-01T08:15:00Z",
+"9dfb5b69ecad99c290f8333f483273f7"
 ]
 ],
-"evts_maj": "2026-12-29T09:06:25Z",
-"lus": 2,
-"vu": "2026-12-29T04:46:19Z",
-"trouves": 0.0
+"evts_maj": "2026-12-29T15:26:06Z",
+"lus": 3,
+"vu": "2026-12-29T15:26:06Z",
+"trouves": 0.0,
+"utiles": 0
 },
 "cricket_odi": {
 "prochains": [
@@ -731,20 +732,20 @@
 "b378152d7f6026fced98b49692351227"
 ]
 ],
-"evts_maj": "2026-12-29T09:06:25Z"
+"evts_maj": "2026-12-29T15:26:06Z"
 },
 "cricket_test_match": {
 "prochains": [
 [
-"2026-12-29T08:30:00Z",
-"b86c5cb57eebafea86276aa9b3760a78"
-],
-[
 "2026-12-29T23:30:00Z",
 "d7e1ef1cee5e3ac921a0bde1c1f87d13"
+],
+[
+"2027-01-03T08:31:00Z",
+"cfc183a5b0632ed575ddcc41a04da2bb"
 ]
 ],
-"evts_maj": "2026-12-29T09:06:25Z",
+"evts_maj": "2026-12-29T15:26:06Z",
 "lus": 2,
 "vu": "2026-12-29T04:46:19Z",
 "trouves": 0.0
@@ -792,6 +793,14 @@
 "619cf34196abc8924fe0f31e9f4ece45"
 ],
 [
+"2026-12-31T00:00:00Z",
+"09ace69c88b729b4f1eee4cbd7e2ba94"
+],
+[
+"2026-12-31T00:00:00Z",
+"0723b31d09b7571489081f4fdb9d34e6"
+],
+[
 "2026-12-31T00:05:00Z",
 "1bf2b6b652f33d946cad8990410345f1"
 ],
@@ -804,10 +813,11 @@
 "e42816b40abbb188dd7ae015a71caba8"
 ]
 ],
-"evts_maj": "2026-12-29T09:06:25Z",
-"lus": 2,
-"vu": "2026-12-29T04:46:19Z",
-"trouves": 0.0
+"evts_maj": "2026-12-29T15:26:06Z",
+"lus": 3,
+"vu": "2026-12-29T15:26:06Z",
+"trouves": 0.0,
+"utiles": 0
 },
 "icehockey_liiga": {
 "prochains": [
@@ -840,7 +850,7 @@
 "9b9ff57363e4c757fa8453fbeb08256a"
 ]
 ],
-"evts_maj": "2026-12-29T09:06:25Z",
+"evts_maj": "2026-12-29T15:26:06Z",
 "lus": 3,
 "vu": "2026-12-29T14:15:18Z",
 "trouves": 0.2,
@@ -865,7 +875,7 @@
 "84786e3aa7d8c411e22b89a9fb989cca"
 ]
 ],
-"evts_maj": "2026-12-29T09:06:25Z",
+"evts_maj": "2026-12-29T15:26:06Z",
 "lus": 3,
 "vu": "2026-12-29T14:15:18Z",
 "trouves": 0.0,
@@ -918,7 +928,7 @@
 "99963cbce951c324031e7dbb76847ad9"
 ]
 ],
-"evts_maj": "2026-12-29T09:06:25Z",
+"evts_maj": "2026-12-29T15:26:06Z",
 "lus": 4,
 "vu": "2026-12-29T09:06:25Z",
 "trouves": 0.0,
@@ -933,9 +943,13 @@
 [
 "2026-12-30T03:00:00Z",
 "3cd7eb403e7f5ac78e82972e38d2a635"
+],
+[
+"2026-12-31T03:00:46Z",
+"f298d076411a80abb2ec6580bfcf6102"
 ]
 ],
-"evts_maj": "2026-12-29T09:06:25Z",
+"evts_maj": "2026-12-29T15:26:06Z",
 "lus": 4,
 "vu": "2026-12-29T11:11:58Z",
 "trouves": 0.0,
@@ -972,10 +986,11 @@
 "5ede0fedd08f62cee88897a850587ded"
 ]
 ],
-"evts_maj": "2026-12-29T09:06:25Z",
-"lus": 3,
-"vu": "2026-12-29T04:46:19Z",
-"trouves": 0.4
+"evts_maj": "2026-12-29T15:26:06Z",
+"lus": 4,
+"vu": "2026-12-29T15:26:06Z",
+"trouves": 0.4,
+"utiles": 0
 },
 "icehockey_sweden_hockey_league": {
 "prochains": [
@@ -1004,7 +1019,7 @@
 "8ed66f7e30a658d18e6212ddbc74ed7b"
 ]
 ],
-"evts_maj": "2026-12-29T09:06:25Z",
+"evts_maj": "2026-12-29T15:26:06Z",
 "lus": 1,
 "vu": "2026-12-29T04:46:19Z",
 "trouves": 0.4
@@ -1012,8 +1027,8 @@
 "mma_mixed_martial_arts": {
 "prochains": [
 [
-"2026-12-29T15:00:00Z",
-"386a87e5aab20b569688f4083cb8b0df"
+"2026-12-29T16:00:00Z",
+"11b8b1f912da547ce2aefcda12b8031d"
 ],
 [
 "2026-12-29T17:00:00Z",
@@ -1037,15 +1052,11 @@
 ],
 [
 "2026-12-29T17:00:00Z",
-"80b58f3b4834b46fc1e794e4aa690e36"
-],
-[
-"2026-12-29T17:00:00Z",
 "01917975a860dbdac9d967d232e8da54"
 ],
 [
-"2026-12-29T17:00:00Z",
-"11b8b1f912da547ce2aefcda12b8031d"
+"2026-12-29T18:00:00Z",
+"80b58f3b4834b46fc1e794e4aa690e36"
 ],
 [
 "2026-12-30T13:00:00Z",
@@ -1208,9 +1219,9 @@
 "a161950b3a1d3cb63af59f18d045e0b5"
 ]
 ],
-"evts_maj": "2026-12-29T09:06:25Z",
-"lus": 7,
-"vu": "2026-12-29T14:15:18Z",
+"evts_maj": "2026-12-29T15:26:06Z",
+"lus": 8,
+"vu": "2026-12-29T15:26:06Z",
 "trouves": 0.0,
 "utiles": 0
 },
@@ -1289,7 +1300,7 @@
 "250fb74666ba609b09f57c4e9e3a83d8"
 ]
 ],
-"evts_maj": "2026-12-29T09:06:25Z"
+"evts_maj": "2026-12-29T15:26:06Z"
 },
 "rugbyunion_six_nations": {
 "prochains": [
@@ -1306,14 +1317,10 @@
 "4f3e52f658efdf9d7438251217bd05f7"
 ]
 ],
-"evts_maj": "2026-12-29T09:06:25Z"
+"evts_maj": "2026-12-29T15:26:06Z"
 },
 "soccer_australia_aleague": {
 "prochains": [
-[
-"2026-12-29T08:45:00Z",
-"5bd0718ad7cf15ce06f974c5d07cab1d"
-],
 [
 "2026-12-30T08:40:00Z",
 "29b8f0d387bbc9a8a20de52dabbb890a"
@@ -1343,7 +1350,7 @@
 "69dd04989ebd812d911f4e573f3ee6fc"
 ]
 ],
-"evts_maj": "2026-12-29T09:06:25Z",
+"evts_maj": "2026-12-29T15:26:06Z",
 "lus": 3,
 "vu": "2026-12-29T09:06:25Z",
 "trouves": 0.0,
@@ -1376,7 +1383,7 @@
 "4fea42f48970f75236ebb9959d2504de"
 ]
 ],
-"evts_maj": "2026-12-29T09:06:25Z"
+"evts_maj": "2026-12-29T15:26:06Z"
 },
 "soccer_belgium_first_div": {
 "prochains": [
@@ -1399,9 +1406,17 @@
 [
 "2027-01-16T19:45:00Z",
 "6ae1fe3ae06c818a639f5850bcf965bd"
+],
+[
+"2027-01-17T17:30:00Z",
+"4b3dd543688acf6c8c682664946806e4"
+],
+[
+"2027-01-17T18:15:00Z",
+"f9f2f2d7eb8e1380feb160281ae7e540"
 ]
 ],
-"evts_maj": "2026-12-29T09:06:25Z"
+"evts_maj": "2026-12-29T15:26:06Z"
 },
 "soccer_efl_champ": {
 "prochains": [
@@ -1502,9 +1517,9 @@
 "034a89f890744ec2a0a8d455e3990c1f"
 ]
 ],
-"evts_maj": "2026-12-29T09:06:25Z",
-"lus": 7,
-"vu": "2026-12-29T14:15:18Z",
+"evts_maj": "2026-12-29T15:26:06Z",
+"lus": 8,
+"vu": "2026-12-29T15:26:06Z",
 "trouves": 0.0,
 "utiles": 1
 },
@@ -1519,7 +1534,7 @@
 "e4e7bbaf63279afb97c4ca1ad7d78f7a"
 ]
 ],
-"evts_maj": "2026-12-29T09:06:25Z"
+"evts_maj": "2026-12-29T15:26:06Z"
 },
 "soccer_england_league1": {
 "prochains": [
@@ -1620,9 +1635,9 @@
 "0276df663d26b2c7adf88cba58ec14d6"
 ]
 ],
-"evts_maj": "2026-12-29T09:06:25Z",
-"lus": 7,
-"vu": "2026-12-29T14:15:18Z",
+"evts_maj": "2026-12-29T15:26:06Z",
+"lus": 8,
+"vu": "2026-12-29T15:26:06Z",
 "trouves": 0.0,
 "utiles": 0
 },
@@ -1725,9 +1740,9 @@
 "39c1a250d86349b3724f0c6c111d5219"
 ]
 ],
-"evts_maj": "2026-12-29T09:06:25Z",
-"lus": 7,
-"vu": "2026-12-29T14:15:18Z",
+"evts_maj": "2026-12-29T15:26:06Z",
+"lus": 8,
+"vu": "2026-12-29T15:26:06Z",
 "trouves": 0.0,
 "utiles": 0
 },
@@ -1814,11 +1829,11 @@
 "71ae98755d91051c7f0644ef3f811520"
 ]
 ],
-"evts_maj": "2026-12-29T09:06:25Z",
-"lus": 4,
-"vu": "2026-12-29T13:11:59Z",
+"evts_maj": "2026-12-29T15:26:06Z",
+"lus": 5,
+"vu": "2026-12-29T15:26:06Z",
 "trouves": 1.2,
-"utiles": 1
+"utiles": 6
 },
 "soccer_fa_cup": {
 "prochains": [
@@ -1951,7 +1966,7 @@
 "a90aebc95f835bbba9661b40cd9c0140"
 ]
 ],
-"evts_maj": "2026-12-29T09:06:25Z"
+"evts_maj": "2026-12-29T15:26:06Z"
 },
 "soccer_france_ligue_one": {
 "prochains": [
@@ -2028,7 +2043,7 @@
 "f69bcbb10d453d6a3c5305de798748d5"
 ]
 ],
-"evts_maj": "2026-12-29T09:06:25Z"
+"evts_maj": "2026-12-29T15:26:06Z"
 },
 "soccer_france_ligue_two": {
 "prochains": [
@@ -2069,7 +2084,7 @@
 "d5ed9d3ea6387de70f06be8c6c78f8d0"
 ]
 ],
-"evts_maj": "2026-12-29T09:06:25Z"
+"evts_maj": "2026-12-29T15:26:06Z"
 },
 "soccer_germany_bundesliga": {
 "prochains": [
@@ -2146,7 +2161,7 @@
 "009a18eecab0e2b8b1d1fd82c7f321ea"
 ]
 ],
-"evts_maj": "2026-12-29T09:06:25Z"
+"evts_maj": "2026-12-29T15:26:06Z"
 },
 "soccer_germany_bundesliga2": {
 "prochains": [
@@ -2183,7 +2198,7 @@
 "1d5aba3973e51df4a013cea1f8ecd5e7"
 ]
 ],
-"evts_maj": "2026-12-29T09:06:25Z"
+"evts_maj": "2026-12-29T15:26:06Z"
 },
 "soccer_germany_dfb_pokal": {
 "prochains": [
@@ -2204,7 +2219,7 @@
 "7bbd02cf07e40cea955f6ef71dd4c21d"
 ]
 ],
-"evts_maj": "2026-12-29T09:06:25Z"
+"evts_maj": "2026-12-29T15:26:06Z"
 },
 "soccer_germany_liga3": {
 "prochains": [
@@ -2289,7 +2304,7 @@
 "fe805c39ea4eff087fa81a4cc8a8d5af"
 ]
 ],
-"evts_maj": "2026-12-29T09:06:25Z"
+"evts_maj": "2026-12-29T15:26:06Z"
 },
 "soccer_italy_serie_a": {
 "prochains": [
@@ -2374,7 +2389,7 @@
 "1c1e591f0ac6bf2c661abd7b9fc1de5f"
 ]
 ],
-"evts_maj": "2026-12-29T09:06:25Z",
+"evts_maj": "2026-12-29T15:26:06Z",
 "lus": 1,
 "vu": "2026-12-29T14:15:18Z",
 "utiles": 2
@@ -2422,7 +2437,7 @@
 "fc77467241df9b7669ea8dd7a40660bf"
 ]
 ],
-"evts_maj": "2026-12-29T09:06:25Z"
+"evts_maj": "2026-12-29T15:26:06Z"
 },
 "soccer_netherlands_eredivisie": {
 "prochains": [
@@ -2463,7 +2478,7 @@
 "e4e1f40759f872fb48683ba5d0d09526"
 ]
 ],
-"evts_maj": "2026-12-29T09:06:25Z"
+"evts_maj": "2026-12-29T15:26:06Z"
 },
 "soccer_portugal_primeira_liga": {
 "prochains": [
@@ -2496,7 +2511,7 @@
 "1e5a48df19c412bcd327bda5d6309054"
 ]
 ],
-"evts_maj": "2026-12-29T09:06:25Z",
+"evts_maj": "2026-12-29T15:26:06Z",
 "lus": 2,
 "vu": "2026-12-29T04:46:19Z",
 "trouves": 0.0
@@ -2540,10 +2555,10 @@
 "4cddfa3b3839f300f517c709458743d5"
 ]
 ],
-"evts_maj": "2026-12-29T09:06:25Z",
-"lus": 1,
-"vu": "2026-12-29T09:06:25Z",
-"utiles": 6
+"evts_maj": "2026-12-29T15:26:06Z",
+"lus": 2,
+"vu": "2026-12-29T15:26:06Z",
+"utiles": 8
 },
 "soccer_spain_la_liga": {
 "prochains": [
@@ -2628,7 +2643,10 @@
 "4a078ace19918987eefe21d178202931"
 ]
 ],
-"evts_maj": "2026-12-29T09:06:25Z"
+"evts_maj": "2026-12-29T15:26:06Z",
+"lus": 1,
+"vu": "2026-12-29T15:26:06Z",
+"utiles": 2
 },
 "soccer_spain_segunda_division": {
 "prochains": [
@@ -2677,7 +2695,10 @@
 "e533f7cb8f1a5a05b7d11bc40c92a521"
 ]
 ],
-"evts_maj": "2026-12-29T09:06:25Z"
+"evts_maj": "2026-12-29T15:26:06Z",
+"lus": 1,
+"vu": "2026-12-29T15:26:06Z",
+"utiles": 2
 },
 "soccer_spl": {
 "prochains": [
@@ -2730,10 +2751,11 @@
 "12a3d1d3c6e7979fdd71b9e92c666ca3"
 ]
 ],
-"evts_maj": "2026-12-29T09:06:25Z",
-"lus": 3,
-"vu": "2026-12-29T04:46:19Z",
-"trouves": 0.0
+"evts_maj": "2026-12-29T15:26:06Z",
+"lus": 4,
+"vu": "2026-12-29T15:26:06Z",
+"trouves": 0.0,
+"utiles": 0
 },
 "soccer_switzerland_superleague": {
 "prochains": [
@@ -2762,7 +2784,7 @@
 "bd99659b1f7d63c07a4e528be3b51592"
 ]
 ],
-"evts_maj": "2026-12-29T09:06:25Z"
+"evts_maj": "2026-12-29T15:26:06Z"
 },
 "soccer_turkey_super_league": {
 "prochains": [
@@ -2803,7 +2825,7 @@
 "05b7b5bc0ea31a6a32e90701be6543f1"
 ]
 ],
-"evts_maj": "2026-12-29T09:06:25Z"
+"evts_maj": "2026-12-29T15:26:06Z"
 },
 "soccer_uefa_champs_league": {
 "prochains": [
@@ -2880,7 +2902,7 @@
 "190606fc04be6c5fc8a31158159267c0"
 ]
 ],
-"evts_maj": "2026-12-29T09:06:25Z"
+"evts_maj": "2026-12-29T15:26:06Z"
 },
 "soccer_uefa_europa_league": {
 "prochains": [
@@ -2957,7 +2979,7 @@
 "5e133aa1253d00569810ffdbd5154c97"
 ]
 ],
-"evts_maj": "2026-12-29T09:06:25Z"
+"evts_maj": "2026-12-29T15:26:06Z"
 },
 "soccer_uefa_nations_league": {
 "prochains": [
@@ -2994,11 +3016,11 @@
 "b7402b6f4b06efbd083d19129cb51714"
 ]
 ],
-"evts_maj": "2026-12-29T09:06:25Z"
+"evts_maj": "2026-12-29T15:26:06Z"
 }
 },
 "courbe": [],
-"passages": 22,
+"passages": 23,
 "labo": {
 "testees": 0,
 "observations": 0,
@@ -3008,10 +3030,18 @@
 "suivi": {},
 "bannies": []
 },
-"jetons": 35.292,
-"dernier": "2026-12-29T14:15:18Z",
-"reste": 381.0,
+"jetons": 30.157,
+"dernier": "2026-12-29T15:26:06Z",
+"reste": 364.0,
 "journal": [
+{
+"t": "2026-12-29T15:26:06Z",
+"lues": 13,
+"trouves": 0,
+"gratuits": 0,
+"ouverts": 0,
+"erreurs": []
+},
 {
 "t": "2026-12-29T14:15:18Z",
 "lues": 8,
@@ -3263,11 +3293,11 @@
 "ecarts": 0
 },
 "2026-12-29": {
-"lus": 781,
+"lus": 863,
 "termines": 2,
 "clotures": 0,
 "ecarts": 0,
-"propline": 633
+"propline": 697
 }
 },
 "labo_temoins": {
@@ -3309,16 +3339,16 @@
 "couverts": [],
 "controle": {},
 "collecte": {
-"t": "2026-12-29T14:05:05Z",
+"t": "2026-12-29T15:05:03Z",
 "probleme": "compte suspendu",
 "frais": true
 },
 "propline": {
-"t": "2026-12-29T14:15:18Z",
-"reste": 422,
-"requetes": 6,
+"t": "2026-12-29T15:26:06Z",
+"reste": 391,
+"requetes": 9,
 "bookmakers": 133,
-"cotes": 33848,
+"cotes": 34700,
 "infos": 89,
 "sports": {
 "American Football": {
@@ -3337,29 +3367,29 @@
 "resultats": 1
 },
 "Basketball": {
-"suivis": 38,
+"suivis": 45,
 "cotes_fr": 0,
 "resultats": 1
 },
 "Basketball Handicap": {
-"suivis": 77,
+"suivis": 88,
 "cotes_fr": 7,
 "resultats": 38
 },
 "Basketball Totaux": {
-"suivis": 76,
+"suivis": 88,
 "cotes_fr": 9,
 "resultats": 38
 },
 "Cricket": {
-"suivis": 7,
+"suivis": 8,
 "cotes_fr": 0,
 "resultats": 0
 },
 "Esports": {
-"suivis": 1,
+"suivis": 3,
 "cotes_fr": 0,
-"resultats": 1
+"resultats": 3
 },
 "Ice Hockey": {
 "suivis": 28,
@@ -3392,27 +3422,27 @@
 "resultats": 23
 },
 "Tennis": {
-"suivis": 35,
+"suivis": 45,
 "cotes_fr": 0,
 "resultats": 0
 },
 "Tennis Handicap": {
-"suivis": 27,
+"suivis": 36,
 "cotes_fr": 0,
-"resultats": 27
+"resultats": 36
 },
 "Tennis Totaux": {
-"suivis": 27,
+"suivis": 36,
 "cotes_fr": 0,
-"resultats": 27
+"resultats": 36
 },
 "Volleyball": {
-"suivis": 25,
+"suivis": 27,
 "cotes_fr": 0,
 "resultats": 0
 },
 "Volleyball Handicap": {
-"suivis": 33,
+"suivis": 34,
 "cotes_fr": 0,
 "resultats": 0
 },
@@ -3426,37 +3456,247 @@
 },
 "vitesse": {
 "bovada": [
-22,
-7,
+111,
+12,
 0,
 0
 ],
 "sazka": [
-12,
-2,
+45,
+5,
 0,
 0
 ],
 "unibet": [
-17,
-4,
+82,
+8,
 0,
 0
 ],
 "hardrock": [
-1,
+44,
 0,
 0,
 0
 ],
 "heritage": [
-1,
+2,
 0,
 0,
 0
 ],
 "onexbet": [
+2,
+0,
+0,
+0
+],
+"draftkings": [
+26,
 1,
+0,
+0
+],
+"kalshi": [
+29,
+8,
+0,
+0
+],
+"elabet": [
+17,
+0,
+0,
+0
+],
+"interwetten": [
+19,
+0,
+0,
+0
+],
+"sevenbet": [
+17,
+0,
+0,
+0
+],
+"stoiximan": [
+64,
+0,
+0,
+0
+],
+"superbet_ro": [
+17,
+0,
+0,
+0
+],
+"winmasters": [
+15,
+0,
+0,
+0
+],
+"admiralbet": [
+21,
+0,
+0,
+0
+],
+"betmgm": [
+41,
+0,
+0,
+0
+],
+"betonlineag": [
+8,
+0,
+0,
+0
+],
+"betparx": [
+42,
+0,
+0,
+0
+],
+"betrivers": [
+40,
+0,
+0,
+0
+],
+"eplay24": [
+37,
+0,
+0,
+0
+],
+"fanatics": [
+49,
+0,
+0,
+0
+],
+"fanduel": [
+30,
+0,
+0,
+0
+],
+"ladbrokes_be": [
+22,
+0,
+0,
+0
+],
+"lowvig": [
+8,
+0,
+0,
+0
+],
+"maxbet": [
+10,
+0,
+0,
+0
+],
+"merkurxbet": [
+48,
+0,
+0,
+0
+],
+"palmerbet": [
+58,
+0,
+0,
+0
+],
+"polymarket": [
+17,
+2,
+0,
+0
+],
+"prophetx": [
+16,
+0,
+0,
+0
+],
+"snai": [
+34,
+0,
+0,
+0
+],
+"soccerbet": [
+17,
+0,
+0,
+0
+],
+"thescorebet": [
+24,
+0,
+0,
+0
+],
+"toto": [
+43,
+0,
+0,
+0
+],
+"veikkaus": [
+28,
+0,
+0,
+0
+],
+"betfair_ex": [
+16,
+2,
+0,
+0
+],
+"eurobet": [
+11,
+0,
+0,
+0
+],
+"williamhill_it": [
+36,
+0,
+0,
+0
+],
+"matchbook": [
+6,
+0,
+0,
+0
+],
+"ballybet": [
+30,
+0,
+0,
+0
+],
+"smarkets": [
+10,
+0,
+0,
+0
+],
+"starsports": [
+4,
 0,
 0,
 0
@@ -3466,5 +3706,28 @@
 "livres": {},
 "verse": 100.0,
 "mois": "2026-12",
-"nfl_apports": true
+"nfl_apports": true,
+"pistes": {
+"absences": {
+"n": 0,
+"ouverts": 0
+},
+"mitemps": {
+"n": 0,
+"ouverts": 0
+},
+"fatigue": {
+"n": 0,
+"ouverts": 0
+},
+"favoris": {
+"n": 0,
+"ouverts": 0
+},
+"reperes": {
+"blesses": 126,
+"prolongations": 0,
+"mots": {}
+}
+}
 }
