@@ -72,6 +72,6 @@ for(const[o,ou]of[['meneurs','Monde, version riche'],['lignes','Monde'],['retard
 if(!nb)T.append(R(['Premiers paris au prochain passage','','','','',''],'td'));
 for(const[k,t,d]of N){const x=p[k]||{},n=x.n||0,b=document.createElement('div');b.style.cssText='border-top:1px solid var(--line);padding:12px 0';const h=document.createElement('h3');h.textContent=t;h.style.margin='0 0 4px';const a=document.createElement('p');a.textContent=d;a.style.margin='0 0 4px';const c=document.createElement('p');c.style.margin='0';c.style.fontWeight='600';
 c.textContent=n?`${n} paris terminés, rendement ${P(100*x.gain/n)}`+(x.clv_n?`, avance sur la clôture ${P(100*x.clv/x.clv_n)}`:'')+`, ${x.ouverts||0} en cours`:x.ouverts?`Aucun pari terminé, ${x.ouverts} en cours`:'Aucun pari pour l\'instant';b.append(h,a,c);z.append(b)}
-const A=p.alertes||{};document.getElementById('al').textContent=!A.branche?'Alertes téléphone : pas encore branchées.':`Alertes téléphone : ${A.envoyees} envoyées, ${A.oui} cotes encore là, ${A.non} baissées, ${A.absent} introuvables`+(A.delai!=null?`, réponse en ${String(A.delai).replace('.',',')} min.`:'.');
+const A=p.alertes||{};document.getElementById('al').textContent=!A.branche?'':`Alertes téléphone : ${A.envoyees} envoyées, ${A.oui} cotes encore là, ${A.non} baissées, ${A.absent} introuvables`+(A.delai!=null?`, réponse en ${String(A.delai).replace('.',',')} min.`:'.');
 if(p.t)document.getElementById('pt').textContent='Relevé du '+new Date(p.t).toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'})})();
 </script></body></html>
