@@ -27,7 +27,6 @@ jobs:
       - run: python3 moteur.py ${{ inputs.diagnostic && '--diagnostic' || '' }}
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
-          API_SPORTS_KEY: ${{ secrets.API_SPORTS_KEY }}
       - run: |
           git config user.name moteur
           git config user.email moteur@users.noreply.github.com
