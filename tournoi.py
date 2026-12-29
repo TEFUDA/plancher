@@ -20,9 +20,9 @@ def alea(g, u=None, infos=False):
             return r + [[condition(g) for _ in range(g.choice((1, 1, 2)))]] if infos else r
 
 # Conditions des modèles « infos », évaluées sur ce qui était connu à la première lecture du match. Le rang suit propline.convertir.
-SEUILS = {0: (-.03, -.02, -.01, 0, .01, .02, .03), 1: (-.03, -.02, -.01, 0, .01, .02, .03), 2: (30, 40, 50, 60, 70, 80), 3: (-30, -15, -5, 5, 15, 30), 4: (-4, -2, -1, 1, 2, 4), 5: (-.3, -.15, -.05, .05, .15, .3), 6: (5, 15, 30, 50, 75, 100), 7: (3, 6, 12, 24, 48), 8: (.005, .01, .015, .02, .03), 9: (-3, -1, 1, 3)}
-def condition(g): k = g.randrange(10); return [k, g.choice((1, -1)), g.choice(SEUILS[k])]
-def respecte(C, v): return bool(v) and all(v[k] is not None and s * (v[k] - x) >= 0 for k, s, x in C)
+SEUILS = {0: (-.03, -.02, -.01, 0, .01, .02, .03), 1: (-.03, -.02, -.01, 0, .01, .02, .03), 2: (30, 40, 50, 60, 70, 80), 3: (-30, -15, -5, 5, 15, 30), 4: (-4, -2, -1, 1, 2, 4), 5: (-.3, -.15, -.05, .05, .15, .3), 6: (5, 15, 30, 50, 75, 100), 7: (3, 6, 12, 24, 48), 8: (.005, .01, .015, .02, .03), 9: (-3, -1, 1, 3), 10: (.02, .05, .1, .2, .3)}
+def condition(g): k = g.randrange(11); return [k, g.choice((1, -1)), g.choice(SEUILS[k])]
+def respecte(C, v): return bool(v) and all(len(v) > k and v[k] is not None and s * (v[k] - x) >= 0 for k, s, x in C)
 
 def note(r, s):
     """Rendement moyen estimé : vérification + direct, ramené vers 0 par 150 paris neutres. L'apprentissage ne compte pas, il a servi à choisir."""
@@ -85,7 +85,7 @@ def jouer(M, E, x, cfg, sortis=(), total=100.0):
 
 def graines(infos):
     """Le profil qui a tenu sur l'historique (favori, cote en retard, petite cote), décliné en variantes, seul ou avec une information en plus."""
-    C = [None] + ([[[5, 1, .05]], [[8, 1, .01]], [[3, 1, 5]], [[4, 1, 1]], [[5, 1, .05], [8, 1, .01]]] if infos else [])
+    C = [None] + ([[[5, 1, .05]], [[8, 1, .01]], [[3, 1, 5]], [[4, 1, 1]], [[5, 1, .05], [8, 1, .01]], [[10, 1, .1]], [[10, 1, .2]]] if infos else [])
     return [[u, 4, e, .15, a, b, f] + VIDE + ([c] if c else []) for u in (0, 1) for e in (0, .01, .02) for a, b in ((1, 1.5), (1.2, 1.5), (1.2, 1.7), (1.2, 2), (1.2, 2.3), (1.2, 2.6), (1.4, 2), (1.4, 2.6)) for f in (.01, .015) for c in C]
 
 NAISSANCES = 200       # nouveaux modèles par semaine et par sport

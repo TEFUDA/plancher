@@ -41,5 +41,9 @@
       "cote_max": 1.5,
       "ev_min": 0.01
     }
+  },
+  "vote_min": {
+    "Soccer": 0.1,
+    "Tennis": 0.2
   }
 }

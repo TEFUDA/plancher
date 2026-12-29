@@ -1,6 +1,6 @@
 """Essai de bout en bout avec une fausse source de cotes (rien n'est réel ici)."""
 import datetime as D, datetime as D_, json, random, math, moteur as M, tournoi as M_T
-cfg = {**json.load(open("config.json")), "favori_seul": False, "cote_max": 3.0, "cote_min": 1, "reglages": {}}
+cfg = {**json.load(open("config.json")), "favori_seul": False, "cote_max": 3.0, "cote_min": 1, "reglages": {}, "vote_min": {}}
 class Faux:
     """'Bon' : la référence est juste, les bookmakers se trompent. 'Piege' : c'est la référence qui se trompe."""
     def __init__(s, seed, credits=20000): s.r = random.Random(seed); s.reste = credits; s.ev = {}; s.now = None; s.c = 0
@@ -123,7 +123,7 @@ class FauxOA:
 assert PL.decimale(360) == 4.6 and PL.decimale(-150) == 1.6667
 cp_ = {}; sp_ = {"comp": {"soccer_epl": {"finaux": 3}, "tennis": {"finaux": 3}}}; ep = M.neuf(cfg); op, rp, fp_ = [], {}, []
 M.passage(ep, cfg, FauxOA(), np_, op, rp, fp_, pl=(sp_, FauxPL(), cp_))
-V7 = rp["pl-7"]["f"]["Hull7"]; assert V7[2:8] == [40, 25, 3, .5, 4, 8.0] and len(V7) == 10 and V7[0] is not None and V7[1] < 0, V7
+V7 = rp["pl-7"]["f"]["Hull7"]; assert V7[2:8] == [40, 25, 3, .5, 4, 8.0] and len(V7) == 11 and V7[0] is not None and V7[1] < 0, V7
 assert rp["pl-7|total2.5"]["eq"] == ["Plus de 2.5", "Moins de 2.5"] and rp["pl-7|total2.5"]["sport"] == "Soccer Totaux" and rp["pl-7|hand-0.5"]["eq"] == ["Hull7 -0.5", "Leeds7 +0.5"]
 assert set(rp) == {"pl-7", "pl-8", "pl-9", "pl-7|total2.5", "pl-7|hand-0.5", "pl-9|total2.5", "pl-9|hand-0.5"} and set(rp["pl-7"]["prix"]) == {"winamax_fr"}, rp
 assert [p["match"] for p in ep["paris"]] == ["pl-7"] and ep["paris"][0]["choix"] == "Hull7" and ep["paris"][0]["nul"], ep["paris"]     # ni tennis, ni coupe
@@ -145,3 +145,5 @@ print("Vitesse OK")
 assert M_T.perdant([90, 100, 40, -15.0, 100.0]) and not M_T.perdant([90, 100, 48, -3.0, 100.0]) and M_T.perdant([90, 300, 48, -3.0, 300.0]) and not M_T.perdant(None)
 print("Relève OK")
 cr_ = json.load(open("config.json")); assert {**cr_, **cr_["reglages"]["Tennis"]}["cote_max"] == 1.5 and cr_["cote_max"] == 2.5 and len(M_T.graines(False)) == 96
+L_ = {"pinnacle": [1.80, 5.0, 3.9], **{"m%d" % i: [1.72 + i * .01, 4.8 + i * .1, 3.6] for i in range(8)}}; pv_ = M.sans_marge(L_["pinnacle"])
+hi_, lo_ = PL.vote("Soccer", pv_, 0, 1.95, L_), PL.vote("Soccer", pv_, 0, 1.70, L_); print("vote", hi_, lo_); assert hi_ > .1 > lo_ and PL.vote("Rugby", pv_, 0, 2, L_) is None and PL.vote("Soccer", pv_, 0, 2, {"pinnacle": L_["pinnacle"]}) is None

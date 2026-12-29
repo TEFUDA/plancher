@@ -3,7 +3,7 @@
 Leurs règles : usage interne et modèles autorisés, pas de publication des données en masse. Tout reste donc dans le dossier privé.
 Une requête lit toutes les cotes d'une compétition. Les matchs sont rendus au format déjà lu par le moteur (cotes décimales).
 """
-import datetime as D, gzip, json, math, statistics, time, urllib.error, urllib.parse, urllib.request
+import datetime as D, gzip, json, math, os, statistics, time, urllib.error, urllib.parse, urllib.request
 import moteur as M, resultats as RS
 LIVRES = {"pinnacle": "pinnacle", "betfair_ex": "betfair_ex_eu", "winamax": "winamax_fr", "betclic": "betclic_fr", "pmu": "pmu_fr", "onexbet": "onexbet", "marathon": "marathonbet"}
 GROUPES = {"soccer": "Soccer", "tennis": "Tennis", "basketball": "Basketball", "hockey": "Ice Hockey", "football": "American Football", "baseball": "Baseball", "rugby": "Rugby", "volleyball": "Volleyball",
@@ -82,7 +82,12 @@ def convertir(e, gr, infos=None, now=None, repos=None):
             n = list(ref); p = dict(zip(n, M.sans_marge(list(ref.values())))); con = mediane([o for b, (o, _) in O.items() if b not in BOURSES | FR | SOCIAUX | {"pinnacle"}], n); bou = mediane([o for b, (o, _) in O.items() if b in BOURSES], n)
             Q = [M.sans_marge([o[i] for i in n])[0] for b, (o, _) in O.items() if set(o) == set(n) and b not in SOCIAUX]; disp = round(statistics.pstdev(Q), 4) if len(Q) > 3 else None
             h = (M.lire(e["commence_time"]) - now).total_seconds() / 3600 if now else None; T = terrain(e, k, eq, infos or {})
-            for i in n: f[i] = [con and round(con[i] - p[i], 4), bou and round(bou[i] - p[i], 4)] + T.get(i, [None] * 4) + [len(O), h and round(h, 1), disp, None if k[0] == "total" or repos is None else repos * (1 - 2 * eq.index(i)) if i in eq else None]
+            vt = {}
+            if k[0] == "h2h" and gr in ("Soccer", "Tennis"):
+                od = eq + ["Draw"] if len(n) == 3 else eq; LL = {b: [o[z] for z in od] for b, (o, _) in O.items() if set(od) == set(o)}; pp = [p[z] for z in od]
+                for q, z in enumerate(od):
+                    m = max((LL[b][q] for b in LL if b in LIVRES and b != "pinnacle" and b not in FR), default=0); vt[z] = vote(gr, pp, q, m, LL) if m else None
+            for i in n: f[i] = [con and round(con[i] - p[i], 4), bou and round(bou[i] - p[i], 4)] + T.get(i, [None] * 4) + [len(O), h and round(h, 1), disp, None if k[0] == "total" or repos is None else repos * (1 - 2 * eq.index(i)) if i in eq else None, vt.get(i)]
         out.append({"id": "pl-" + str(e["id"]) + ("" if k[0] == "h2h" else f"|{k[0]}{k[1]:g}"), "home_team": eq[0], "away_team": eq[1], "affiche": f"{e['home_team']} - {e['away_team']}", "ligne": list(k), "commence_time": e["commence_time"], "bookmakers": bk, "f": f, "livres": {b: [o[n] for n in (eq + ["Draw"] if len(o) == 3 else eq)] for b, (o, v) in O.items() if set(eq) <= set(o) and (now is None or now - M.lire(v) < D.timedelta(minutes=20))}})
     return out
 
@@ -99,6 +104,21 @@ def terrain(e, k, eq, I):
             if x and y: fo = round(g * (x[0] - y[0]), 3)
         R[i] = [q and q[0], q and q[1] - q[0], bl, fo]
     return R
+
+REGLES = None
+def vote(sport, p, i, c, L):
+    """Part des 1 000 meilleures règles de l'historique qui jouent cette issue à cette cote. p : juste prix par rang (domicile, extérieur, nul) ; L : {livre: cotes dans le même ordre}."""
+    global REGLES
+    if REGLES is None:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "regles.json"), encoding="utf-8") as f: REGLES = json.load(f)
+    if sport not in REGLES or "pinnacle" not in L: return None
+    X = [o for b, o in L.items() if b not in BOURSES | FR | SOCIAUX | {"pinnacle"} and len(o) == len(p)]
+    if len(X) < 4: return None
+    N = [[1 / q / sum(1 / z for z in o) for q in o] for o in X]
+    v = {"ecart": p[i] * c - 1, "cote": c, "proba": p[i], "rang": sum(q > p[i] for q in p), "moyenne": statistics.median(n[i] for n in N) - p[i], "desaccord": statistics.pstdev([1 / o[i] for o in X]),
+         "marge": sum(1 / q for q in L["pinnacle"]) - 1, "nul_proba": p[2] if len(p) == 3 else 0}
+    ok = sum(all(v[k] >= x if s > 0 else v[k] <= x if s < 0 else v[k] == x for k, s, x in g) for g in REGLES[sport])
+    return round(ok / len(REGLES[sport]), 3)
 
 def ecart(L, b, i):
     """Écart de la cote d'un bookmaker au juste prix de Pinnacle, à la même lecture."""

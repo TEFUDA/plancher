@@ -198,24 +198,28 @@ def analyser(etat, cfg, ev, ligue, groupe, now, obs, rel):
     if debut < now + D.timedelta(minutes=3) or (maj and now - lire(maj) > D.timedelta(minutes=20)): return False
     relever(rel, cfg, ev, ligue, groupe, now, juste, debut)
     ch = etat["labo"].get("championnes", {}); cc = groupe if groupe in ch else "*" if "*" in ch else None; champ = ch.get(cc); vu = any(o[0] == ev["id"] for o in obs); h = round((debut - now).total_seconds() / 3600, 1)
-    best = None; offres = {}; R_ = {**cfg, **cfg.get("reglages", {}).get(groupe, {})}        # chaque sport a ses propres réglages de départ
+    best = None; offres = {}; R_ = {"vote_min": {}, **cfg, **cfg.get("reglages", {}).get(groupe, {})}        # chaque sport a ses propres réglages de départ
     for b in ev["bookmakers"]:
         if b["key"] not in cfg["bookmakers"] + cfg["temoins"]: continue     # les témoins étrangers font apprendre, on ne parie jamais chez eux
         o, m2 = cotes_h2h(b)
         if not o or set(o) != set(juste) or (m2 and now - lire(m2) > D.timedelta(minutes=20)): continue
         for nom, c in o.items():
+            vt = None
+            if ev.get("livres") and groupe in R_["vote_min"] and ev.get("ligne", ["h2h"])[0] == "h2h":
+                import propline
+                od = [ev["home_team"], ev["away_team"]] + (["Draw"] if len(juste) == 3 else []); vt = propline.vote(groupe, [juste[z] for z in od], od.index(nom), c, ev["livres"])
             e = juste[nom] * c - 1; ob = [ev["id"], groupe, b["key"], c, round(e, 5), h, None, iso(now), nom, 9999]
             if 0 < e <= cfg["ev_max"]:
                 offres[b["key"], nom] = ob
-                if b["key"] in cfg["bookmakers"] and (valide(champ, ob) if champ else e > R_["ev_min"] and R_.get("cote_min", 1) <= c <= R_["cote_max"] and (not cfg.get("favori_seul") or juste[nom] == max(juste.values()))) and (best is None or e > best[0]): best = (e, nom, c, b["key"])
+                if b["key"] in cfg["bookmakers"] and (valide(champ, ob) if champ else vt >= R_["vote_min"][groupe] and e > 0 if vt is not None else e > R_["ev_min"] and R_.get("cote_min", 1) <= c <= R_["cote_max"] and (not cfg.get("favori_seul") or juste[nom] == max(juste.values()))) and (best is None or e > best[0]): best = (e, nom, c, b["key"], vt)
     if not vu: obs.extend(offres.values())
     if deja: return False
     if not best or any(p["etat"] == "ouvert" and p["match"].split("|")[0] == ev["id"].split("|")[0] for p in etat["paris"]): return False      # un seul pari par match, tous types confondus
-    e, nom, c, bk = best; s = etat["sports"].setdefault(groupe, {}); s["prior"] = depart_de(etat, groupe)
+    e, nom, c, bk, vt = best; s = etat["sports"].setdefault(groupe, {}); s["prior"] = depart_de(etat, groupe)
     engage = sum(p["mise"] for p in etat["paris"] if p["etat"] == "ouvert")
     etat["paris"].append({"match": ev["id"], "ligue": ligue, "sport": groupe, "affiche": ev.get("affiche") or f'{ev["home_team"]} - {ev["away_team"]}',
         "debut": ev["commence_time"], "pris": iso(now), "choix": nom, "cote": c, "book": bk, "ref": ref, "ev": round(e, 5),
-        "p": round(juste[nom], 5), "mise": mise(cfg, etat["banque"], engage, c, e, s), "etat": "ouvert", "cloture": None, "championne": cc})
+        "p": round(juste[nom], 5), "mise": mise(cfg, etat["banque"], engage, c, e, s), "etat": "ouvert", "vote": vt, "cloture": None, "championne": cc})
     return True
 
 def apport(etat, cfg, now):
