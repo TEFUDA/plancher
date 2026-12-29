@@ -1,8 +1,8 @@
 {
 "mode": "paper",
-"depart": 50.0,
-"plancher": 35.0,
-"banque": 50.0,
+"depart": 100.0,
+"plancher": 70.0,
+"banque": 100.0,
 "paris": [],
 "sports": {},
 "ligues": {
@@ -623,8 +623,8 @@
 ]
 ],
 "evts_maj": "2026-12-29T09:06:25Z",
-"lus": 5,
-"vu": "2026-12-29T13:11:59Z",
+"lus": 6,
+"vu": "2026-12-29T14:15:18Z",
 "trouves": 0.2,
 "utiles": 2
 },
@@ -841,9 +841,10 @@
 ]
 ],
 "evts_maj": "2026-12-29T09:06:25Z",
-"lus": 2,
-"vu": "2026-12-29T04:46:19Z",
-"trouves": 0.2
+"lus": 3,
+"vu": "2026-12-29T14:15:18Z",
+"trouves": 0.2,
+"utiles": 0
 },
 "icehockey_mestis": {
 "prochains": [
@@ -865,9 +866,10 @@
 ]
 ],
 "evts_maj": "2026-12-29T09:06:25Z",
-"lus": 2,
-"vu": "2026-12-29T04:46:19Z",
-"trouves": 0.0
+"lus": 3,
+"vu": "2026-12-29T14:15:18Z",
+"trouves": 0.0,
+"utiles": 0
 },
 "icehockey_nhl": {
 "prochains": [
@@ -1207,8 +1209,8 @@
 ]
 ],
 "evts_maj": "2026-12-29T09:06:25Z",
-"lus": 6,
-"vu": "2026-12-29T13:11:59Z",
+"lus": 7,
+"vu": "2026-12-29T14:15:18Z",
 "trouves": 0.0,
 "utiles": 0
 },
@@ -1501,8 +1503,8 @@
 ]
 ],
 "evts_maj": "2026-12-29T09:06:25Z",
-"lus": 6,
-"vu": "2026-12-29T13:11:59Z",
+"lus": 7,
+"vu": "2026-12-29T14:15:18Z",
 "trouves": 0.0,
 "utiles": 1
 },
@@ -1619,8 +1621,8 @@
 ]
 ],
 "evts_maj": "2026-12-29T09:06:25Z",
-"lus": 6,
-"vu": "2026-12-29T13:11:59Z",
+"lus": 7,
+"vu": "2026-12-29T14:15:18Z",
 "trouves": 0.0,
 "utiles": 0
 },
@@ -1724,8 +1726,8 @@
 ]
 ],
 "evts_maj": "2026-12-29T09:06:25Z",
-"lus": 6,
-"vu": "2026-12-29T13:11:59Z",
+"lus": 7,
+"vu": "2026-12-29T14:15:18Z",
 "trouves": 0.0,
 "utiles": 0
 },
@@ -2372,7 +2374,10 @@
 "1c1e591f0ac6bf2c661abd7b9fc1de5f"
 ]
 ],
-"evts_maj": "2026-12-29T09:06:25Z"
+"evts_maj": "2026-12-29T09:06:25Z",
+"lus": 1,
+"vu": "2026-12-29T14:15:18Z",
+"utiles": 2
 },
 "soccer_italy_serie_b": {
 "prochains": [
@@ -2993,7 +2998,7 @@
 }
 },
 "courbe": [],
-"passages": 21,
+"passages": 22,
 "labo": {
 "testees": 0,
 "observations": 0,
@@ -3003,10 +3008,18 @@
 "suivi": {},
 "bannies": []
 },
-"jetons": 36.183,
-"dernier": "2026-12-29T13:11:59Z",
-"reste": 392.0,
+"jetons": 35.292,
+"dernier": "2026-12-29T14:15:18Z",
+"reste": 381.0,
 "journal": [
+{
+"t": "2026-12-29T14:15:18Z",
+"lues": 8,
+"trouves": 0,
+"gratuits": 0,
+"ouverts": 1374,
+"erreurs": []
+},
 {
 "t": "2026-12-29T13:11:59Z",
 "lues": 6,
@@ -3250,11 +3263,11 @@
 "ecarts": 0
 },
 "2026-12-29": {
-"lus": 768,
+"lus": 781,
 "termines": 2,
 "clotures": 0,
 "ecarts": 0,
-"propline": 622
+"propline": 633
 }
 },
 "labo_temoins": {
@@ -3265,24 +3278,26 @@
 },
 "tournoi": {
 "American Football": {
-"en_lice": 100,
-"sortis": 9900,
+"en_lice": 1001,
+"sortis": 27495,
 "matchs": 1374,
-"ont_parie": 50,
-"gagnants": 1,
+"ont_parie": 394,
+"gagnants": 239,
 "prouves": 0,
-"essayes": 60000,
-"jour": "2026-12-28"
+"essayes": 78496,
+"jour": "2026-12-28",
+"verse": 5200.0
 },
 "Soccer": {
-"en_lice": 10000,
+"en_lice": 10096,
 "sortis": 0,
 "matchs": 1,
 "ont_parie": 1860,
 "gagnants": 489,
 "prouves": 0,
-"essayes": 60000,
-"jour": "2026-12-29"
+"essayes": 60096,
+"jour": "2026-12-29",
+"verse": 100.0
 }
 },
 "ouvert": {
@@ -3294,16 +3309,16 @@
 "couverts": [],
 "controle": {},
 "collecte": {
-"t": "2026-12-29T13:05:04Z",
+"t": "2026-12-29T14:05:05Z",
 "probleme": "compte suspendu",
 "frais": true
 },
 "propline": {
-"t": "2026-12-29T14:00:47Z",
-"reste": 436,
-"requetes": 27,
+"t": "2026-12-29T14:15:18Z",
+"reste": 422,
+"requetes": 6,
 "bookmakers": 133,
-"cotes": 33798,
+"cotes": 33848,
 "infos": 89,
 "sports": {
 "American Football": {
@@ -3392,17 +3407,17 @@
 "resultats": 27
 },
 "Volleyball": {
-"suivis": 23,
+"suivis": 25,
 "cotes_fr": 0,
 "resultats": 0
 },
 "Volleyball Handicap": {
-"suivis": 29,
+"suivis": 33,
 "cotes_fr": 0,
 "resultats": 0
 },
 "Volleyball Totaux": {
-"suivis": 30,
+"suivis": 35,
 "cotes_fr": 0,
 "resultats": 0
 }
@@ -3410,199 +3425,26 @@
 "erreurs": []
 },
 "vitesse": {
-"admiralbet": [
-320,
-0,
-0,
-0
-],
-"betmgm": [
-672,
-0,
-0,
-0
-],
-"betparx": [
-714,
-18,
-17,
-17
-],
-"betrivers": [
-680,
-18,
-17,
-17
-],
 "bovada": [
-1128,
-9,
-8,
-0
-],
-"draftkings": [
-410,
-32,
-31,
-31
-],
-"eplay24": [
-638,
-0,
-0,
-0
-],
-"fanatics": [
-850,
-0,
-0,
-0
-],
-"fanduel": [
-485,
-0,
-0,
-0
-],
-"hardrock": [
-711,
-18,
-17,
-17
-],
-"kalshi": [
-224,
-85,
-80,
-80
-],
-"ladbrokes_be": [
-322,
-0,
-0,
-0
-],
-"maxbet": [
-170,
-5,
-4
-],
-"merkurxbet": [
-816,
-0,
-0,
-0
-],
-"palmerbet": [
-915,
-0,
-0,
-0
-],
-"polymarket": [
-288,
-18,
-20,
-18
-],
-"prophetx": [
-218,
-0,
+22,
+7,
 0,
 0
 ],
 "sazka": [
-403,
-0,
-0,
-0
-],
-"snai": [
-548,
-0,
-0,
-0
-],
-"soccerbet": [
-274,
-1,
-0,
-0
-],
-"stoiximan": [
-833,
-0,
-0,
-0
-],
-"thescorebet": [
-303,
-1,
-0,
-0
-],
-"toto": [
-645,
-0,
+12,
+2,
 0,
 0
 ],
 "unibet": [
-816,
-18,
 17,
-17
-],
-"veikkaus": [
-405,
-0,
+4,
 0,
 0
 ],
-"eurobet": [
-154,
-0,
-0,
-0
-],
-"betfair_ex": [
-163,
-0,
-0,
-0
-],
-"interwetten": [
-34,
-0,
-0,
-0
-],
-"matchbook": [
-102,
-0,
-0,
-0
-],
-"williamhill_it": [
-578,
-0,
-0,
-0
-],
-"ballybet": [
-510,
-0,
-0,
-0
-],
-"smarkets": [
-170,
-0,
-0,
-0
-],
-"starsports": [
-68,
+"hardrock": [
+1,
 0,
 0,
 0
@@ -3618,30 +3460,11 @@
 0,
 0,
 0
-],
-"elabet": [
-8,
-0,
-0,
-0
-],
-"sevenbet": [
-7,
-0,
-0,
-0
-],
-"betonlineag": [
-51,
-0,
-0,
-0
-],
-"lowvig": [
-51,
-0,
-0,
-0
 ]
-}
+},
+"mesures_v2": true,
+"livres": {},
+"verse": 100.0,
+"mois": "2026-12",
+"nfl_apports": true
 }
