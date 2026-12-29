@@ -39,6 +39,8 @@ def options(x, cfg, u):
     """Pour chaque issue : (rang, meilleure cote du groupe de bookmakers, écart au juste prix, gagné, favori)"""
     # en NFL, les cotes mondiales viennent des données ouvertes : les matchs lus par crédit n'y servent qu'aux cotes françaises
     if not u and x["ligue"] == "americanfootball_nfl" and "ouvert" not in x["prix"]: return []
+    # sport couvert par la collecte gratuite : elle seule nourrit les modèles « monde », sinon un même match compterait deux fois
+    if not u and x["sport"] in cfg.get("couverts", ()) and "ouvert" not in x["prix"]: return []
     L = cfg["bookmakers"] if u else cfg["bookmakers"] + cfg["temoins"] + ["ouvert"]; eq = x["eq"]; fav = max(x["p0"], key=x["p0"].get); O = []
     for n, p in x["p0"].items():
         c = max((x["prix"][k][n] for k in L if k in x["prix"]), default=0)

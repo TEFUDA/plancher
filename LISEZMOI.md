@@ -26,3 +26,7 @@ Le moteur étale ses crédits sur le mois : un crédit lit une compétition chez
 ## Tournoi
 `docs/modeles/` : 10 000 modèles par sport, avec leur parcours sur l'historique. `docs/direct/` : leur banque en direct, jour par jour, et les éliminations.
 Chaque semaine, les 20 % les moins bons sortent dans chaque sport qui a eu au moins 20 matchs. Page : `docs/tournoi.html`.
+
+## Collecte gratuite multi-sports (API-Sports)
+Offre gratuite : 100 requêtes par jour et par sport. Crée un seul compte, puis ajoute la clé comme secret `API_SPORTS_KEY`.
+Sans cette clé, le reste du moteur fonctionne normalement. Les données lues restent dans le cache privé du dépôt, pas dans les fichiers publics.

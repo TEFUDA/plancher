@@ -224,7 +224,7 @@ def regler(etat, p, gagne, now):
     etat["banque"] = round(etat["banque"] + p["gain"], 2); p["regle"] = iso(now)
     if p["mise"] and gagne is not None: etat["courbe"].append([iso(now), etat["banque"]])
 
-def passage(etat, cfg, api, now, obs, rel, finis):
+def passage(etat, cfg, api, now, obs, rel, finis, plus=()):
     j = []; etat.setdefault("labo", {}); rech = etat.setdefault("recherche", {}); savoir = etat.setdefault("savoir", {}); jour = str(now.date())
     # 0. labo : une fois par jour, sur les observations dont la clôture est connue
     if etat["labo"].get("jour") != str(now.date()):
@@ -297,7 +297,7 @@ def passage(etat, cfg, api, now, obs, rel, finis):
         try: libres = ouvert.jouer(etat, cfg, jour, T)
         except Exception as e: libres = 0; j.append("données ouvertes : " + type(e).__name__)
     else: libres = 0
-    etat.setdefault("tournoi", {}).update(T.passer(finis, cfg, jour))
+    etat.setdefault("tournoi", {}).update(T.passer(finis + list(plus), {**cfg, "couverts": etat.get("couverts", [])}, jour))
     jx = etat.setdefault("jours", {}).setdefault(jour, {"lus": 0, "termines": 0, "clotures": 0, "ecarts": 0})
     jx["termines"] += len(finis); jx["clotures"] += sum(b["clotures"] for b in B.values()); jx["ecarts"] += len(M_)
     for k in sorted(etat["jours"])[:-60]: del etat["jours"][k]
@@ -384,7 +384,17 @@ def main():
     etat = json.load(open(ETAT, encoding="utf-8")) if os.path.exists(ETAT) else neuf(cfg)
     obs = json.load(open(OBS, encoding="utf-8")) if os.path.exists(OBS) else []
     rel = json.load(open(REL, encoding="utf-8")) if os.path.exists(REL) else {}; finis = []
-    etat = passage(etat, cfg, Api(cle), D.datetime.now(D.timezone.utc).replace(microsecond=0), obs, rel, finis)
+    now = D.datetime.now(D.timezone.utc).replace(microsecond=0); plus = []; c2 = os.environ.get("API_SPORTS_KEY", "").strip()
+    if c2:
+        import apisports
+        f2 = os.path.join(ICI, "prive", "apisports.json"); e2 = json.load(open(f2, encoding="utf-8")) if os.path.exists(f2) else {}
+        plus = apisports.collecter(e2, c2, now)
+        etat["apisports"] = {k: {**v.get("dernier", {}), "finis": v.get("finis", 0)} for k, v in e2.items()}
+        etat["couverts"] = sorted(k for k, v in e2.items() if v.get("suivis") or v.get("finis"))
+        os.makedirs(os.path.dirname(f2), exist_ok=True)
+        with open(f2, "w", encoding="utf-8") as g: json.dump(e2, g, ensure_ascii=False)
+        for k, v in etat["apisports"].items(): print(k, v)
+    etat = passage(etat, cfg, Api(cle), now, obs, rel, finis, plus)
     if finis:
         os.makedirs(ARCH, exist_ok=True)
         for x in finis:

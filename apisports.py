@@ -1,0 +1,108 @@
+"""API-Sports, offre gratuite officielle : 100 requêtes par jour et par sport, cotes et résultats. Une seule clé (secret API_SPORTS_KEY).
+
+Chaque passage : 1) scores d'hier et d'aujourd'hui, 2) cotes des matchs à venir. Un match est relevé une seule fois, avant son coup d'envoi.
+Leurs règles : un seul compte, pas de revente des données. Elles restent hors du dépôt public : seul un résumé y est écrit.
+"""
+import datetime as D, json, os, statistics, sys, threading, time, urllib.parse, urllib.request
+import moteur as M
+#  sport du moteur : (adresse, chemin des matchs, trois issues ?, référence Pinnacle obligatoire ?)
+SPORTS = {"Soccer": ("v3.football", "fixtures", True, True), "Basketball": ("v1.basketball", "games", False, False), "Ice Hockey": ("v1.hockey", "games", False, False),
+    "Baseball": ("v1.baseball", "games", False, False), "Handball": ("v1.handball", "games", True, False), "Rugby": ("v1.rugby", "games", True, False),
+    "Volleyball": ("v1.volleyball", "games", False, False), "Aussie Rules": ("v1.afl", "games", False, False)}
+PARIS = {True: ("Match Winner", "3Way Result", "1x2", "Fulltime Result"), False: ("Home/Away", "Match Winner", "Moneyline")}
+FINI = {"FT", "AOT", "AP", "AET", "PEN", "AW"}; A_VENIR = {"NS", "TBD"}
+
+class Client:
+    def __init__(self, hote, cle, pause=6.5): self.h, self.cle, self.pause, self.reste, self.err, self.n = hote, cle, pause, None, None, 0
+    def __call__(self, chemin, **p):
+        if self.n: time.sleep(self.pause)                       # l'offre gratuite accepte environ 10 requêtes par minute
+        self.n += 1
+        r = urllib.request.Request(f"https://{self.h}.api-sports.io/{chemin}?{urllib.parse.urlencode(p)}", headers={"x-apisports-key": self.cle})
+        with urllib.request.urlopen(r, timeout=40) as f:
+            q = f.headers.get("x-ratelimit-requests-remaining"); self.reste = int(q) if q and q.isdigit() else self.reste; d = json.load(f)
+        if d.get("errors"): self.err = str(d["errors"])[:160]; raise RuntimeError(self.err)
+        return d
+
+def match(g, foot):
+    f = g["fixture"] if foot else g; s = f["status"]["short"]; t = g["teams"]
+    if foot: b = (g.get("score") or {}).get("fulltime") or {}; a, z = b.get("home"), b.get("away")     # 1N2 : score à 90 minutes
+    else:
+        b = g.get("scores") or {}; a, z = b.get("home"), b.get("away")
+        a, z = (v.get("total", v.get("score")) if isinstance(v, dict) else v for v in (a, z))
+    return {"id": f["id"], "debut": f["date"], "etat": s, "eq": [t["home"]["name"], t["away"]["name"]], "ligue": g["league"]["id"], "score": None if a is None or z is None else (float(a), float(z))}
+
+def cotes(o, eq, trois):
+    """{bookmaker: {issue: cote}} pour le marché du vainqueur."""
+    noms = {"Home": eq[0], "Away": eq[1], "Draw": "Draw"}; R = {}
+    for b in o.get("bookmakers") or []:
+        for p in b.get("bets") or []:
+            if p.get("name") not in PARIS[trois]: continue
+            c = {noms[v["value"]]: float(v["odd"]) for v in p["values"] if v.get("value") in noms}
+            if len(c) == (3 if trois else 2) and all(v > 1 for v in c.values()) and .98 < sum(1 / v for v in c.values()) < 1.25: R[b["name"]] = c; break
+    return R
+
+def juste(R, eq, trois, pinnacle):
+    n = [eq[0], "Draw", eq[1]] if trois else eq
+    if "Pinnacle" in R and 1 < sum(1 / v for v in R["Pinnacle"].values()) < 1.1: return dict(zip(n, M.sans_marge([R["Pinnacle"][i] for i in n])))
+    if pinnacle or len(R) < 4: return None
+    P = [M.sans_marge([c[i] for i in n]) for c in R.values()]; m = [statistics.median(p[k] for p in P) for k in range(len(n))]; t = sum(m); return {i: v / t for i, v in zip(n, m)}
+
+def un_sport(sp, S, api, now, budget):
+    """S : état du sport {suivis, ligues}. Rend les matchs terminés, prêts pour le tournoi."""
+    hote, chemin, trois, pin = SPORTS[sp]; foot = sp == "Soccer"; suivis, lig = S.setdefault("suivis", {}), S.setdefault("ligues", {}); finis = []; prog = {}
+    for d in (now - D.timedelta(days=1), now, now + D.timedelta(days=1)):
+        try:
+            for g in api(chemin, date=d.strftime("%Y-%m-%d"))["response"]:
+                try: m = match(g, foot); prog[str(m["id"])] = m
+                except (KeyError, TypeError, ValueError): continue
+        except RuntimeError: continue
+    for i in list(suivis):
+        x, m = suivis[i], prog.get(i)
+        if m and m["etat"] in FINI and m["score"]:
+            a, b = m["score"]; r = x["eq"][0] if a > b else x["eq"][1] if b > a else "Draw"
+            suivis.pop(i)
+            if r in x["p0"]: finis.append({**x, "id": f"as-{sp}-{i}", "res": r, "p1": None, "min1": None}); S["finis"] = S.get("finis", 0) + 1
+        elif now - M.lire(x["debut"]) > D.timedelta(days=3): suivis.pop(i)
+    libre = {i: m for i, m in prog.items() if m["etat"] in A_VENIR and i not in suivis and M.lire(m["debut"]) > now + D.timedelta(minutes=5)}
+    def garder(i, o):
+        m = libre.pop(i, None)
+        if not m: return
+        R = cotes(o, m["eq"], trois); p = juste(R, m["eq"], trois, pin) if R else None
+        if p and len(set(m["eq"])) == 2:
+            R.pop("Pinnacle", None) if len(R) > 1 else None
+            meil = {n: max(c[n] for c in R.values()) for n in p}
+            suivis[i] = {"sport": sp, "ligue": f"as-{m['ligue']}", "debut": m["debut"], "eq": m["eq"], "p0": {k: round(v, 5) for k, v in p.items()}, "prix": {"ouvert": meil}}; return True
+    ok = lambda: api.n < budget and (api.reste is None or api.reste > 4)
+    try:
+        if foot:
+            for d in (now, now + D.timedelta(days=1)):
+                j = d.strftime("%Y-%m-%d"); page = S.get("page", {}).get(j, 1)
+                while ok():
+                    r = api("odds", date=j, bet=1, page=page)
+                    for o in r["response"]: garder(str(o["fixture"]["id"]), o)
+                    if page >= (r.get("paging") or {}).get("total", 1): page = 1; break
+                    page += 1
+                S["page"] = {j: page}
+                if page > 1: break
+        else:
+            # les compétitions qui ont déjà donné des cotes passent d'abord, les autres sont essayées peu à peu
+            val = lambda m: (lambda a: (a[1] + 1) / (a[0] + 2))(lig.get(str(m["ligue"]), [0, 0]))
+            for i, m in sorted(libre.items(), key=lambda z: (-val(z[1]), z[1]["debut"])):
+                if not ok(): break
+                if val(m) < .1: continue
+                a = lig.setdefault(str(m["ligue"]), [0, 0]); a[0] += 1
+                for o in api("odds", game=i)["response"][:1]: a[1] += bool(garder(i, o))
+    except RuntimeError: pass
+    S["dernier"] = {"t": M.iso(now), "requetes": api.n, "reste": api.reste, "programme": len(prog), "suivis": len(suivis), "erreur": api.err}
+    return finis
+
+def collecter(etat, cle, now, budget=45, client=Client):
+    """Tous les sports en parallèle : chacun a son propre quota."""
+    F = []; T = []
+    def f(sp):
+        S = etat.setdefault(sp, {})
+        try: F.extend(un_sport(sp, S, client(SPORTS[sp][0], cle), now, budget))
+        except Exception as e: S["dernier"] = {"t": M.iso(now), "erreur": type(e).__name__ + " " + str(getattr(e, "code", ""))}
+    for sp in SPORTS: t = threading.Thread(target=f, args=(sp,)); t.start(); T.append(t)
+    for t in T: t.join()
+    return F

@@ -64,6 +64,22 @@ Q = {"1": X("Manchester United", "Nottingham Forest"), "2": X("Manchester City",
 ev = lambda a, b, x, y, s="FT": {"strHomeTeam": a, "strAwayTeam": b, "intHomeScore": x, "intAwayScore": y, "strStatus": s}
 assert RS.completer(Q, N0, lambda c: {"events": [ev("Manchester United", "Nottingham Forest", "2", "0"), ev("Brighton", "Arsenal", "1", "1"), ev("Manchester City", "Leeds United", "1", "0", "HT")]}, pause=0) == 2
 assert (Q["1"]["res"], Q["2"]["res"], Q["3"]["res"]) == ("Manchester United", None, "Draw")
+import apisports as AS
+class FauxAS:
+    jour = 0
+    def __init__(s, h, k): s.h, s.n, s.reste, s.err = h, 0, 100, None
+    def __call__(s, c, **p):
+        s.n += 1; foot = "football" in s.h; fin = FauxAS.jour
+        g = lambda i, d: ({"fixture": {"id": i, "date": d, "status": {"short": "AET" if fin else "NS"}}, "score": {"fulltime": {"home": 1 if fin else None, "away": 1 if fin else None}}} if foot else {"id": i, "date": d, "status": {"short": "AOT" if fin else "NS"}, "scores": {"home": {"total": 90 if fin else None}, "away": {"total": 88 if fin else None}}}) | {"teams": {"home": {"name": "H%d" % i}, "away": {"name": "A%d" % i}}, "league": {"id": 7}}
+        if c != "odds": return {"response": [g(1, "2026-12-29T20:00:00+00:00")] if p["date"] == "2026-12-29" else []}
+        v = [{"value": "Home", "odd": "2.40"}, {"value": "Draw", "odd": "3.30"}, {"value": "Away", "odd": "3.10"}] if foot else [{"value": "Home", "odd": "1.90"}, {"value": "Away", "odd": "1.92"}]
+        b = [{"name": n, "bets": [{"name": "Match Winner" if foot else "Home/Away", "values": v}]} for n in ("Pinnacle", "B1", "B2", "B3")]
+        if "handball" in s.h or "rugby" in s.h: s.err = "Free plans do not have access"; raise RuntimeError(s.err)
+        return {"response": [{"fixture": {"id": 1}, "game": {"id": 1}, "bookmakers": b}] if p.get("date", "2026-12-29") == "2026-12-29" else [], "paging": {"total": 1}}
+ea = {}; na = D_.datetime(2026, 12, 29, 12, tzinfo=D_.timezone.utc); assert AS.collecter(ea, "k", na, client=FauxAS) == []
+assert set(ea["Soccer"]["suivis"]) == {"1"} and set(ea["Basketball"]["suivis"]) == {"1"} and not ea["Rugby"]["suivis"] and "Free" in ea["Rugby"]["dernier"]["erreur"]
+FauxAS.jour = 1; fa = {f["sport"]: f for f in AS.collecter(ea, "k", na + D_.timedelta(hours=12), client=FauxAS)}
+assert fa["Soccer"]["res"] == "Draw" and fa["Basketball"]["res"] == "H1" and fa["Soccer"]["prix"]["ouvert"]["Draw"] == 3.3 and not ea["Soccer"]["suivis"]
 r = [0, 0, .01, .1, 1, 3, .02]; x = {"id": "1", "sport": "z", "eq": ["A", "B"], "ligue": "z", "p0": {"A": .5, "B": .5}, "prix": {"onexbet": {"A": 2.1, "B": 1.9}, "winamax_fr": {"A": 1.9, "B": 1.9}}, "res": "A"}
 E_ = {}; M_T.jouer([r, [1] + r[1:]], E_, x, cfg); assert E_ == {"0": [51.1, 1, 1, 1.1, 1.21]}, E_
 print("OK")
