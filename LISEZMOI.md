@@ -4,8 +4,11 @@ Argent fictif uniquement : le code lit des prix publics et ne sait passer aucun 
 
 - `moteur.py`, `lancer.py` : 35 000 robots crypto (+ 60 figés), un passage rattrape toutes les heures manquées.
 - `memes.py` : 10 502 robots memecoins (Solana), dont les règles du post « Grok ».
+- `monde.py` : des millions de robots (marché × technique) sur les bourses, devises et matières premières du monde, une fois par jour.
+  Ne jamais changer l'ordre des signaux : les équipes déjà choisies les désignent par leur numéro.
+  Prix : Yahoo Finance via yfinance, pour un usage personnel ; ils ne sont pas publiés ici.
 - `index.html` : la page de suivi.
-- `test_moteur.py`, `test_memes.py` : pas de triche avec le futur, pas de gain caché sur du hasard.
+- `test_moteur.py`, `test_memes.py`, `test_monde.py` : pas de triche avec le futur, pas de gain caché sur du hasard.
 
 ## Mise en route
 1. Tout ce dossier va dans la branche `trading` du dépôt.
@@ -13,6 +16,7 @@ Argent fictif uniquement : le code lit des prix publics et ne sait passer aucun 
 3. Actions > trading > Run workflow, commande `repetition` : rejoue les années passées puis donne le départ.
 
 ## Limites connues
+- Monde : la liste contient surtout des sociétés qui ont survécu, le passé est donc flatté.
 - Prix en dollars, comptés comme des euros ; marchés choisis parmi ceux qui ont survécu : le passé est donc flatté.
 - Memecoins : ni historique du créateur, ni achats groupés, ni gros portefeuilles (pas de source gratuite vérifiée) ;
   les règles du post sont donc reproduites en partie. Achats simultanés traités l'un après l'autre.
