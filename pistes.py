@@ -6,7 +6,7 @@ mitemps   NBA : le total en direct à la pause est au moins 14 points sous celui
 fatigue   NHL : l'équipe à domicile a joué une prolongation la veille -> le visiteur
 favoris   basket universitaire (cote < 1,50) et MMA (cote < 1,25) -> le favori, à la meilleure cote
 Le détail reste dans le dossier privé ; seul le bilan est publié."""
-import datetime as D, json, os, re, statistics, unicodedata
+import datetime as D, json, math, os, re, statistics, unicodedata
 import moteur as M, propline as P
 ICI = os.path.dirname(os.path.abspath(__file__)); NOMS = ("absences", "mitemps", "fatigue", "favoris")
 FAV = {"basketball_ncaab": 1.5, "mma": 1.25}
@@ -36,10 +36,14 @@ def lire_match(S, lg, gr, ev, now):
     B = base(S); h = (M.lire(ev["commence_time"]) - now).total_seconds() / 3600; c = lg[3:]; i = ev["id"]; L = ev["livres"]
     if h <= 0 or not L: return
     noms = [ev["home_team"], ev["away_team"]] + (["Draw"] if any(len(o) == 3 for o in L.values()) else []); pin = L.get("pinnacle")
-    for n in ("retard", "france"):
+    for n in ("retard", "france", "meneurs"):
         x = B["ouverts"].get(f"{n} {gr}#{i}")
+        if x and "fini" not in x and len(L.get(x["livre"], [])) == len(noms):       # combien de minutes la bonne cote est-elle restée affichée ?
+            m = round((now - M.lire(x["t"])).total_seconds() / 60)
+            if L[x["livre"]][x["rang"]] >= x["cote"] * .995: x["vu"] = m
+            else: x["fini"] = m
         if x and pin and len(pin) == len(noms): x["p1"] = round(M.sans_marge(pin)[x["rang"]], 4)
-    if h > .05: retard(B, lg, gr, ev, noms, L, now)
+    if h > .05: retard(B, lg, gr, ev, noms, L, now); meneurs(B, lg, gr, ev, noms, L, now)
     if ev["ligne"][0] == "total" and c == "basketball_nba": B["total"][i.split("|")[0]] = [ev["ligne"][1], ev["commence_time"]]
     if ev["ligne"][0] != "h2h": return
     for k in [f"{p}#{i}" for p in NOMS]:
@@ -75,6 +79,26 @@ def retard(B, lg, gr, ev, noms, L, now):
         B["ouverts"][k] = {"piste": f"{nom} {gr}", "id": ev["id"], "ligue": lg[3:], "debut": ev["commence_time"], "t": M.iso(now), "rang": r, "choix": noms[r], "cote": c, "livre": b, "ecart": round(e, 4), "nb": len(F), "nb_retard": len(V), "nul": len(noms) == 3,
             "type": t[0], "ligne": t[1] if len(t) > 1 else None, "fr": max(fr) if fr else None, "p0": round(pin[r], 4), "p1": round(pin[r], 4), "suite": []}
         B["vus"][k] = M.iso(now)
+
+MENEURS = ("pinnacle", "betvictor", "sbobet", "ladbrokes", "betclic", "bet365", "bet188", "betathome")      # ceux qui bougent les premiers (2015-2016)
+def meneurs(B, lg, gr, ev, noms, L, now):
+    """Football, version plus riche (coffre-fort : +7,4 % ± 4,0 sur 3 574 paris) : le juste prix est corrigé vers les bookmakers qui bougent les premiers. Domicile, nul ou extérieur, cote 1,20 à 4."""
+    k = f"meneurs {gr}#{ev['id']}"
+    if gr != "Soccer" or len(noms) != 3 or P.coupe(lg[3:]) or k in B["ouverts"] or k in B["vus"]: return
+    F = {b: M.sans_marge(o) for b, o in L.items() if len(o) == 3 and b not in P.SOCIAUX and b not in P.BOURSES and .97 < sum(1 / c for c in o) < 1.35}
+    if len(F) < 8: return
+    lo = lambda p: math.log(max(p, .005) / (1 - min(p, .995))); tout = [statistics.median(f[r] for f in F.values()) for r in range(3)]; best = None
+    for b, f in F.items():
+        g = [d for d in MENEURS if d in F and d != b]
+        if not reel(b) or b == "sbobet" or len(g) < 2 or (f[0] > f[1]) != (tout[0] > tout[1]) and abs(f[0] - tout[0]) > .1: continue        # équipes sans doute inversées
+        for r in range(3):
+            c = L[b][r]; med = statistics.median(x[r] for d, x in F.items() if d != b); z = lo(med) + sum(lo(F[d][r]) - lo(tout[r]) for d in g) / len(g); e = c / (1 + math.exp(-z)) - 1
+            if 1.2 <= c <= 4 and .04 <= e <= .15 and .01 < c * med - 1 < .3 and (best is None or e > best[0]): best = (e, b, r, c, len(g))
+    if not best: return
+    e, b, r, c, n = best; pin = F.get("pinnacle"); fr = [L[d][r] for d in P.FR if d in F]
+    B["ouverts"][k] = {"piste": f"meneurs {gr}", "id": ev["id"], "ligue": lg[3:], "debut": ev["commence_time"], "t": M.iso(now), "rang": r, "choix": noms[r], "cote": c, "livre": b, "ecart": round(e, 4), "nb": len(F), "meneurs": n, "nul": True, "type": "h2h", "ligne": None,
+        "fr": max(fr) if fr else None, "p0": pin and round(pin[r], 4), "p1": pin and round(pin[r], 4), "suite": []}
+    B["vus"][k] = M.iso(now)
 
 def du(B, quoi, now, pas):
     if B.setdefault("t", {}).get(quoi) and now - M.lire(B["t"][quoi]) < D.timedelta(minutes=pas): return False
@@ -129,7 +153,8 @@ def direct(S, api, now):
 
 def ajouter(z, x, y, now):
     """y : gain pour 1 € misé, ou None si le résultat est inconnu (on garde alors seulement l'avance sur la clôture)."""
-    for k in ("n", "ok", "gain", "carre", "clv_n", "clv", "clv_plus", "fr", "gain_fr", "sans_res", "clv2"): z.setdefault(k, 0)
+    for k in ("n", "ok", "gain", "carre", "clv_n", "clv", "clv_plus", "fr", "gain_fr", "sans_res", "clv2", "d_n", "d15", "d60"): z.setdefault(k, 0)
+    if "fini" in x or x.get("vu"): z["d_n"] += 1; z["d15"] += x.get("vu", 0) >= 15; z["d60"] += x.get("vu", 0) >= 60
     if y is None: z["sans_res"] += 1
     else:
         z["n"] += 1; z["ok"] += y > 0; z["gain"] = round(z["gain"] + y, 4); z["carre"] = round(z["carre"] + y * y, 4)
@@ -141,7 +166,7 @@ def regler(S, G, now):
     B = base(S); fin = {k: (float(v[0]), float(v[1])) for k, v in S.get("finals", {}).items()}
     fin.update({"pl-" + str(g["id"]): (float(g["home_score"]), float(g["away_score"])) for L in G.values() for g in L if g.get("status") == "final" and g.get("home_score") is not None and g.get("away_score") is not None})
     for k, x in list(B["ouverts"].items()):
-        z = lambda: B["bilan"].setdefault(x["piste"], {}); age = now - M.lire(x["debut"]); f = fin.get(x["id"].split("|")[0]); sans = P.coupe(x["ligue"]) or P.groupe(x["ligue"]) in P.SANS_SCORE and x.get("type", "h2h") == "h2h"
+        z = lambda: B["bilan"].setdefault(x["piste"], {}); age = now - M.lire(x["debut"]); f = fin.get(x["id"].split("|")[0]); sans = P.groupe(x["ligue"]) == "Soccer" and P.coupe(x["ligue"]) or P.groupe(x["ligue"]) in P.SANS_SCORE and x.get("type", "h2h") == "h2h"
         if f is None or sans:
             if age > D.timedelta(hours=6 if sans else 96): ajouter(z(), x, None, now); del B["ouverts"][k]
             continue
@@ -177,5 +202,5 @@ def tic(S, api, now, garde=150):
 def resume(S):
     B = base(S); R = {}
     for n in NOMS: z = dict(B["bilan"].get(n, {"n": 0})); z["ouverts"] = sum(x["piste"] == n for x in B["ouverts"].values()); R[n] = z
-    for n in ("retard", "france"): R[n] = {k: {**B["bilan"].get(k, {}), "ouverts": sum(x["piste"] == k for x in B["ouverts"].values())} for k in sorted({x["piste"] for x in B["ouverts"].values()} | set(B["bilan"])) if k.startswith(n + " ")}
+    for n in ("meneurs", "retard", "france"): R[n] = {k: {**B["bilan"].get(k, {}), "ouverts": sum(x["piste"] == k for x in B["ouverts"].values())} for k in sorted({x["piste"] for x in B["ouverts"].values()} | set(B["bilan"])) if k.startswith(n + " ")}
     R["reperes"] = {"blesses": len(B["bless"] or {}), "prolongations": sum(map(len, B["prolong"].values())) // 2, "mots": B["mots"]}; return R
