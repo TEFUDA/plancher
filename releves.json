@@ -1386,5 +1386,1164 @@
 "p1": null,
 "min1": null,
 "res": null
+},
+"82567fe1436e139667efff5f30db3485": {
+"sport": "Soccer",
+"ligue": "soccer_england_league1",
+"debut": "2026-12-29T19:45:00Z",
+"eq": [
+"Barnsley",
+"Burton Albion"
+],
+"vu": "2026-12-29T00:23:24Z",
+"min0": 1161,
+"p0": {
+"Barnsley": 0.56692,
+"Burton Albion": 0.21891,
+"Draw": 0.21418
+},
+"prix": {
+"onexbet": {
+"Barnsley": 1.71,
+"Burton Albion": 4.21,
+"Draw": 4.05
+},
+"betsson": {
+"Barnsley": 1.68,
+"Burton Albion": 4.4,
+"Draw": 3.85
+},
+"marathonbet": {
+"Barnsley": 1.69,
+"Burton Albion": 4.25,
+"Draw": 4.05
+}
+},
+"p1": null,
+"min1": null,
+"res": null
+},
+"3a8a0327a6a585cdd3db6edda80b856c": {
+"sport": "Soccer",
+"ligue": "soccer_england_league1",
+"debut": "2026-12-29T19:45:00Z",
+"eq": [
+"Blackpool",
+"Bradford City"
+],
+"vu": "2026-12-29T00:23:24Z",
+"min0": 1161,
+"p0": {
+"Blackpool": 0.24918,
+"Bradford City": 0.47856,
+"Draw": 0.27226
+},
+"prix": {
+"onexbet": {
+"Blackpool": 3.5,
+"Bradford City": 2.01,
+"Draw": 3.48
+},
+"betsson": {
+"Blackpool": 3.55,
+"Bradford City": 1.98,
+"Draw": 3.4
+},
+"marathonbet": {
+"Blackpool": 3.5,
+"Bradford City": 1.99,
+"Draw": 3.48
+}
+},
+"p1": null,
+"min1": null,
+"res": null
+},
+"18c6942e93dc792e72e38fa194dd645c": {
+"sport": "Soccer",
+"ligue": "soccer_england_league1",
+"debut": "2026-12-29T19:45:00Z",
+"eq": [
+"Bromley FC",
+"Oxford United"
+],
+"vu": "2026-12-29T00:23:24Z",
+"min0": 1161,
+"p0": {
+"Bromley FC": 0.20629,
+"Oxford United": 0.55679,
+"Draw": 0.23691
+},
+"prix": {
+"onexbet": {
+"Bromley FC": 4.42,
+"Oxford United": 1.71,
+"Draw": 3.88
+},
+"betsson": {
+"Bromley FC": 4.4,
+"Oxford United": 1.72,
+"Draw": 3.6
+},
+"marathonbet": {
+"Bromley FC": 4.45,
+"Oxford United": 1.69,
+"Draw": 3.88
+}
+},
+"p1": null,
+"min1": null,
+"res": null
+},
+"77de62c6f50fc463f0a6d65aa851be7c": {
+"sport": "Soccer",
+"ligue": "soccer_england_league1",
+"debut": "2026-12-29T19:45:00Z",
+"eq": [
+"Cambridge United",
+"Doncaster Rovers"
+],
+"vu": "2026-12-29T00:23:24Z",
+"min0": 1161,
+"p0": {
+"Cambridge United": 0.46197,
+"Doncaster Rovers": 0.25911,
+"Draw": 0.27892
+},
+"prix": {
+"onexbet": {
+"Cambridge United": 2.06,
+"Doncaster Rovers": 3.48,
+"Draw": 3.36
+},
+"betsson": {
+"Cambridge United": 2.08,
+"Doncaster Rovers": 3.45,
+"Draw": 3.3
+},
+"marathonbet": {
+"Cambridge United": 2.04,
+"Doncaster Rovers": 3.48,
+"Draw": 3.36
+}
+},
+"p1": null,
+"min1": null,
+"res": null
+},
+"5065b7466733d365dd75ec87f88653c8": {
+"sport": "Soccer",
+"ligue": "soccer_england_league1",
+"debut": "2026-12-29T19:45:00Z",
+"eq": [
+"Stockport County FC",
+"Huddersfield Town"
+],
+"vu": "2026-12-29T00:23:24Z",
+"min0": 1161,
+"p0": {
+"Huddersfield Town": 0.27969,
+"Stockport County FC": 0.45291,
+"Draw": 0.2674
+},
+"prix": {
+"onexbet": {
+"Huddersfield Town": 3.34,
+"Stockport County FC": 2.03,
+"Draw": 3.6
+},
+"betsson": {
+"Huddersfield Town": 3.35,
+"Stockport County FC": 2.02,
+"Draw": 3.45
+},
+"marathonbet": {
+"Huddersfield Town": 3.34,
+"Stockport County FC": 2.01,
+"Draw": 3.6
+}
+},
+"p1": null,
+"min1": null,
+"res": null
+},
+"a56b6d52e248a9b7b2acaa56c5ce6654": {
+"sport": "Soccer",
+"ligue": "soccer_england_league1",
+"debut": "2026-12-29T19:45:00Z",
+"eq": [
+"Leyton Orient",
+"Leicester City"
+],
+"vu": "2026-12-29T00:23:24Z",
+"min0": 1161,
+"p0": {
+"Leicester City": 0.50679,
+"Leyton Orient": 0.2523,
+"Draw": 0.24091
+},
+"prix": {
+"onexbet": {
+"Leicester City": 1.91,
+"Leyton Orient": 3.6,
+"Draw": 3.72
+},
+"betsson": {
+"Leicester City": 1.92,
+"Leyton Orient": 3.55,
+"Draw": 3.6
+},
+"marathonbet": {
+"Leicester City": 1.89,
+"Leyton Orient": 3.6,
+"Draw": 3.72
+}
+},
+"p1": null,
+"min1": null,
+"res": null
+},
+"a2fe10836e22b8611da84a956a8f0564": {
+"sport": "Soccer",
+"ligue": "soccer_england_league1",
+"debut": "2026-12-29T19:45:00Z",
+"eq": [
+"Wimbledon",
+"Luton"
+],
+"vu": "2026-12-29T00:23:24Z",
+"min0": 1161,
+"p0": {
+"Luton": 0.64792,
+"Wimbledon": 0.16205,
+"Draw": 0.19002
+},
+"prix": {
+"onexbet": {
+"Luton": 1.49,
+"Wimbledon": 5.67,
+"Draw": 4.5
+},
+"betsson": {
+"Luton": 1.48,
+"Wimbledon": 5.9,
+"Draw": 4.3
+},
+"marathonbet": {
+"Luton": 1.48,
+"Wimbledon": 5.65,
+"Draw": 4.5
+}
+},
+"p1": null,
+"min1": null,
+"res": null
+},
+"5c1cf392f1288cdd5b70d384f4e8cc52": {
+"sport": "Soccer",
+"ligue": "soccer_england_league1",
+"debut": "2026-12-29T19:45:00Z",
+"eq": [
+"Sheffield Wednesday",
+"Mansfield Town"
+],
+"vu": "2026-12-29T00:23:24Z",
+"min0": 1161,
+"p0": {
+"Mansfield Town": 0.29932,
+"Sheffield Wednesday": 0.45115,
+"Draw": 0.24953
+},
+"prix": {
+"onexbet": {
+"Mansfield Town": 3.19,
+"Sheffield Wednesday": 2.08,
+"Draw": 3.64
+},
+"marathonbet": {
+"Mansfield Town": 3.18,
+"Sheffield Wednesday": 2.06,
+"Draw": 3.64
+}
+},
+"p1": null,
+"min1": null,
+"res": null
+},
+"b5559cd60a00e4992f9654476d60330e": {
+"sport": "Soccer",
+"ligue": "soccer_england_league1",
+"debut": "2026-12-29T19:45:00Z",
+"eq": [
+"Plymouth Argyle",
+"Milton Keynes Dons"
+],
+"vu": "2026-12-29T00:23:24Z",
+"min0": 1161,
+"p0": {
+"Milton Keynes Dons": 0.33945,
+"Plymouth Argyle": 0.40992,
+"Draw": 0.25063
+},
+"prix": {
+"onexbet": {
+"Milton Keynes Dons": 2.79,
+"Plymouth Argyle": 2.3,
+"Draw": 3.62
+},
+"betsson": {
+"Milton Keynes Dons": 2.85,
+"Plymouth Argyle": 2.25,
+"Draw": 3.45
+},
+"marathonbet": {
+"Milton Keynes Dons": 2.78,
+"Plymouth Argyle": 2.28,
+"Draw": 3.62
+}
+},
+"p1": null,
+"min1": null,
+"res": null
+},
+"073f054909d778086a917d97d5300c07": {
+"sport": "Soccer",
+"ligue": "soccer_england_league1",
+"debut": "2026-12-29T19:45:00Z",
+"eq": [
+"Wigan Athletic",
+"Notts County"
+],
+"vu": "2026-12-29T00:23:24Z",
+"min0": 1161,
+"p0": {
+"Notts County": 0.40946,
+"Wigan Athletic": 0.31794,
+"Draw": 0.2726
+},
+"prix": {
+"onexbet": {
+"Notts County": 2.31,
+"Wigan Athletic": 2.99,
+"Draw": 3.3
+},
+"betsson": {
+"Notts County": 2.25,
+"Wigan Athletic": 2.95,
+"Draw": 3.3
+},
+"marathonbet": {
+"Notts County": 2.29,
+"Wigan Athletic": 2.98,
+"Draw": 3.3
+}
+},
+"p1": null,
+"min1": null,
+"res": null
+},
+"2b332996ad5f320d9f0602acbd150457": {
+"sport": "Soccer",
+"ligue": "soccer_england_league1",
+"debut": "2026-12-29T19:45:00Z",
+"eq": [
+"Wycombe Wanderers",
+"Stevenage"
+],
+"vu": "2026-12-29T00:23:24Z",
+"min0": 1161,
+"p0": {
+"Stevenage": 0.23771,
+"Wycombe Wanderers": 0.49598,
+"Draw": 0.26631
+},
+"prix": {
+"onexbet": {
+"Stevenage": 3.87,
+"Wycombe Wanderers": 1.89,
+"Draw": 3.54
+},
+"betsson": {
+"Stevenage": 3.95,
+"Wycombe Wanderers": 1.88,
+"Draw": 3.45
+},
+"marathonbet": {
+"Stevenage": 3.88,
+"Wycombe Wanderers": 1.87,
+"Draw": 3.54
+}
+},
+"p1": null,
+"min1": null,
+"res": null
+},
+"64a854a1ac50c03eaac481b5ae6799e5": {
+"sport": "Soccer",
+"ligue": "soccer_england_league1",
+"debut": "2026-12-29T20:00:00Z",
+"eq": [
+"Reading",
+"Peterborough United"
+],
+"vu": "2026-12-29T00:23:24Z",
+"min0": 1176,
+"p0": {
+"Peterborough United": 0.16276,
+"Reading": 0.63881,
+"Draw": 0.19843
+},
+"prix": {
+"onexbet": {
+"Peterborough United": 5.37,
+"Reading": 1.51,
+"Draw": 4.5
+},
+"marathonbet": {
+"Peterborough United": 5.35,
+"Reading": 1.5,
+"Draw": 4.5
+},
+"betsson": {
+"Peterborough United": 5.4,
+"Reading": 1.5,
+"Draw": 4.3
+}
+},
+"p1": null,
+"min1": null,
+"res": null
+},
+"e071b095b2c65b9f2657cef50f475b7b": {
+"sport": "Soccer",
+"ligue": "soccer_efl_champ",
+"debut": "2026-12-29T18:00:00Z",
+"eq": [
+"Wrexham AFC",
+"Blackburn Rovers"
+],
+"vu": "2026-12-29T00:23:24Z",
+"min0": 1056,
+"p0": {
+"Blackburn Rovers": 0.19318,
+"Wrexham AFC": 0.54858,
+"Draw": 0.25824
+},
+"prix": {
+"unibet_fr": {
+"Blackburn Rovers": 4.2,
+"Wrexham AFC": 1.68,
+"Draw": 3.35
+},
+"pmu_fr": {
+"Blackburn Rovers": 4.2,
+"Wrexham AFC": 1.71,
+"Draw": 3.3
+},
+"betclic_fr": {
+"Blackburn Rovers": 4.25,
+"Wrexham AFC": 1.69,
+"Draw": 3.4
+},
+"winamax_fr": {
+"Blackburn Rovers": 4.0,
+"Wrexham AFC": 1.68,
+"Draw": 3.4
+},
+"onexbet": {
+"Blackburn Rovers": 4.33,
+"Wrexham AFC": 1.8,
+"Draw": 3.52
+},
+"betsson": {
+"Blackburn Rovers": 4.67,
+"Wrexham AFC": 1.76,
+"Draw": 3.63
+},
+"marathonbet": {
+"Blackburn Rovers": 4.35,
+"Wrexham AFC": 1.78,
+"Draw": 3.52
+},
+"netbet_fr": {
+"Blackburn Rovers": 4.2,
+"Wrexham AFC": 1.65,
+"Draw": 3.35
+}
+},
+"p1": null,
+"min1": null,
+"res": null
+},
+"1464e5b2d666925ef7cf20fdc9540e0e": {
+"sport": "Soccer",
+"ligue": "soccer_efl_champ",
+"debut": "2026-12-29T19:45:00Z",
+"eq": [
+"Middlesbrough",
+"Bolton Wanderers"
+],
+"vu": "2026-12-29T00:23:24Z",
+"min0": 1161,
+"p0": {
+"Bolton Wanderers": 0.12855,
+"Middlesbrough": 0.70723,
+"Draw": 0.16422
+},
+"prix": {
+"betclic_fr": {
+"Bolton Wanderers": 6.25,
+"Middlesbrough": 1.33,
+"Draw": 4.85
+},
+"pmu_fr": {
+"Bolton Wanderers": 7.5,
+"Middlesbrough": 1.27,
+"Draw": 4.9
+},
+"unibet_fr": {
+"Bolton Wanderers": 6.2,
+"Middlesbrough": 1.32,
+"Draw": 4.75
+},
+"onexbet": {
+"Bolton Wanderers": 7.38,
+"Middlesbrough": 1.34,
+"Draw": 5.3
+},
+"winamax_fr": {
+"Bolton Wanderers": 5.5,
+"Middlesbrough": 1.32,
+"Draw": 4.8
+},
+"betsson": {
+"Bolton Wanderers": 7.34,
+"Middlesbrough": 1.37,
+"Draw": 5.26
+},
+"marathonbet": {
+"Bolton Wanderers": 7.4,
+"Middlesbrough": 1.33,
+"Draw": 5.3
+},
+"netbet_fr": {
+"Bolton Wanderers": 6.75,
+"Middlesbrough": 1.28,
+"Draw": 4.9
+}
+},
+"p1": null,
+"min1": null,
+"res": null
+},
+"d81204c5ccbb5c398f828485430bd212": {
+"sport": "Soccer",
+"ligue": "soccer_efl_champ",
+"debut": "2026-12-29T19:45:00Z",
+"eq": [
+"Bristol City",
+"Stoke City"
+],
+"vu": "2026-12-29T00:23:24Z",
+"min0": 1161,
+"p0": {
+"Bristol City": 0.30938,
+"Stoke City": 0.41518,
+"Draw": 0.27543
+},
+"prix": {
+"unibet_fr": {
+"Bristol City": 2.85,
+"Stoke City": 2.15,
+"Draw": 3.1
+},
+"pmu_fr": {
+"Bristol City": 2.9,
+"Stoke City": 2.1,
+"Draw": 3.15
+},
+"betclic_fr": {
+"Bristol City": 2.9,
+"Stoke City": 2.18,
+"Draw": 3.15
+},
+"onexbet": {
+"Bristol City": 3.03,
+"Stoke City": 2.3,
+"Draw": 3.28
+},
+"winamax_fr": {
+"Bristol City": 2.75,
+"Stoke City": 2.15,
+"Draw": 3.15
+},
+"betsson": {
+"Bristol City": 3.07,
+"Stoke City": 2.33,
+"Draw": 3.31
+},
+"marathonbet": {
+"Bristol City": 3.02,
+"Stoke City": 2.28,
+"Draw": 3.28
+},
+"netbet_fr": {
+"Bristol City": 2.85,
+"Stoke City": 2.15,
+"Draw": 3.1
+}
+},
+"p1": null,
+"min1": null,
+"res": null
+},
+"99af2e7079e930122d2be1d425da4bb7": {
+"sport": "Soccer",
+"ligue": "soccer_efl_champ",
+"debut": "2026-12-29T19:45:00Z",
+"eq": [
+"Burnley",
+"Lincoln City"
+],
+"vu": "2026-12-29T00:23:24Z",
+"min0": 1161,
+"p0": {
+"Burnley": 0.43421,
+"Lincoln City": 0.27944,
+"Draw": 0.28635
+},
+"prix": {
+"unibet_fr": {
+"Burnley": 2.1,
+"Lincoln City": 3.0,
+"Draw": 3.15
+},
+"pmu_fr": {
+"Burnley": 2.06,
+"Lincoln City": 3.0,
+"Draw": 3.2
+},
+"betclic_fr": {
+"Burnley": 2.1,
+"Lincoln City": 3.02,
+"Draw": 3.18
+},
+"onexbet": {
+"Burnley": 2.22,
+"Lincoln City": 3.11,
+"Draw": 3.35
+},
+"winamax_fr": {
+"Burnley": 2.05,
+"Lincoln City": 2.85,
+"Draw": 3.15
+},
+"betsson": {
+"Burnley": 2.23,
+"Lincoln City": 3.26,
+"Draw": 3.31
+},
+"marathonbet": {
+"Burnley": 2.2,
+"Lincoln City": 3.1,
+"Draw": 3.35
+},
+"netbet_fr": {
+"Burnley": 2.07,
+"Lincoln City": 3.05,
+"Draw": 3.1
+}
+},
+"p1": null,
+"min1": null,
+"res": null
+},
+"329f6584171248cf65e86ad42b7934fb": {
+"sport": "Soccer",
+"ligue": "soccer_efl_champ",
+"debut": "2026-12-29T19:45:00Z",
+"eq": [
+"Norwich City",
+"Charlton Athletic"
+],
+"vu": "2026-12-29T00:23:24Z",
+"min0": 1161,
+"p0": {
+"Charlton Athletic": 0.15356,
+"Norwich City": 0.64911,
+"Draw": 0.19734
+},
+"prix": {
+"pmu_fr": {
+"Charlton Athletic": 5.8,
+"Norwich City": 1.4,
+"Draw": 4.2
+},
+"unibet_fr": {
+"Charlton Athletic": 5.4,
+"Norwich City": 1.42,
+"Draw": 4.2
+},
+"betclic_fr": {
+"Charlton Athletic": 5.25,
+"Norwich City": 1.45,
+"Draw": 4.15
+},
+"onexbet": {
+"Charlton Athletic": 5.92,
+"Norwich City": 1.48,
+"Draw": 4.45
+},
+"winamax_fr": {
+"Charlton Athletic": 4.8,
+"Norwich City": 1.44,
+"Draw": 4.1
+},
+"betsson": {
+"Charlton Athletic": 5.85,
+"Norwich City": 1.5,
+"Draw": 4.54
+},
+"marathonbet": {
+"Charlton Athletic": 5.9,
+"Norwich City": 1.47,
+"Draw": 4.45
+},
+"netbet_fr": {
+"Charlton Athletic": 5.5,
+"Norwich City": 1.4,
+"Draw": 4.1
+}
+},
+"p1": null,
+"min1": null,
+"res": null
+},
+"052cf565c951029b5c3a3fb75ba31b62": {
+"sport": "Soccer",
+"ligue": "soccer_efl_champ",
+"debut": "2026-12-29T19:45:00Z",
+"eq": [
+"Derby County",
+"Sheffield United"
+],
+"vu": "2026-12-29T00:23:24Z",
+"min0": 1161,
+"p0": {
+"Derby County": 0.27499,
+"Sheffield United": 0.44417,
+"Draw": 0.28084
+},
+"prix": {
+"pmu_fr": {
+"Derby County": 3.1,
+"Sheffield United": 2.05,
+"Draw": 3.1
+},
+"betclic_fr": {
+"Derby County": 3.03,
+"Sheffield United": 2.1,
+"Draw": 3.18
+},
+"unibet_fr": {
+"Derby County": 3.0,
+"Sheffield United": 2.1,
+"Draw": 3.15
+},
+"onexbet": {
+"Derby County": 3.33,
+"Sheffield United": 2.14,
+"Draw": 3.32
+},
+"winamax_fr": {
+"Derby County": 2.85,
+"Sheffield United": 2.05,
+"Draw": 3.15
+},
+"betsson": {
+"Derby County": 3.37,
+"Sheffield United": 2.18,
+"Draw": 3.31
+},
+"marathonbet": {
+"Derby County": 3.32,
+"Sheffield United": 2.12,
+"Draw": 3.32
+},
+"netbet_fr": {
+"Derby County": 3.1,
+"Sheffield United": 2.02,
+"Draw": 3.1
+}
+},
+"p1": null,
+"min1": null,
+"res": null
+},
+"4ab02caf3f250a3f93f2bef187c94082": {
+"sport": "Soccer",
+"ligue": "soccer_efl_champ",
+"debut": "2026-12-29T19:45:00Z",
+"eq": [
+"Millwall",
+"Portsmouth"
+],
+"vu": "2026-12-29T00:23:24Z",
+"min0": 1161,
+"p0": {
+"Millwall": 0.48254,
+"Portsmouth": 0.23955,
+"Draw": 0.27791
+},
+"prix": {
+"unibet_fr": {
+"Millwall": 1.94,
+"Portsmouth": 3.4,
+"Draw": 3.1
+},
+"pmu_fr": {
+"Millwall": 1.93,
+"Portsmouth": 3.3,
+"Draw": 3.25
+},
+"betclic_fr": {
+"Millwall": 1.94,
+"Portsmouth": 3.47,
+"Draw": 3.17
+},
+"onexbet": {
+"Millwall": 2.06,
+"Portsmouth": 3.58,
+"Draw": 3.28
+},
+"winamax_fr": {
+"Millwall": 1.92,
+"Portsmouth": 3.25,
+"Draw": 3.1
+},
+"betsson": {
+"Millwall": 2.03,
+"Portsmouth": 3.7,
+"Draw": 3.4
+},
+"marathonbet": {
+"Millwall": 2.04,
+"Portsmouth": 3.58,
+"Draw": 3.28
+},
+"netbet_fr": {
+"Millwall": 1.88,
+"Portsmouth": 3.45,
+"Draw": 3.15
+}
+},
+"p1": null,
+"min1": null,
+"res": null
+},
+"9ff1eae910f9d622906b6d019f1a6569": {
+"sport": "Soccer",
+"ligue": "soccer_efl_champ",
+"debut": "2026-12-29T19:45:00Z",
+"eq": [
+"West Bromwich Albion",
+"Preston North End"
+],
+"vu": "2026-12-29T00:23:24Z",
+"min0": 1161,
+"p0": {
+"Preston North End": 0.12364,
+"West Bromwich Albion": 0.67748,
+"Draw": 0.19888
+},
+"prix": {
+"betclic_fr": {
+"Preston North End": 6.6,
+"West Bromwich Albion": 1.36,
+"Draw": 4.3
+},
+"pmu_fr": {
+"Preston North End": 7.0,
+"West Bromwich Albion": 1.32,
+"Draw": 4.4
+},
+"unibet_fr": {
+"Preston North End": 6.4,
+"West Bromwich Albion": 1.36,
+"Draw": 4.2
+},
+"onexbet": {
+"Preston North End": 7.5,
+"West Bromwich Albion": 1.4,
+"Draw": 4.5
+},
+"winamax_fr": {
+"Preston North End": 6.0,
+"West Bromwich Albion": 1.37,
+"Draw": 4.3
+},
+"betsson": {
+"Preston North End": 7.82,
+"West Bromwich Albion": 1.41,
+"Draw": 4.57
+},
+"marathonbet": {
+"Preston North End": 7.5,
+"West Bromwich Albion": 1.39,
+"Draw": 4.5
+},
+"netbet_fr": {
+"Preston North End": 6.75,
+"West Bromwich Albion": 1.33,
+"Draw": 4.3
+}
+},
+"p1": null,
+"min1": null,
+"res": null
+},
+"4e17fad141a9395cd652d186d98607ea": {
+"sport": "Soccer",
+"ligue": "soccer_efl_champ",
+"debut": "2026-12-29T19:45:00Z",
+"eq": [
+"Swansea City",
+"Queens Park Rangers"
+],
+"vu": "2026-12-29T00:23:24Z",
+"min0": 1161,
+"p0": {
+"Queens Park Rangers": 0.27446,
+"Swansea City": 0.46798,
+"Draw": 0.25756
+},
+"prix": {
+"pmu_fr": {
+"Queens Park Rangers": 3.1,
+"Swansea City": 1.93,
+"Draw": 3.45
+},
+"unibet_fr": {
+"Queens Park Rangers": 3.1,
+"Swansea City": 1.98,
+"Draw": 3.3
+},
+"betclic_fr": {
+"Queens Park Rangers": 3.12,
+"Swansea City": 2.0,
+"Draw": 3.35
+},
+"onexbet": {
+"Queens Park Rangers": 3.31,
+"Swansea City": 2.07,
+"Draw": 3.52
+},
+"winamax_fr": {
+"Queens Park Rangers": 2.9,
+"Swansea City": 1.96,
+"Draw": 3.35
+},
+"betsson": {
+"Queens Park Rangers": 3.45,
+"Swansea City": 2.08,
+"Draw": 3.49
+},
+"marathonbet": {
+"Queens Park Rangers": 3.3,
+"Swansea City": 2.05,
+"Draw": 3.52
+},
+"netbet_fr": {
+"Queens Park Rangers": 3.1,
+"Swansea City": 1.93,
+"Draw": 3.35
+}
+},
+"p1": null,
+"min1": null,
+"res": null
+},
+"dd1720cb77d181b17fd0b9da9685f471": {
+"sport": "Soccer",
+"ligue": "soccer_efl_champ",
+"debut": "2026-12-29T19:45:00Z",
+"eq": [
+"Watford",
+"Wolverhampton Wanderers"
+],
+"vu": "2026-12-29T00:23:24Z",
+"min0": 1161,
+"p0": {
+"Watford": 0.16998,
+"Wolverhampton Wanderers": 0.61591,
+"Draw": 0.21411
+},
+"prix": {
+"unibet_fr": {
+"Watford": 4.95,
+"Wolverhampton Wanderers": 1.48,
+"Draw": 3.95
+},
+"pmu_fr": {
+"Watford": 5.2,
+"Wolverhampton Wanderers": 1.45,
+"Draw": 4.0
+},
+"betclic_fr": {
+"Watford": 5.0,
+"Wolverhampton Wanderers": 1.49,
+"Draw": 4.0
+},
+"onexbet": {
+"Watford": 5.54,
+"Wolverhampton Wanderers": 1.53,
+"Draw": 4.25
+},
+"winamax_fr": {
+"Watford": 4.5,
+"Wolverhampton Wanderers": 1.49,
+"Draw": 4.0
+},
+"betsson": {
+"Watford": 5.38,
+"Wolverhampton Wanderers": 1.56,
+"Draw": 4.32
+},
+"marathonbet": {
+"Watford": 5.65,
+"Wolverhampton Wanderers": 1.51,
+"Draw": 4.25
+},
+"netbet_fr": {
+"Watford": 5.0,
+"Wolverhampton Wanderers": 1.45,
+"Draw": 3.95
+}
+},
+"p1": null,
+"min1": null,
+"res": null
+},
+"da614c397d7e606863247ea98b998b13": {
+"sport": "Soccer",
+"ligue": "soccer_efl_champ",
+"debut": "2026-12-29T20:00:00Z",
+"eq": [
+"Birmingham City",
+"Cardiff City"
+],
+"vu": "2026-12-29T00:23:24Z",
+"min0": 1176,
+"p0": {
+"Birmingham City": 0.5224,
+"Cardiff City": 0.25523,
+"Draw": 0.22237
+},
+"prix": {
+"unibet_fr": {
+"Birmingham City": 1.69,
+"Cardiff City": 3.6,
+"Draw": 3.85
+},
+"pmu_fr": {
+"Birmingham City": 1.7,
+"Cardiff City": 3.55,
+"Draw": 3.85
+},
+"betclic_fr": {
+"Birmingham City": 1.76,
+"Cardiff City": 3.53,
+"Draw": 3.75
+},
+"onexbet": {
+"Birmingham City": 1.82,
+"Cardiff City": 3.62,
+"Draw": 4.1
+},
+"winamax_fr": {
+"Birmingham City": 1.7,
+"Cardiff City": 3.1,
+"Draw": 3.7
+},
+"betsson": {
+"Birmingham City": 1.85,
+"Cardiff City": 3.7,
+"Draw": 4.05
+},
+"marathonbet": {
+"Birmingham City": 1.8,
+"Cardiff City": 3.64,
+"Draw": 4.1
+},
+"netbet_fr": {
+"Birmingham City": 1.72,
+"Cardiff City": 3.45,
+"Draw": 3.8
+}
+},
+"p1": null,
+"min1": null,
+"res": null
+},
+"3cbc4bf7f4501bec1088b15aa1fd19e7": {
+"sport": "Soccer",
+"ligue": "soccer_efl_champ",
+"debut": "2026-12-29T20:15:00Z",
+"eq": [
+"Southampton",
+"West Ham United"
+],
+"vu": "2026-12-29T00:23:24Z",
+"min0": 1191,
+"p0": {
+"Southampton": 0.37705,
+"West Ham United": 0.37857,
+"Draw": 0.24438
+},
+"prix": {
+"pmu_fr": {
+"Southampton": 2.45,
+"West Ham United": 2.35,
+"Draw": 3.35
+},
+"unibet_fr": {
+"Southampton": 2.45,
+"West Ham United": 2.3,
+"Draw": 3.45
+},
+"betclic_fr": {
+"Southampton": 2.5,
+"West Ham United": 2.3,
+"Draw": 3.53
+},
+"onexbet": {
+"Southampton": 2.58,
+"West Ham United": 2.41,
+"Draw": 3.66
+},
+"winamax_fr": {
+"Southampton": 2.35,
+"West Ham United": 2.2,
+"Draw": 3.5
+},
+"betsson": {
+"Southampton": 2.61,
+"West Ham United": 2.51,
+"Draw": 3.62
+},
+"marathonbet": {
+"Southampton": 2.58,
+"West Ham United": 2.41,
+"Draw": 3.66
+},
+"netbet_fr": {
+"Southampton": 2.42,
+"West Ham United": 2.3,
+"Draw": 3.5
+}
+},
+"p1": null,
+"min1": null,
+"res": null
 }
 }
