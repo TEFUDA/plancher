@@ -3000,7 +3000,7 @@
 }
 },
 "courbe": [],
-"passages": 14,
+"passages": 15,
 "labo": {
 "testees": 0,
 "observations": 0,
@@ -3010,10 +3010,18 @@
 "suivi": {},
 "bannies": []
 },
-"jetons": 29.217,
-"dernier": "2026-12-29T11:16:31Z",
+"jetons": 29.376,
+"dernier": "2026-12-29T11:17:57Z",
 "reste": 403.0,
 "journal": [
+{
+"t": "2026-12-29T11:17:57Z",
+"lues": 0,
+"trouves": 0,
+"gratuits": 0,
+"ouverts": 0,
+"erreurs": []
+},
 {
 "t": "2026-12-29T11:16:31Z",
 "lues": 0,
@@ -3162,11 +3170,11 @@
 "ecarts": 0
 },
 "2026-12-29": {
-"lus": 220,
+"lus": 294,
 "termines": 1,
 "clotures": 0,
 "ecarts": 0,
-"propline": 75
+"propline": 149
 }
 },
 "labo_temoins": {
@@ -3201,9 +3209,9 @@
 "frais": true
 },
 "propline": {
-"t": "2026-12-29T11:16:31Z",
-"reste": 794,
-"requetes": 61,
+"t": "2026-12-29T11:17:57Z",
+"reste": 750,
+"requetes": 44,
 "sports": {
 "American Football": {
 "suivis": 2,
@@ -3211,7 +3219,7 @@
 "resultats": 0
 },
 "Basketball": {
-"suivis": 2,
+"suivis": 38,
 "cotes_fr": 0,
 "resultats": 1
 },
@@ -3225,8 +3233,13 @@
 "cotes_fr": 0,
 "resultats": 1
 },
+"Ice Hockey": {
+"suivis": 28,
+"cotes_fr": 0,
+"resultats": 0
+},
 "Soccer": {
-"suivis": 6,
+"suivis": 16,
 "cotes_fr": 6,
 "resultats": 3
 },
