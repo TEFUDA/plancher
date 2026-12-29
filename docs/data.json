@@ -3000,7 +3000,7 @@
 }
 },
 "courbe": [],
-"passages": 7,
+"passages": 8,
 "labo": {
 "testees": 0,
 "observations": 0,
@@ -3010,10 +3010,18 @@
 "suivi": {},
 "bannies": []
 },
-"jetons": 22.724,
-"dernier": "2026-12-29T09:06:25Z",
+"jetons": 23.058,
+"dernier": "2026-12-29T09:09:29Z",
 "reste": 411.0,
 "journal": [
+{
+"t": "2026-12-29T09:09:29Z",
+"lues": 0,
+"trouves": 0,
+"gratuits": 0,
+"ouverts": 1374,
+"erreurs": []
+},
 {
 "t": "2026-12-29T09:06:25Z",
 "lues": 12,
@@ -3118,6 +3126,21 @@
 "championnes": {},
 "podium": []
 },
-"tournoi": {},
-"ouvert": {}
+"tournoi": {
+"American Football": {
+"en_lice": 100,
+"sortis": 9900,
+"matchs": 1374,
+"ont_parie": 50,
+"gagnants": 1,
+"prouves": 0,
+"essayes": 60000,
+"jour": "2026-12-28"
+}
+},
+"ouvert": {
+"vus": "2026-12-28nfl-2026_16_NYG_DET",
+"jour": "2026-12-29",
+"matchs": 1374
+}
 }
