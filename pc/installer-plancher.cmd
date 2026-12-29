@@ -24,13 +24,20 @@ function Installer {
     Set-Content (Join-Path $base 'python.txt') $python -Encoding UTF8
     Write-Host '1/4 Copie du depot...'
     if (-not (Test-Path (Join-Path $depot '.git'))) { & git clone -q -c core.autocrlf=false https://github.com/TEFUDA/plancher $depot }
-    if (-not (Test-Path (Join-Path $depot 'collecteur.py'))) { & git -C $depot fetch -q origin main; & git -C $depot reset -q --hard origin/main }
+    & git -C $depot fetch -q origin main
+    if ($LASTEXITCODE -ne 0) { Arret 'Mise a jour du depot impossible. Verifie ta connexion internet puis relance ce fichier.'; return }
+    & git -C $depot reset -q --hard origin/main
     if (-not (Test-Path (Join-Path $depot 'collecteur.py'))) { Arret 'Copie du depot impossible.'; return }
     & git -C $depot config user.name collecte
     & git -C $depot config user.email collecte@users.noreply.github.com
     Write-Host '2/4 Verification du droit d''envoi sur GitHub (une fenetre de connexion peut s''ouvrir)...'
-    & git -C $depot push --dry-run -q origin HEAD:main
-    if ($LASTEXITCODE -ne 0) { Arret 'GitHub refuse l''envoi. Connecte-toi avec le compte TEFUDA puis relance ce fichier.'; return }
+    $envoi = $false
+    foreach ($essai in 1..3) {      # le moteur peut ecrire au meme moment : on se remet a jour et on recommence
+        & git -C $depot push --dry-run -q origin HEAD:main
+        if ($LASTEXITCODE -eq 0) { $envoi = $true; break }
+        & git -C $depot fetch -q origin main; & git -C $depot reset -q --hard origin/main
+    }
+    if (-not $envoi) { Arret 'GitHub refuse l''envoi. Connecte-toi avec le compte TEFUDA puis relance ce fichier.'; return }
     Write-Host '3/4 Cle API-Sports du PREMIER compte (elle ne s''affiche pas, et reste chiffree sur ce PC).'
     $s = $null
     foreach ($essai in 1..4) {
