@@ -390,7 +390,7 @@ def main():
         f2 = os.path.join(ICI, "prive", "apisports.json"); e2 = json.load(open(f2, encoding="utf-8")) if os.path.exists(f2) else {}
         plus = apisports.collecter(e2, c2, now)
         etat["apisports"] = {k: {**v.get("dernier", {}), "finis": v.get("finis", 0)} for k, v in e2.items()}
-        etat["couverts"] = sorted(k for k, v in e2.items() if v.get("suivis") or v.get("finis"))
+        etat["couverts"] = [] if apisports.suspendu(e2) else sorted(k for k, v in e2.items() if v.get("suivis") or v.get("finis"))
         os.makedirs(os.path.dirname(f2), exist_ok=True)
         with open(f2, "w", encoding="utf-8") as g: json.dump(e2, g, ensure_ascii=False)
         for k, v in etat["apisports"].items(): print(k, v)

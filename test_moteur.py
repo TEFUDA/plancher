@@ -80,6 +80,13 @@ ea = {}; na = D_.datetime(2026, 12, 29, 12, tzinfo=D_.timezone.utc); assert AS.c
 assert set(ea["Soccer"]["suivis"]) == {"1"} and set(ea["Basketball"]["suivis"]) == {"1"} and not ea["Rugby"]["suivis"] and "Free" in ea["Rugby"]["dernier"]["erreur"]
 FauxAS.jour = 1; fa = {f["sport"]: f for f in AS.collecter(ea, "k", na + D_.timedelta(hours=12), client=FauxAS)}
 assert fa["Soccer"]["res"] == "Draw" and fa["Basketball"]["res"] == "H1" and fa["Soccer"]["prix"]["ouvert"]["Draw"] == 3.3 and not ea["Soccer"]["suivis"]
+class Coupe(FauxAS):
+    appels = 0
+    def __call__(s, c, **p): Coupe.appels += 1; s.err = "{'access': 'Your account is suspended'}"; raise RuntimeError(s.err)
+eb = {}; AS.collecter(eb, "k", na, client=Coupe); n1 = Coupe.appels; assert AS.suspendu(eb, na)
+AS.collecter(eb, "k", na + D_.timedelta(hours=5), client=Coupe); assert Coupe.appels == n1
+AS.collecter(eb, "k", na + D_.timedelta(hours=21), client=Coupe); assert Coupe.appels == n1 + 1
+AS.collecter(eb, "k", na + D_.timedelta(hours=30), client=Coupe); assert Coupe.appels == n1 + 1
 r = [0, 0, .01, .1, 1, 3, .02]; x = {"id": "1", "sport": "z", "eq": ["A", "B"], "ligue": "z", "p0": {"A": .5, "B": .5}, "prix": {"onexbet": {"A": 2.1, "B": 1.9}, "winamax_fr": {"A": 1.9, "B": 1.9}}, "res": "A"}
 E_ = {}; M_T.jouer([r, [1] + r[1:]], E_, x, cfg); assert E_ == {"0": [51.1, 1, 1, 1.1, 1.21]}, E_
 print("OK")

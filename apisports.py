@@ -68,7 +68,7 @@ def un_sport(sp, S, api, now, budget):
         m = libre.pop(i, None)
         if not m: return
         R = cotes(o, m["eq"], trois); nb, ref = len(R), "Pinnacle" if "Pinnacle" in R else "consensus"; p = juste(R, m["eq"], trois, pin) if R else None
-        if p and len(set(m["eq"])) == 2:
+        if p and len(set(m["eq"])) == 2 and max(p[n] * c[n] - 1 for c in R.values() for n in p) <= .15:      # au-delà, la cote est presque sûrement fausse
             R.pop("Pinnacle", None) if len(R) > 1 else None
             meil = {n: max(c[n] for c in R.values()) for n in p}
             suivis[i] = {"sport": sp, "ligue": f"as-{m['ligue']}", "debut": m["debut"], "eq": m["eq"], "p0": {k: round(v, 5) for k, v in p.items()}, "prix": {"ouvert": meil}, "nb": nb, "ref": ref}; return True
@@ -93,15 +93,26 @@ def un_sport(sp, S, api, now, budget):
     S["dernier"] = {"t": M.iso(now), "requetes": api.n, "reste": api.reste, "programme": len(prog), "suivis": len(suivis), "erreur": api.err}
     return finis
 
+def suspendu(etat, now=None):
+    t = [S["dernier"]["t"] for S in etat.values() if "suspend" in str(S.get("dernier", {}).get("erreur")).lower()]
+    return bool(t) and (now is None or now - M.lire(max(t)) < D.timedelta(hours=20))
+
 def collecter(etat, cle, now, budget=45, client=Client):
     """Tous les sports en parallèle : chacun a son propre quota."""
     F = []; T = []
+    if suspendu(etat, now): return F          # compte suspendu : aucun appel pendant 20 heures, puis un seul essai
     def f(sp):
         S = etat.setdefault(sp, {})
         if S.get("version") == 2 and S.get("dernier", {}).get("t") and now - M.lire(S["dernier"]["t"]) < D.timedelta(hours=3): return
         S["version"] = 2
         try: F.extend(un_sport(sp, S, client(SPORTS[sp][0], cle), now, budget))
         except Exception as e: S["dernier"] = {"t": M.iso(now), "erreur": type(e).__name__ + " " + str(getattr(e, "code", ""))}
+    if suspendu(etat):
+        S = etat.setdefault("Rugby", {})
+        try: client(SPORTS["Rugby"][0], cle)("games", date=now.strftime("%Y-%m-%d"))
+        except Exception as e:
+            for v in etat.values(): v.setdefault("dernier", {}).update(t=M.iso(now), erreur=str(e)[:160] if "suspend" in str(e).lower() else "suspendu, essai en échec")
+            return F
     for sp in SPORTS: t = threading.Thread(target=f, args=(sp,)); t.start(); T.append(t)
     for t in T: t.join()
     return F
