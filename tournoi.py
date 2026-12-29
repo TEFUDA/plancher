@@ -115,7 +115,7 @@ def passer(finis, cfg, jour, semaine=None, seul=None):
     resume = {}; par = {}
     for x in finis:
         if x["res"] in x["p0"]: par.setdefault(x["sport"], []).append(x)
-    connus = [f[:-5] for f in os.listdir(DD) if f.endswith(".json")] if os.path.isdir(DD) else []
+    connus = [f[:-5] for f in os.listdir(DD) if f.endswith(".json") and f != "pistes.json"] if os.path.isdir(DD) else []
     for sp in sorted({seul} if seul else set(par) | set(connus)):
         L = par.get(sp, []); g = random.Random(sp)
         D = lire(DD, sp, lambda: {"sport": sp, "matchs": 0, "etat": {}, "jours": [], "sortis": {}, "semaines": [], "semaine": semaine, "neufs": 0})
