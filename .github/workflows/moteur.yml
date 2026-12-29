@@ -26,4 +26,4 @@ jobs:
           git config user.name moteur
           git config user.email moteur@users.noreply.github.com
           git add -A docs observations.json releves.json; [ -d archive ] && git add archive
-          git diff --cached --quiet || (git commit -qm "passage" && git push -q)
+          git diff --cached --quiet || (git commit -qm "passage" && (git push -q || (git pull -q --rebase -X theirs && git push -q)))
