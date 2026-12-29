@@ -7,7 +7,7 @@ fatigue   NHL : l'équipe à domicile a joué une prolongation la veille -> le v
 favoris   basket universitaire (cote < 1,50) et MMA (cote < 1,25) -> le favori, à la meilleure cote
 Le détail reste dans le dossier privé ; seul le bilan est publié."""
 import datetime as D, json, math, os, re, statistics, unicodedata
-import moteur as M, propline as P
+import alerte, moteur as M, propline as P
 ICI = os.path.dirname(os.path.abspath(__file__)); NOMS = ("absences", "mitemps", "fatigue", "favoris")
 FAV = {"basketball_ncaab": 1.5, "mma": 1.25}
 def base(S): return S.setdefault("pistes", {"ouverts": {}, "bilan": {}, "bless": None, "prolong": {}, "total": {}, "vus": {}, "mots": {}})
@@ -43,7 +43,7 @@ def lire_match(S, lg, gr, ev, now):
             if L[x["livre"]][x["rang"]] >= x["cote"] * .995: x["vu"] = m
             else: x["fini"] = m
         if x and pin and len(pin) == len(noms): x["p1"] = round(M.sans_marge(pin)[x["rang"]], 4)
-    if h > .05: retard(B, lg, gr, ev, noms, L, now); meneurs(B, lg, gr, ev, noms, L, now)
+    if h > .05: retard(S, B, lg, gr, ev, noms, L, now); meneurs(B, lg, gr, ev, noms, L, now)
     if ev["ligne"][0] == "total" and c == "basketball_nba": B["total"][i.split("|")[0]] = [ev["ligne"][1], ev["commence_time"]]
     if ev["ligne"][0] != "h2h": return
     for k in [f"{p}#{i}" for p in NOMS]:
@@ -62,7 +62,7 @@ def lire_match(S, lg, gr, ev, now):
             O = [o[r] for b, o in L.items() if reel(b) and len(o) == 2]
             if O and statistics.median(O) < lim: prendre(B, "favoris", i, c, ev["commence_time"], r, noms, L, now)
 
-def retard(B, lg, gr, ev, noms, L, now):
+def retard(S, B, lg, gr, ev, noms, L, now):
     """La règle vérifiée sur 57 000 paris de football (2005-2015), 14 000 (2015-2016) et 1 900 (2012-2026) : favori entre 1,20 et 2,50,
     cote d'un bookmaker à plus de 2 % au-dessus du juste prix des autres ET de celui de Pinnacle. Mêmes seuils dans tous les sports, sans réglage."""
     F = {b: M.sans_marge(o) for b, o in L.items() if len(o) == len(noms) and b not in P.SOCIAUX and .97 < sum(1 / c for c in o) < 1.35}; pin = F.get("pinnacle"); t = ev["ligne"]
@@ -72,13 +72,74 @@ def retard(B, lg, gr, ev, noms, L, now):
         if not reel(b): continue
         c = L[b][r]; med = statistics.median(f[r] for d, f in F.items() if d != b); e = min(c * med, c * pin[r]) - 1
         if 1.2 <= c <= 2.5 and .02 < e and c * med - 1 < .3: vus.append((c, b, e))
-    for nom, V in (("retard", vus), ("france", [v for v in vus if v[1] in P.FR])):
+    for nom, V in (("retard", vus), ("france", [v for v in vus if v[1] in alerte.FRANCE])):
         k = f"{nom} {gr}#{ev['id']}"
         if not V or k in B["ouverts"] or k in B["vus"]: continue
         c, b, e = max(V); fr = [L[d][r] for d in P.FR if d in L and len(L[d]) == len(noms)]
         B["ouverts"][k] = {"piste": f"{nom} {gr}", "id": ev["id"], "ligue": lg[3:], "debut": ev["commence_time"], "t": M.iso(now), "rang": r, "choix": noms[r], "cote": c, "livre": b, "ecart": round(e, 4), "nb": len(F), "nb_retard": len(V), "nul": len(noms) == 3,
             "type": t[0], "ligne": t[1] if len(t) > 1 else None, "fr": max(fr) if fr else None, "p0": round(pin[r], 4), "p1": round(pin[r], 4), "suite": []}
         B["vus"][k] = M.iso(now)
+        if nom == "france" and gr in ("Soccer", "Tennis", "Tennis Totaux", "Tennis Handicap"): alerter(S, B["ouverts"][k], ev.get("affiche") or f"{noms[0]} - {noms[1]}", "Football" if gr == "Soccer" else "Tennis", pin[r], now)
+
+def gain(x, a, b):
+    """Gain pour 1 € misé, quarts de but et remboursements compris."""
+    d = (a + b - x["ligne"]) * (1 if x["rang"] == 0 else -1) if x["type"] == "total" else (a + x["ligne"] - b) * (1 if x["rang"] == 0 else -1); c = x["cote"] - 1
+    u = lambda v: c if v > .01 else -1.0 if v < -.01 else 0.0
+    return (u(d - .25) + u(d + .25)) / 2 if x["ligne"] % .5 else u(d)
+
+def lignes(S, k, e, gr, now):
+    """Football : handicaps et totaux sur toutes les lignes, quarts compris (historique Bet365 2018-2026 : +3,1 % ± 1,8 sur 9 871 handicaps)."""
+    h = (M.lire(e["commence_time"]) - now).total_seconds() / 3600
+    if gr != "Soccer" or P.coupe(k) or not .05 < h < 72: return
+    B = base(S); R = {}; H, A = e["home_team"], e["away_team"]
+    for b in e.get("bookmakers") or []:
+        if b["key"] in P.SOCIAUX or b["key"] in P.BOURSES: continue
+        for m in b["markets"]:
+            X = m["outcomes"]; v = [x["last_seen_at"] for x in X if x.get("last_seen_at")]
+            if m.get("period") or m.get("team") or m.get("suspended_at") or m["key"] not in ("totals", "spreads") or len(X) != 2 or not v or now - M.lire(min(v)) > D.timedelta(minutes=20) or any(not x.get("price") or x.get("point") is None for x in X): continue
+            if m["key"] == "totals":
+                q = {x["name"]: x for x in X}
+                if set(q) != {"Over", "Under"} or q["Over"]["point"] != q["Under"]["point"]: continue
+                c, o = ("total", q["Over"]["point"]), [P.decimale(q["Over"]["price"]), P.decimale(q["Under"]["price"])]
+            else:
+                q = {x.get("side"): x for x in X}
+                if set(q) != {"home", "away"} or q["home"]["point"] != -q["away"]["point"]: continue
+                c, o = ("hand", q["home"]["point"]), [P.decimale(q["home"]["price"]), P.decimale(q["away"]["price"])]
+            if .97 < sum(1 / z for z in o) < 1.2: R.setdefault(c, {}).setdefault(b["key"], o)
+    i = "pl-" + str(e["id"])
+    for t in ("total", "hand"):
+        for zone in ("lignes", "lignesfr"):
+            cle_ = f"{zone} {t}#{i}"; x = B["ouverts"].get(cle_)
+            if x: suivre(x, R.get((t, x["ligne"]), {}), now); continue
+            if cle_ in B["vus"]: continue
+            best = None
+            for (u, l), L in R.items():
+                if u != t or "pinnacle" not in L or len(L) < 5: continue
+                F = {b: M.sans_marge(o) for b, o in L.items()}
+                for b, o in L.items():
+                    if not reel(b) or zone == "lignesfr" and b not in alerte.FRANCE: continue
+                    for r in (0, 1):
+                        ecart = o[r] * min(F["pinnacle"][r], statistics.median(f[r] for d, f in F.items() if d != b)) - 1
+                        if .02 < ecart < .15 and 1.3 <= o[r] <= 3.5 and (best is None or ecart > best[0]): best = (ecart, l, b, r, o[r], F["pinnacle"][r], len(L))
+            if not best: continue
+            ec, l, b, r, c, p, n = best; g = f"{l:g}".replace(".", ","); s_ = f"{(l if r == 0 else -l):+g}".replace(".", ",").replace("+0", "0")
+            nom = (("Plus de " if r == 0 else "Moins de ") + g + " buts") if t == "total" else f"{(H, A)[r]} handicap {s_}"
+            B["ouverts"][cle_] = x = {"piste": f"{zone} {t}", "id": i, "ligue": k, "debut": e["commence_time"], "t": M.iso(now), "rang": r, "choix": nom, "cote": c, "livre": b, "ecart": round(ec, 4), "nb": n, "type": t, "ligne": l, "quart": True, "fr": c if b in P.FR else None, "p0": round(p, 4), "p1": round(p, 4), "suite": []}
+            B["vus"][cle_] = M.iso(now)
+            if zone == "lignesfr": alerter(S, x, f"{H} - {A}", "Football", p, now)
+
+def suivre(x, L, now):
+    """Dernier juste prix de Pinnacle, et durée pendant laquelle la bonne cote est restée affichée."""
+    pin = L.get("pinnacle")
+    if pin: x["p1"] = round(M.sans_marge(pin)[x["rang"]], 4)
+    if "fini" not in x and x["livre"] in L:
+        m = round((now - M.lire(x["t"])).total_seconds() / 60)
+        if L[x["livre"]][x["rang"]] >= x["cote"] * .99: x["vu"] = m
+        else: x["fini"] = m
+
+def alerter(S, x, affiche, sport, p, now):
+    try: alerte.envoyer(base(S).setdefault("alertes", {}), x, affiche, sport, p, now)
+    except Exception as e: S.setdefault("erreurs_alerte", []).append(type(e).__name__); S["erreurs_alerte"] = S["erreurs_alerte"][-5:]
 
 MENEURS = ("pinnacle", "betvictor", "sbobet", "ladbrokes", "betclic", "bet365", "bet188", "betathome")      # ceux qui bougent les premiers (2015-2016)
 def meneurs(B, lg, gr, ev, noms, L, now):
@@ -172,12 +233,16 @@ def regler(S, G, now):
             continue
         a, b = f
         if x["piste"] == "mitemps": ok = a + b < x["ligne"]
+        elif x.get("quart"): ok = None
         elif x.get("type") == "total": ok = (a + b > x["ligne"]) == (x["rang"] == 0)
         elif x.get("type") == "hand": ok = (a + x["ligne"] > b) == (x["rang"] == 0)
         elif a == b and x.get("nul"): ok = x["rang"] == 2
         elif a == b: del B["ouverts"][k]; continue
         else: ok = x["rang"] == (0 if a > b else 1)
-        ajouter(z(), x, x["cote"] - 1 if ok else -1.0, now); x["ok"] = ok; B.setdefault("clos", []).append({c: v for c, v in x.items() if c != "suite" or x["piste"] == "absences"}); del B["ouverts"][k]
+        y = gain(x, a, b) if ok is None else x["cote"] - 1 if ok else -1.0; ajouter(z(), x, y, now); x["ok"] = y > 0; x["y"] = round(y, 3)
+        if x.get("vu", 0) >= 4: ajouter(B["bilan"].setdefault("tient " + x["piste"], {}), x, y, now)          # la cote était encore là quelques minutes plus tard
+        if x.get("rep") == "oui": ajouter(B["bilan"].setdefault("trouvée " + x["piste"], {}), x, y, now)
+        B.setdefault("clos", []).append({c: v for c, v in x.items() if c != "suite" or x["piste"] == "absences"}); del B["ouverts"][k]
     B["clos"] = B.get("clos", [])[-8000:]; vieux = M.iso(now - D.timedelta(days=5)); S["finals"] = {k: v for k, v in S.get("finals", {}).items() if v[2] > vieux}
 
 def scores(S, api, now):
@@ -196,11 +261,14 @@ def tic(S, api, now, garde=150):
         if api.reste is not None and api.reste < garde: break
         try: f(S, api, now)
         except Exception as e: err.append(f"piste {f.__name__} : {type(e).__name__} {str(e)[:60]}")
+    try: A = B.setdefault("alertes", {}); alerte.bienvenue(A); alerte.reponses(A, B["ouverts"], now)
+    except Exception as e: err.append(f"alerte : {type(e).__name__}")
     vieux = M.iso(now - D.timedelta(days=5)); B["vus"] = {k: t for k, t in B["vus"].items() if t > vieux}; B["total"] = {k: v for k, v in B["total"].items() if v[1] > vieux}; B["prolong"] = {k: v for k, v in B["prolong"].items() if k > vieux[:10]}
     return err
 
 def resume(S):
     B = base(S); R = {}
     for n in NOMS: z = dict(B["bilan"].get(n, {"n": 0})); z["ouverts"] = sum(x["piste"] == n for x in B["ouverts"].values()); R[n] = z
-    for n in ("meneurs", "retard", "france"): R[n] = {k: {**B["bilan"].get(k, {}), "ouverts": sum(x["piste"] == k for x in B["ouverts"].values())} for k in sorted({x["piste"] for x in B["ouverts"].values()} | set(B["bilan"])) if k.startswith(n + " ")}
+    for n in ("meneurs", "lignes", "lignesfr", "retard", "france", "tient", "trouvée"): R[n] = {k: {**B["bilan"].get(k, {}), "ouverts": sum(x["piste"] == k for x in B["ouverts"].values())} for k in sorted({x["piste"] for x in B["ouverts"].values()} | set(B["bilan"])) if k.startswith(n + " ")}
+    R["alertes"] = alerte.resume(B.get("alertes", {}))
     R["reperes"] = {"blesses": len(B["bless"] or {}), "prolongations": sum(map(len, B["prolong"].values())) // 2, "mots": B["mots"]}; return R

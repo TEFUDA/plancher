@@ -43,3 +43,20 @@ Z.lire_match(S3, "pl-soccer_epl", "Soccer", ev("70", "", "Brest", "Nantes", L5, 
 S3["finals"] = {"pl-50": [2, 2, iso(t0)], "pl-61": [120, 110, iso(t0)]}; Z.regler(S3, {}, dt + D.timedelta(hours=7)); b3 = Z.base(S3)["bilan"]
 assert b3["retard Soccer"]["gain"] == -1 and b3["retard Soccer"]["clv"] > .05 and b3["retard Basketball Totaux"]["gain"] == 1.12, b3; assert Z.resume(S3)["retard"]["retard Soccer"]["n"] == 1
 print("pistes : tout est bon", {k: v["n"] for k, v in b.items()})
+
+# lignes en quart de but, alertes
+import alerte
+envois = []; alerte.CANAL = "canal-test"; alerte.poster = lambda c: envois.append(c) or {}
+g = lambda **k: {"cote": 2.0, "rang": 0, **k}
+assert Z.gain(g(type="hand", ligne=-.25), 1, 1) == -.5 and Z.gain(g(type="hand", ligne=-.25), 2, 1) == 1 and Z.gain(g(type="hand", ligne=-1), 2, 1) == 0 and Z.gain(g(type="hand", ligne=-.75), 1, 0) == .5
+assert Z.gain(g(type="total", ligne=2.25), 1, 1) == -.5 and Z.gain(g(type="total", ligne=2.75), 2, 1) == .5 and Z.gain(g(type="total", ligne=2.75, rang=1), 2, 1) == -.5 and Z.gain(g(type="hand", ligne=.25, rang=1), 0, 0) == -.5
+S6 = {}; now[0] = t0 - D.timedelta(hours=5); am = lambda c: round((c - 1) * 100) if c >= 2 else round(-100 / (c - 1))
+sp = lambda a, b, l=-.75: mk("spreads", [{"side": "home", "point": l, "price": am(a), "name": "H"}, {"side": "away", "point": -l, "price": am(b), "name": "A"}])
+E6 = {"id": "80", "home_team": "Lille", "away_team": "Rennes", "commence_time": iso(t0 + D.timedelta(hours=1)), "bookmakers": [livre(f"b{k}", [sp(1.9, 1.95)]) for k in range(5)] + [livre("pinnacle", [sp(1.9, 2.02)]), livre("winamax", [sp(2.08, 1.75)]), livre("loin", [sp(2.12, 1.72)])]}
+Z.lignes(S6, "soccer_france_ligue_one", E6, "Soccer", now[0]); O6 = Z.base(S6)["ouverts"]; assert O6["lignes hand#pl-80"]["livre"] == "loin" and O6["lignesfr hand#pl-80"]["livre"] == "winamax", O6
+assert len(envois) == 1 and "Winamax" in envois[0]["title"] and "Lille handicap -0,75" in envois[0]["title"] and len(envois[0]["actions"]) == 3, envois
+Z.lignes(S6, "soccer_france_ligue_one", E6, "Soccer", now[0] + D.timedelta(minutes=6)); assert O6["lignesfr hand#pl-80"]["vu"] == 6 and len(envois) == 1
+O6["lignesfr hand#pl-80"]["rep"] = "oui"; S6["finals"] = {"pl-80": [1, 0, iso(t0)]}; Z.regler(S6, {}, t0 + D.timedelta(hours=5)); b6 = Z.base(S6)["bilan"]; assert abs(b6["lignesfr hand"]["gain"] - .54) < .01 and b6["trouvée lignesfr hand"]["n"] == 1 and b6["tient lignes hand"]["n"] == 1, b6
+Z.resume(S6); A6 = Z.base(S6)["alertes"]; assert alerte.resume(A6)["envoyees"] == 1
+x6 = {"livre": "winamax", "choix": "X", "cote": 2.0, "debut": iso(t0 + D.timedelta(hours=9))}; assert not alerte.envoyer(A6, x6, "a", "Football", .52, t0.replace(hour=2)), "pas la nuit"; assert not alerte.envoyer(A6, {**x6, "livre": "bovada"}, "a", "Football", .52, now[0]), "France seulement"
+print("alertes et quarts : tout est bon"); print(envois[0]["title"], "|", envois[0]["message"].replace("\n", " / "))

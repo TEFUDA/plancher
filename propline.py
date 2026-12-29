@@ -259,6 +259,8 @@ def cotes(S, api, now, horizon, garde=120, maxi=60, rapide=0):
                 if q and e["commence_time"] not in Z.get(q, []): Z[q] = sorted(Z.get(q, []) + [e["commence_time"]])[-12:]
         for e in E:
             if M.lire(e["commence_time"]) > now + D.timedelta(hours=horizon): continue
+            try: import pistes; pistes.lignes(S, k, e, groupe(k), now)
+            except Exception as x: err.append(f"lignes : {type(x).__name__} {str(x)[:50]}")
             for v in convertir(e, groupe(k), S.get("infos", {}).get(k), now, repos(e)):
                 t = v["ligne"][0]; out.append(("pl-" + k, groupe(k) + {"h2h": "", "total": " Totaux", "hand": " Handicap"}[t], juge(S, k, t != "h2h"), v))
     S["erreurs"] = err[:5]; return out
