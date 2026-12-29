@@ -241,7 +241,7 @@ def regler(etat, p, gagne, now):
 
 def lire_propline(etat, cfg, pl, now, obs, rel, j, jx, rapide=0):
     """Lit PropLine et cherche des paris. Sans résultat fiable dans un sport, on apprend par la clôture mais on ne parie pas."""
-    import propline
+    import propline, pistes
     muet = {**cfg, "bookmakers": [], "temoins": cfg["bookmakers"] + cfg["temoins"]}; trouves = 0
     try: E = propline.cotes(pl[0], pl[1], now, cfg["horizon_h"], rapide=rapide)
     except RuntimeError as e: E = []; j.append(str(e))
@@ -249,12 +249,15 @@ def lire_propline(etat, cfg, pl, now, obs, rel, j, jx, rapide=0):
         if ev["ligne"][0] == "h2h" and ev["id"] not in rel and propline.double(ev, rel, True): continue
         nr = len(rel); avant = len(etat["paris"])
         if analyser(etat, cfg if juge else muet, ev, lg, gr, now, obs, rel): trouves += 1
+        try: pistes.lire_match(pl[0], lg, gr, ev, now)
+        except Exception as e: j.append("pistes : " + type(e).__name__)
         if ev["id"] in rel:
             if ev["id"] in pl[2]: propline.chronometrer(etat.setdefault("vitesse", {}), pl[2][ev["id"]], ev["livres"], now)
             propline.suivre(pl[2], ev, now)
         if len(rel) > nr: rel[ev["id"]].update(ligne=ev["ligne"], affiche=ev["affiche"], **({"f": ev["f"]} if ev["f"] else {}))
         jx["propline"] += len(rel) - nr; jx["lus"] += len(rel) - nr
         if len(etat["paris"]) > avant: etat["paris"][-1]["nul"] = any("Draw" in (cotes_h2h(b)[0] or {}) for b in ev["bookmakers"])
+    j += pistes.tic(pl[0], pl[1], now); etat["pistes"] = pistes.resume(pl[0])
     P = {}
     for i, x in rel.items():
         if i.startswith("pl-"):
@@ -484,6 +487,6 @@ def main():
         lire_propline(etat, apport(etat, cfg, now), pl, now, obs, rel, j, jx, rapide=n); tours += 1; garder()
         if j: print(j[:3], flush=True)
     if tours: print("lectures rapides :", tours); bilan_()
-    V = etat.get("vitesse", {})
+    print("PISTES", json.dumps(etat.get("pistes"), ensure_ascii=False)); V = etat.get("vitesse", {})
     if V: print("vitesse", json.dumps({k: v for k, v in sorted(V.items(), key=lambda z: -z[1][1])[:25]}), "| total", [sum(v[i] for v in V.values()) for i in range(4)])
 if __name__ == "__main__": main()

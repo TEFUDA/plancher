@@ -1,0 +1,35 @@
+import datetime as D, copy, moteur as M, pistes as Z, propline as P
+t0 = D.datetime(2027, 1, 5, 23, 0, tzinfo=D.timezone.utc); iso = M.iso; S = {"comp": {"basketball_nba": {"prochains": [iso(t0 + D.timedelta(hours=1))]}, "hockey_nhl": {"prochains": [iso(t0 - D.timedelta(hours=23)), iso(t0 + D.timedelta(hours=1))]}}, "infos": {"basketball_nba": {"sigles": {"MIL": "mil"}}}}
+def cot(h, a, n=None): return h, a
+def ev(id, sp, h, a, L, dt, ligne=("h2h",)): return {"id": "pl-" + id, "home_team": h, "away_team": a, "commence_time": iso(dt), "ligne": list(ligne), "livres": L, "bookmakers": []}
+bl = [{"player_id": "1", "player_name": "Giannis Antetokounmpo", "team_abbr": "MIL", "status_code": "day_to_day", "source_updated_at": "x"}]
+now = [t0]; jeu = {"id": "77", "home_team": "Milwaukee Bucks", "away_team": "Miami Heat", "home_team_id": "mil", "away_team_id": "mia", "commence_time": iso(t0 + D.timedelta(hours=1)), "live": False}
+def livre(b, m): return {"key": b, "markets": m}
+def mk(k, X): return {"key": k, "outcomes": [dict(x, last_seen_at=iso(now[0])) for x in X]}
+class Api:
+    reste = 900; etat = {"nba": dict(status="upcoming"), "nhl": []}
+    def __call__(s, c):
+        if "injuries" in c: return {"players": copy.deepcopy(bl)}
+        if "nba/odds" in c and "totals" in c:
+            return [dict(jeu, live=True, bookmakers=[livre(b, [mk("totals", [{"name": "Over", "point": 210.5, "price": -110}, {"name": "Under", "point": 210.5, "price": p}])]) for b, p in (("draftkings", -110), ("fanduel", -105), ("pinnacle", -108))])]
+        if "nba/odds" in c: return [dict(jeu, bookmakers=[livre(b, [mk("h2h", [{"side": "home", "price": -150}, {"side": "away", "price": p}])]) for b, p in (("pinnacle", 135), ("draftkings", 130), ("onexbet", 140))])]
+        if "nba/scores" in c: return [dict(jeu, **s.etat["nba"])]
+        if "nhl/scores" in c: return s.etat["nhl"]
+        return []
+A = Api()
+assert Z.tic(S, A, t0) == []; assert not Z.base(S)["ouverts"], "première lecture : on ne fait que mémoriser"
+bl[0]["status_code"] = "out"; now[0] = t0 + D.timedelta(minutes=8); assert Z.tic(S, A, now[0]) == []
+x = Z.base(S)["ouverts"]["absences#pl-77"]; assert x["choix"] == "Miami Heat" and x["cote"] == 2.4 and x["livre"] == "onexbet" and x["p0"], x
+Z.lire_match(S, "pl-basketball_nba", "Basketball", ev("77", "", "Milwaukee Bucks", "Miami Heat", {"pinnacle": [2.0, 1.85], "onexbet": [1.6, 2.35]}, t0 + D.timedelta(hours=1)), t0 + D.timedelta(minutes=30)); assert x["p1"] > .5 and x["suite"][0][0] == 22
+Z.lire_match(S, "pl-basketball_nba", "Basketball Totaux", ev("77", "", "Plus de 226.5", "Moins de 226.5", {"pinnacle": [1.9, 1.9]}, t0 + D.timedelta(hours=1), ("total", 226.5)), t0 + D.timedelta(minutes=30))
+now[0] = t0 + D.timedelta(hours=2, minutes=10); A.etat["nba"] = dict(status="live", period="Halftime", clock="0:00", home_score=50, away_score=48); assert Z.tic(S, A, now[0]) == []
+m = Z.base(S)["ouverts"]["mitemps#pl-77"]; assert m["ligne"] == 210.5 and m["avant_match"] == 226.5 and m["livre"] == "fanduel", m
+S2 = Z.base(S); S["departs"]["hockey_nhl"] = [iso(t0 - D.timedelta(hours=23))]; h = t0 - D.timedelta(hours=20, minutes=30)
+A.etat["nhl"] = [{"id": "5", "home_team": "Boston Bruins", "away_team": "Montreal Canadiens", "commence_time": iso(t0 - D.timedelta(hours=23)), "status": "live", "period": "OT"}]; S2["t"] = {}; assert Z.tic(S, A, h) == []; assert S2["prolong"], S2
+Z.lire_match(S, "pl-hockey_nhl", "Ice Hockey", ev("9", "", "Boston Bruins", "Ottawa Senators", {"pinnacle": [1.9, 2.0], "draftkings": [1.85, 2.0]}, t0 + D.timedelta(hours=1)), t0); assert S2["ouverts"]["fatigue#pl-9"]["choix"] == "Ottawa Senators"
+Z.lire_match(S, "pl-hockey_nhl", "Ice Hockey", ev("10", "", "Ottawa Senators", "Boston Bruins", {"pinnacle": [1.9, 2.0], "draftkings": [1.85, 2.0]}, t0 + D.timedelta(hours=1)), t0); assert "fatigue#pl-10" not in S2["ouverts"]
+Z.lire_match(S, "pl-basketball_ncaab", "Basketball", ev("11", "", "Duke", "Elon", {"pinnacle": [1.1, 7.5], "draftkings": [1.12, 6.5], "fanduel": [1.13, 6.0], "x": [1.9, 1.9]}, t0 + D.timedelta(hours=1)), t0); f = S2["ouverts"]["favoris#pl-11"]; assert f["choix"] == "Duke" and f["cote"] == 1.13 and f["livre"] == "fanduel", f
+Z.lire_match(S, "pl-basketball_ncaab", "Basketball", ev("12", "", "A", "B", {"pinnacle": [1.8, 2.1], "draftkings": [1.8, 2.0]}, t0 + D.timedelta(hours=1)), t0); assert "favoris#pl-12" not in S2["ouverts"]
+Z.regler(S, {"basketball_nba": [{"id": "77", "status": "final", "home_score": 100, "away_score": 105}], "hockey_nhl": [{"id": "9", "status": "final", "home_score": 3, "away_score": 2}]}, t0 + D.timedelta(hours=6))
+b = S2["bilan"]; assert b["absences"]["gain"] == 1.4 and b["mitemps"]["ok"] == 1 and b["fatigue"]["gain"] == -1, b
+assert "absences#pl-77" not in S2["ouverts"]; print("pistes : tout est bon", {k: v["n"] for k, v in b.items()})
