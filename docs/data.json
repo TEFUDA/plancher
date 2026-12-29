@@ -3000,7 +3000,7 @@
 }
 },
 "courbe": [],
-"passages": 13,
+"passages": 14,
 "labo": {
 "testees": 0,
 "observations": 0,
@@ -3010,10 +3010,18 @@
 "suivi": {},
 "bannies": []
 },
-"jetons": 28.714,
-"dernier": "2026-12-29T11:11:58Z",
+"jetons": 29.217,
+"dernier": "2026-12-29T11:16:31Z",
 "reste": 403.0,
 "journal": [
+{
+"t": "2026-12-29T11:16:31Z",
+"lues": 0,
+"trouves": 0,
+"gratuits": 0,
+"ouverts": 0,
+"erreurs": []
+},
 {
 "t": "2026-12-29T11:11:58Z",
 "lues": 8,
@@ -3154,10 +3162,11 @@
 "ecarts": 0
 },
 "2026-12-29": {
-"lus": 145,
+"lus": 220,
 "termines": 1,
 "clotures": 0,
-"ecarts": 0
+"ecarts": 0,
+"propline": 75
 }
 },
 "labo_temoins": {
@@ -3190,5 +3199,48 @@
 "t": "2026-12-29T11:01:54Z",
 "probleme": "accès impossible : {'token': 'Error/Missing application key. Go to https://www.api-football.com/documentation-v3 to learn how to get your A",
 "frais": true
+},
+"propline": {
+"t": "2026-12-29T11:16:31Z",
+"reste": 794,
+"requetes": 61,
+"sports": {
+"American Football": {
+"suivis": 2,
+"cotes_fr": 1,
+"resultats": 0
+},
+"Basketball": {
+"suivis": 2,
+"cotes_fr": 0,
+"resultats": 1
+},
+"Cricket": {
+"suivis": 7,
+"cotes_fr": 0,
+"resultats": 0
+},
+"Esports": {
+"suivis": 1,
+"cotes_fr": 0,
+"resultats": 1
+},
+"Soccer": {
+"suivis": 6,
+"cotes_fr": 6,
+"resultats": 3
+},
+"Tennis": {
+"suivis": 34,
+"cotes_fr": 0,
+"resultats": 0
+},
+"Volleyball": {
+"suivis": 23,
+"cotes_fr": 0,
+"resultats": 0
+}
+},
+"erreurs": []
 }
 }
