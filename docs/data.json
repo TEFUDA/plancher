@@ -317,8 +317,8 @@
 ]
 ],
 "evts_maj": "2026-12-29T15:26:06Z",
-"lus": 4,
-"vu": "2026-12-29T11:11:58Z",
+"lus": 5,
+"vu": "2026-12-29T16:09:34Z",
 "trouves": 0.4,
 "utiles": 0
 },
@@ -3020,7 +3020,7 @@
 }
 },
 "courbe": [],
-"passages": 25,
+"passages": 26,
 "labo": {
 "testees": 0,
 "observations": 0,
@@ -3030,10 +3030,18 @@
 "suivi": {},
 "bannies": []
 },
-"jetons": 32.314,
-"dernier": "2026-12-29T15:46:06Z",
-"reste": 364.0,
+"jetons": 33.856,
+"dernier": "2026-12-29T16:09:34Z",
+"reste": 362.0,
 "journal": [
+{
+"t": "2026-12-29T16:09:34Z",
+"lues": 1,
+"trouves": 0,
+"gratuits": 0,
+"ouverts": 0,
+"erreurs": []
+},
 {
 "t": "2026-12-29T15:46:06Z",
 "lues": 0,
@@ -3309,11 +3317,11 @@
 "ecarts": 0
 },
 "2026-12-29": {
-"lus": 1025,
+"lus": 1078,
 "termines": 2,
 "clotures": 0,
 "ecarts": 0,
-"propline": 859
+"propline": 912
 }
 },
 "labo_temoins": {
@@ -3355,16 +3363,16 @@
 "couverts": [],
 "controle": {},
 "collecte": {
-"t": "2026-12-29T15:05:03Z",
+"t": "2026-12-29T16:05:03Z",
 "probleme": "compte suspendu",
 "frais": true
 },
 "propline": {
-"t": "2026-12-29T15:46:06Z",
-"reste": 320,
-"requetes": 68,
+"t": "2026-12-29T16:09:34Z",
+"reste": 284,
+"requetes": 18,
 "bookmakers": 133,
-"cotes": 48476,
+"cotes": 49177,
 "infos": 159,
 "sports": {
 "American Football": {
@@ -3383,17 +3391,17 @@
 "resultats": 2
 },
 "Basketball": {
-"suivis": 53,
+"suivis": 61,
 "cotes_fr": 0,
 "resultats": 2
 },
 "Basketball Handicap": {
-"suivis": 138,
+"suivis": 149,
 "cotes_fr": 9,
 "resultats": 77
 },
 "Basketball Totaux": {
-"suivis": 151,
+"suivis": 163,
 "cotes_fr": 15,
 "resultats": 89
 },
@@ -3423,17 +3431,17 @@
 "resultats": 11
 },
 "Soccer": {
-"suivis": 19,
+"suivis": 26,
 "cotes_fr": 8,
 "resultats": 3
 },
 "Soccer Handicap": {
-"suivis": 91,
+"suivis": 98,
 "cotes_fr": 0,
 "resultats": 29
 },
 "Soccer Totaux": {
-"suivis": 92,
+"suivis": 100,
 "cotes_fr": 56,
 "resultats": 29
 },
@@ -3472,19 +3480,19 @@
 },
 "vitesse": {
 "bovada": [
-536,
-18,
+611,
+19,
 0,
 0
 ],
 "sazka": [
-242,
+248,
 8,
 0,
 0
 ],
 "unibet": [
-401,
+458,
 15,
 0,
 0
@@ -3508,8 +3516,8 @@
 0
 ],
 "draftkings": [
-382,
-5,
+451,
+6,
 0,
 0
 ],
@@ -3520,8 +3528,8 @@
 4
 ],
 "elabet": [
-194,
-0,
+269,
+1,
 0,
 0
 ],
@@ -3532,13 +3540,13 @@
 0
 ],
 "sevenbet": [
-345,
-11,
+412,
+12,
 9,
 9
 ],
 "stoiximan": [
-329,
+332,
 1,
 0,
 0
@@ -3574,13 +3582,13 @@
 0
 ],
 "betparx": [
-336,
+383,
 1,
 0,
 0
 ],
 "betrivers": [
-322,
+379,
 1,
 0,
 0
@@ -3670,7 +3678,7 @@
 0
 ],
 "veikkaus": [
-400,
+409,
 1,
 0,
 0
@@ -3700,7 +3708,7 @@
 0
 ],
 "ballybet": [
-260,
+270,
 0,
 0,
 0
@@ -3748,7 +3756,7 @@
 0
 ],
 "danskespil": [
-263,
+265,
 0,
 0,
 0
@@ -3766,7 +3774,7 @@
 0
 ],
 "miseojeu": [
-239,
+244,
 0,
 0,
 0
@@ -3820,7 +3828,7 @@
 0
 ],
 "yajuego": [
-293,
+318,
 0,
 0,
 0
@@ -4156,7 +4164,7 @@
 0
 ],
 "easybet": [
-118,
+143,
 1,
 0,
 0
@@ -4210,7 +4218,7 @@
 0
 ],
 "tenbet_za": [
-62,
+75,
 0,
 0,
 0
@@ -4250,7 +4258,11 @@
 "n": 0,
 "ouverts": 0
 },
+"meneurs": {},
 "retard": {
+"retard Basketball": {
+"ouverts": 1
+},
 "retard Basketball Handicap": {
 "ouverts": 1
 },
