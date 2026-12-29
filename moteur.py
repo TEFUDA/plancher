@@ -471,6 +471,9 @@ def main():
             with gzip.open(os.path.join(ARCH, x["debut"][:7] + ".jsonl.gz"), "at", encoding="utf-8") as g: g.write(json.dumps(x, ensure_ascii=False) + "\n")
     lignes = lambda x: "[" + ",\n".join(json.dumps(o, ensure_ascii=False) for o in x) + "]"
     def garder():
+        if etat.get("pistes"):
+            os.makedirs(os.path.join(ICI, "docs", "direct"), exist_ok=True)
+            with open(os.path.join(ICI, "docs", "direct", "pistes.json"), "w", encoding="utf-8") as g: json.dump({"t": etat["dernier"], **etat["pistes"]}, g, ensure_ascii=False)
         for f, t in ((OBS, lignes(obs)), (REL, json.dumps(rel, ensure_ascii=False, indent=0)), (ETAT, json.dumps(etat, ensure_ascii=False, indent=0)), (fp, json.dumps(sp)), (fc, json.dumps(carnet, separators=(",", ":")))):
             with open(f + ".tmp", "w", encoding="utf-8") as g: g.write(t)
             os.replace(f + ".tmp", f)
