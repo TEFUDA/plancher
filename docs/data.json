@@ -314,8 +314,9 @@
 "2026-12-30T03:10:00Z"
 ],
 "evts_maj": "2026-12-28T20:22:53Z",
-"lus": 1,
-"vu": "2026-12-28T23:16:24Z"
+"lus": 2,
+"vu": "2026-12-29T00:41:07Z",
+"trouves": 0.0
 },
 "icehockey_pwhl": {
 "prochains": [
@@ -338,8 +339,9 @@
 "2026-12-29T18:00:00Z"
 ],
 "evts_maj": "2026-12-28T20:22:53Z",
-"lus": 1,
-"vu": "2026-12-28T23:16:24Z"
+"lus": 2,
+"vu": "2026-12-29T00:41:07Z",
+"trouves": 0.4
 },
 "icehockey_sweden_hockey_league": {
 "prochains": [
@@ -979,7 +981,7 @@
 }
 },
 "courbe": [],
-"passages": 4,
+"passages": 5,
 "labo": {
 "testees": 0,
 "observations": 0,
@@ -989,10 +991,17 @@
 "suivi": {},
 "bannies": []
 },
-"jetons": 0.666,
-"dernier": "2026-12-29T00:23:24Z",
-"reste": 447.0,
+"jetons": 0.517,
+"dernier": "2026-12-29T00:41:07Z",
+"reste": 445.0,
 "journal": [
+{
+"t": "2026-12-29T00:41:07Z",
+"lues": 2,
+"trouves": 0,
+"gratuits": 0,
+"erreurs": []
+},
 {
 "t": "2026-12-29T00:23:24Z",
 "lues": 3,
@@ -1028,7 +1037,7 @@
 "ecarts": 0
 },
 "2026-12-29": {
-"lus": 24,
+"lus": 38,
 "termines": 0,
 "clotures": 0,
 "ecarts": 0

@@ -2545,5 +2545,345 @@
 "p1": null,
 "min1": null,
 "res": null
+},
+"99b6a3c9f50a5237798769af91ed3b2c": {
+"sport": "Ice Hockey",
+"ligue": "icehockey_sweden_allsvenskan",
+"debut": "2026-12-29T18:00:00Z",
+"eq": [
+"Vimmerby HC",
+"AIK"
+],
+"vu": "2026-12-29T00:41:07Z",
+"min0": 1038,
+"p0": {
+"AIK": 0.66693,
+"Vimmerby HC": 0.33307
+},
+"prix": {
+"betsson": {
+"AIK": 1.47,
+"Vimmerby HC": 2.68
+}
+},
+"p1": null,
+"min1": null,
+"res": null
+},
+"f9d26b07a9ee37122231eab30b7aff77": {
+"sport": "Ice Hockey",
+"ligue": "icehockey_sweden_allsvenskan",
+"debut": "2026-12-29T18:00:00Z",
+"eq": [
+"Almtuna IS",
+"Modo Hockey"
+],
+"vu": "2026-12-29T00:41:07Z",
+"min0": 1038,
+"p0": {
+"Almtuna IS": 0.387,
+"Modo Hockey": 0.613
+},
+"prix": {
+"betsson": {
+"Almtuna IS": 2.46,
+"Modo Hockey": 1.55
+}
+},
+"p1": null,
+"min1": null,
+"res": null
+},
+"d3654f0218a5c6ea0c6e5b8dd304d94e": {
+"sport": "Ice Hockey",
+"ligue": "icehockey_sweden_allsvenskan",
+"debut": "2026-12-29T18:00:00Z",
+"eq": [
+"BIK Karlskoga",
+"Kalmar HC"
+],
+"vu": "2026-12-29T00:41:07Z",
+"min0": 1038,
+"p0": {
+"BIK Karlskoga": 0.43309,
+"Kalmar HC": 0.56691
+},
+"prix": {
+"betsson": {
+"BIK Karlskoga": 2.12,
+"Kalmar HC": 1.72
+}
+},
+"p1": null,
+"min1": null,
+"res": null
+},
+"5c75bc265a6fa1e8ed83b2668fae45e4": {
+"sport": "Ice Hockey",
+"ligue": "icehockey_sweden_allsvenskan",
+"debut": "2026-12-29T18:00:00Z",
+"eq": [
+"IK Oskarshamn",
+"Nybro Vikings IF"
+],
+"vu": "2026-12-29T00:41:07Z",
+"min0": 1038,
+"p0": {
+"IK Oskarshamn": 0.71458,
+"Nybro Vikings IF": 0.28542
+},
+"prix": {
+"betsson": {
+"IK Oskarshamn": 1.41,
+"Nybro Vikings IF": 2.92
+}
+},
+"p1": null,
+"min1": null,
+"res": null
+},
+"6208a943590545472120ea4d70b9cb64": {
+"sport": "Ice Hockey",
+"ligue": "icehockey_sweden_allsvenskan",
+"debut": "2026-12-29T18:00:00Z",
+"eq": [
+"Leksands IF",
+"Västerås IK"
+],
+"vu": "2026-12-29T00:41:07Z",
+"min0": 1038,
+"p0": {
+"Leksands IF": 0.73138,
+"Västerås IK": 0.26862
+},
+"prix": {
+"betsson": {
+"Leksands IF": 1.39,
+"Västerås IK": 3.01
+}
+},
+"p1": null,
+"min1": null,
+"res": null
+},
+"7d6eab296d78a0c702772dbdd826dcf9": {
+"sport": "Ice Hockey",
+"ligue": "icehockey_sweden_allsvenskan",
+"debut": "2026-12-29T18:00:00Z",
+"eq": [
+"Östersunds IK",
+"Mora IK"
+],
+"vu": "2026-12-29T00:41:07Z",
+"min0": 1038,
+"p0": {
+"Mora IK": 0.54727,
+"Östersunds IK": 0.45273
+},
+"prix": {
+"betsson": {
+"Mora IK": 1.76,
+"Östersunds IK": 2.06
+}
+},
+"p1": null,
+"min1": null,
+"res": null
+},
+"5ede0fedd08f62cee88897a850587ded": {
+"sport": "Ice Hockey",
+"ligue": "icehockey_sweden_allsvenskan",
+"debut": "2026-12-29T18:00:00Z",
+"eq": [
+"Visby/Roma HK",
+"Södertälje SK"
+],
+"vu": "2026-12-29T00:41:07Z",
+"min0": 1038,
+"p0": {
+"Södertälje SK": 0.75015,
+"Visby/Roma HK": 0.24985
+},
+"prix": {
+"betsson": {
+"Södertälje SK": 1.33,
+"Visby/Roma HK": 3.34
+}
+},
+"p1": null,
+"min1": null,
+"res": null
+},
+"2351c7f3eb58e0c620551c74f201849a": {
+"sport": "Ice Hockey",
+"ligue": "icehockey_nhl",
+"debut": "2026-12-29T02:40:00Z",
+"eq": [
+"Vancouver Canucks",
+"Los Angeles Kings"
+],
+"vu": "2026-12-29T00:41:07Z",
+"min0": 118,
+"p0": {
+"Los Angeles Kings": 0.67824,
+"Vancouver Canucks": 0.32176
+},
+"prix": {
+"betsson": {
+"Los Angeles Kings": 1.42,
+"Vancouver Canucks": 2.87
+},
+"netbet_fr": {
+"Los Angeles Kings": 1.31,
+"Vancouver Canucks": 2.7
+}
+},
+"p1": null,
+"min1": null,
+"res": null
+},
+"8956e9f16efb08b6d85b85283cf29ca1": {
+"sport": "Ice Hockey",
+"ligue": "icehockey_nhl",
+"debut": "2026-12-30T00:10:00Z",
+"eq": [
+"Montréal Canadiens",
+"Columbus Blue Jackets"
+],
+"vu": "2026-12-29T00:41:07Z",
+"min0": 1408,
+"p0": {
+"Columbus Blue Jackets": 0.41517,
+"Montréal Canadiens": 0.58483
+},
+"prix": {
+"betsson": {
+"Columbus Blue Jackets": 2.25,
+"Montréal Canadiens": 1.65
+}
+},
+"p1": null,
+"min1": null,
+"res": null
+},
+"13517b835ce722c42b965a7fad917f75": {
+"sport": "Ice Hockey",
+"ligue": "icehockey_nhl",
+"debut": "2026-12-30T00:10:00Z",
+"eq": [
+"Ottawa Senators",
+"Dallas Stars"
+],
+"vu": "2026-12-29T00:41:07Z",
+"min0": 1408,
+"p0": {
+"Dallas Stars": 0.43987,
+"Ottawa Senators": 0.56013
+},
+"prix": {
+"betsson": {
+"Dallas Stars": 2.16,
+"Ottawa Senators": 1.69
+}
+},
+"p1": null,
+"min1": null,
+"res": null
+},
+"3082078e6a56568eb27e7a87b641c9da": {
+"sport": "Ice Hockey",
+"ligue": "icehockey_nhl",
+"debut": "2026-12-30T02:10:00Z",
+"eq": [
+"Colorado Avalanche",
+"St Louis Blues"
+],
+"vu": "2026-12-29T00:41:07Z",
+"min0": 1528,
+"p0": {
+"Colorado Avalanche": 0.65596,
+"St Louis Blues": 0.34404
+},
+"prix": {
+"betsson": {
+"Colorado Avalanche": 1.49,
+"St Louis Blues": 2.63
+}
+},
+"p1": null,
+"min1": null,
+"res": null
+},
+"8c4290a778a296857e993e9afd56a4ce": {
+"sport": "Ice Hockey",
+"ligue": "icehockey_nhl",
+"debut": "2026-12-30T02:10:00Z",
+"eq": [
+"Utah Mammoth",
+"New Jersey Devils"
+],
+"vu": "2026-12-29T00:41:07Z",
+"min0": 1528,
+"p0": {
+"New Jersey Devils": 0.50661,
+"Utah Mammoth": 0.49339
+},
+"prix": {
+"betsson": {
+"New Jersey Devils": 1.88,
+"Utah Mammoth": 1.92
+}
+},
+"p1": null,
+"min1": null,
+"res": null
+},
+"53f76d19454a095c52d3b5e40e43f9e5": {
+"sport": "Ice Hockey",
+"ligue": "icehockey_nhl",
+"debut": "2026-12-30T02:50:00Z",
+"eq": [
+"Seattle Kraken",
+"Philadelphia Flyers"
+],
+"vu": "2026-12-29T00:41:07Z",
+"min0": 1568,
+"p0": {
+"Philadelphia Flyers": 0.54085,
+"Seattle Kraken": 0.45915
+},
+"prix": {
+"betsson": {
+"Philadelphia Flyers": 1.72,
+"Seattle Kraken": 2.12
+}
+},
+"p1": null,
+"min1": null,
+"res": null
+},
+"99963cbce951c324031e7dbb76847ad9": {
+"sport": "Ice Hockey",
+"ligue": "icehockey_nhl",
+"debut": "2026-12-30T03:10:00Z",
+"eq": [
+"Anaheim Ducks",
+"Toronto Maple Leafs"
+],
+"vu": "2026-12-29T00:41:07Z",
+"min0": 1588,
+"p0": {
+"Anaheim Ducks": 0.52904,
+"Toronto Maple Leafs": 0.47096
+},
+"prix": {
+"betsson": {
+"Anaheim Ducks": 1.81,
+"Toronto Maple Leafs": 2.0
+}
+},
+"p1": null,
+"min1": null,
+"res": null
 }
 }
