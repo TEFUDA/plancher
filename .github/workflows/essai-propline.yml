@@ -1,0 +1,13 @@
+name: essai-propline
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 essai_propline.py
+        env:
+          PROPLINE_API_KEY: ${{ secrets.PROPLINE_API_KEY }}
