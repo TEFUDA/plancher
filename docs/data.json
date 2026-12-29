@@ -3000,7 +3000,7 @@
 }
 },
 "courbe": [],
-"passages": 15,
+"passages": 16,
 "labo": {
 "testees": 0,
 "observations": 0,
@@ -3010,10 +3010,18 @@
 "suivi": {},
 "bannies": []
 },
-"jetons": 29.376,
-"dernier": "2026-12-29T11:17:57Z",
+"jetons": 29.856,
+"dernier": "2026-12-29T11:22:17Z",
 "reste": 403.0,
 "journal": [
+{
+"t": "2026-12-29T11:22:17Z",
+"lues": 0,
+"trouves": 0,
+"gratuits": 0,
+"ouverts": 0,
+"erreurs": []
+},
 {
 "t": "2026-12-29T11:17:57Z",
 "lues": 0,
@@ -3209,9 +3217,9 @@
 "frais": true
 },
 "propline": {
-"t": "2026-12-29T11:17:57Z",
-"reste": 750,
-"requetes": 44,
+"t": "2026-12-29T11:22:17Z",
+"reste": null,
+"requetes": 0,
 "sports": {
 "American Football": {
 "suivis": 2,
