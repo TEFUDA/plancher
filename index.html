@@ -18,7 +18,7 @@ p{margin:4px 0 12px;max-width:68ch}.d{color:var(--t2);font-size:.92rem}
 <script>
 const $=q=>document.querySelector(q),eur=v=>v.toLocaleString('fr-FR',{maximumFractionDigits:v<1000?2:0})+' €',pc=v=>(v>0?'+':'')+((v*100)||0).toLocaleString('fr-FR',{maximumFractionDigits:1})+' %',
 esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),jour=t=>new Date(t*1000).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}),
-cl=v=>v>0?'plus':v<0?'moins':'',lire=f=>fetch(f+'?'+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);
+cl=v=>v>0?'plus':v<0?'moins':'',B=location.host.endsWith('githack.com')?'https://raw.githubusercontent.com'+location.pathname.replace(/[^/]*$/,''):'',lire=f=>fetch(B+f+'?'+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);
 const table=(tetes,lignes)=>`<div class="s"><table><tr>${tetes.map((t,i)=>`<th class="${t[0]=='>'?'n':''}">${t.replace('>','')}</th>`).join('')}</tr>${lignes.map(l=>'<tr>'+l.map((c,i)=>`<td class="${tetes[i][0]=='>'?'n':''}">${c}</td>`).join('')+'</tr>').join('')}</table></div>`;
 let G=0;const graphs=[];
 function courbe(hist,depart,series){const id='g'+G++;graphs.push([id,hist,depart,series]);return `<div class="c"><div id="${id}"></div><p class="d" style="margin:6px 0 0">Échelle logarithmique : chaque graduation représente la même multiplication.</p></div>`}

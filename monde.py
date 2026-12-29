@@ -59,6 +59,17 @@ def telecharger():
                 x = x[~x.index.duplicated()]
                 out[s] = x[x.index <= pd.Timestamp(D.datetime.now(D.timezone.utc).date())]
         time.sleep(2)
+    manque = [s for s in L if s not in out or len(out[s]) < 900]       # ratés passagers : deuxième essai, un par un
+    if manque:
+        try:
+            d = yf.download(manque, period="12y", auto_adjust=True, progress=False, group_by="ticker", threads=False)
+            for s in manque:
+                if s in d.columns.get_level_values(0):
+                    x = d[s][["Open", "High", "Low", "Close", "Volume"]].dropna(subset=["Open", "High", "Low", "Close"])
+                    x.index = pd.DatetimeIndex(x.index).tz_localize(None).normalize()
+                    out[s] = x[~x.index.duplicated() & (x.index <= pd.Timestamp(D.datetime.now(D.timezone.utc).date()))]
+        except Exception as e:
+            print("deuxième essai raté", e)
     prix = {}
     for s in MARCHES:
         x = out.get(s)
