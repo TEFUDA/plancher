@@ -90,8 +90,13 @@ def passer(finis, cfg, jour, semaine=None, seul=None):
         for j in sorted(P):
             if j < jour: vu.update(P[j])
         P[jour] = {i: round(s[0], 2) for i, s in E.items() if vu.get(i) != round(s[0], 2)}; J = sorted(P)
-        for k in range(len(J) - 60):
-            if k % 7: P[J[k + 1]] = {**P[J[k]], **P[J[k + 1]]}; del P[J[k]]
+        vieux = {}
+        for j in J:                                # au-delà de 60 jours, une seule photo par semaine
+            d = datetime.date.fromisoformat(j)
+            if (datetime.date.fromisoformat(J[-1]) - d).days > 60:
+                c = d.isocalendar()[:2]
+                if c in vieux: P[j] = {**P.pop(vieux[c]), **P[j]}
+                vieux[c] = j
         D["jours"] = [[j, P[j]] for j in sorted(P)]
         seuil = statistics.NormalDist().inv_cdf(1 - .05 / B["essayes"]); D["seuil"] = round(seuil, 2)
         D["prouves"] = [int(i) for i, s in E.items() if i not in X and s[1] >= 300 and s[0] > 50 and t_de(s) > seuil]
