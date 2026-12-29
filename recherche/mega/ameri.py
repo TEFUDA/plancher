@@ -17,9 +17,11 @@ def faire(s,nom,K,av):
                     od=1.909
                     if s=='nhl':
                         if not abs(to[i])>=100: continue
-                        q=1+(to[i]/100 if to[i]>0 else -100/to[i]);od=q if k==0 else 1/max(.05,1.045-1/q)
+                        q=1+(to[i]/100 if to[i]>0 else -100/to[i]);od=q if k==1 else 1/max(.05,1.045-1/q)      # la source range la cote du « moins » dans le champ du « plus » (vérifié sur 13 664 matchs)
                     z=(tot-TC[i])*sg;cc=dict(co);cc['lieu_']=2+k;R.append(dict(S=float(sa),O=od,Y=od-1 if z>0 else 0. if z==0 else -1.,type=2+k,**cc))
         ou=nan if TC[i]!=TC[i] else float(tot>TC[i]);at=HF[i]-AF[i]+HSC[i] if s in('nba','nfl') else (y-p[i,0] if ok[i] else nan)
         A.maj(dt,float(y),HF[i],AF[i],0,q=q1[0][i]-q1[1][i],ats=at,ou=ou);B.maj(dt,float(not y),AF[i],HF[i],1,q=q1[1][i]-q1[0][i],ats=-at,ou=ou);z=K*(y-pe);elo[h]+=z;elo[w]-=z;face[h,w]=HF[i]-AF[i];face[w,h]=AF[i]-HF[i]
     sauver(nom,R,['type','lieu_','mois','jour'])
+import sys
+if len(sys.argv)>1: faire('nhl','Ice Hockey',8,30);sys.exit()
 faire('nba','Basketball',20,70);faire('nfl','American Football',25,50);faire('nhl','Ice Hockey',8,30);faire('mlb','Baseball',4,24)
