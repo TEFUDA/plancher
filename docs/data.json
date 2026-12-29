@@ -3000,7 +3000,7 @@
 }
 },
 "courbe": [],
-"passages": 18,
+"passages": 19,
 "labo": {
 "testees": 0,
 "observations": 0,
@@ -3010,10 +3010,18 @@
 "suivi": {},
 "bannies": []
 },
-"jetons": 32.855,
-"dernier": "2026-12-29T11:49:12Z",
+"jetons": 33.164,
+"dernier": "2026-12-29T11:51:58Z",
 "reste": 403.0,
 "journal": [
+{
+"t": "2026-12-29T11:51:58Z",
+"lues": 0,
+"trouves": 0,
+"gratuits": 0,
+"ouverts": 0,
+"erreurs": []
+},
 {
 "t": "2026-12-29T11:49:12Z",
 "lues": 0,
@@ -3233,11 +3241,11 @@
 "ecarts": 0
 },
 "2026-12-29": {
-"lus": 294,
+"lus": 674,
 "termines": 2,
 "clotures": 0,
 "ecarts": 0,
-"propline": 149
+"propline": 529
 }
 },
 "labo_temoins": {
@@ -3282,15 +3290,25 @@
 "frais": true
 },
 "propline": {
-"t": "2026-12-29T11:49:12Z",
-"reste": null,
-"requetes": 0,
-"bookmakers": 0,
-"cotes": 0,
-"infos": 0,
+"t": "2026-12-29T11:51:58Z",
+"reste": 557,
+"requetes": 138,
+"bookmakers": 133,
+"cotes": 32047,
+"infos": 89,
 "sports": {
 "American Football": {
 "suivis": 2,
+"cotes_fr": 1,
+"resultats": 1
+},
+"American Football Handicap": {
+"suivis": 14,
+"cotes_fr": 1,
+"resultats": 1
+},
+"American Football Totaux": {
+"suivis": 14,
 "cotes_fr": 1,
 "resultats": 1
 },
@@ -3298,6 +3316,16 @@
 "suivis": 38,
 "cotes_fr": 0,
 "resultats": 1
+},
+"Basketball Handicap": {
+"suivis": 53,
+"cotes_fr": 7,
+"resultats": 38
+},
+"Basketball Totaux": {
+"suivis": 53,
+"cotes_fr": 9,
+"resultats": 38
 },
 "Cricket": {
 "suivis": 7,
@@ -3314,18 +3342,58 @@
 "cotes_fr": 0,
 "resultats": 0
 },
+"Ice Hockey Handicap": {
+"suivis": 11,
+"cotes_fr": 11,
+"resultats": 11
+},
+"Ice Hockey Totaux": {
+"suivis": 11,
+"cotes_fr": 11,
+"resultats": 11
+},
 "Soccer": {
-"suivis": 16,
-"cotes_fr": 6,
+"suivis": 17,
+"cotes_fr": 7,
 "resultats": 3
+},
+"Soccer Handicap": {
+"suivis": 56,
+"cotes_fr": 0,
+"resultats": 23
+},
+"Soccer Totaux": {
+"suivis": 56,
+"cotes_fr": 44,
+"resultats": 23
 },
 "Tennis": {
 "suivis": 34,
 "cotes_fr": 0,
 "resultats": 0
 },
+"Tennis Handicap": {
+"suivis": 26,
+"cotes_fr": 0,
+"resultats": 26
+},
+"Tennis Totaux": {
+"suivis": 26,
+"cotes_fr": 0,
+"resultats": 26
+},
 "Volleyball": {
 "suivis": 23,
+"cotes_fr": 0,
+"resultats": 0
+},
+"Volleyball Handicap": {
+"suivis": 29,
+"cotes_fr": 0,
+"resultats": 0
+},
+"Volleyball Totaux": {
+"suivis": 30,
 "cotes_fr": 0,
 "resultats": 0
 }
