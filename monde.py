@@ -221,7 +221,7 @@ def etudier(a):
         c = choix(s, note, gain, rng)
         if c is None:
             continue
-        cand[q] = [(x[0], x[1], x[2], dt[i + 1:f + 1], serie(A, K, r, *x[2][1:], x[2][0], i, f, *ct)) for x in c]
+        cand[q] = [(x[0], x[1], x[2], dt[i + 1:f + 1], serie(A, K, r, *x[2][1:], x[2][0], i, f, *ct)) for x in c] + [(0, 0, None, dt[i + 1:f + 1], r[i:f])]
         g2, _, _ = matrices(A[i:f], K[i:f], r[i:f], *ct)
         moitie = 0 if mois[q] < np.datetime64("2023-01-01") else 1
         tech[moitie] += g2; nb[moitie] += 1
@@ -248,6 +248,8 @@ def selection(L, q):
     rng = np.random.default_rng(q)
     tem = [tem[i] for i in rng.permutation(len(tem))[:50]]
     out = {"Monde régulier": reg[:50], "Monde fou": fou, "Monde témoin": tem}
+    if all(len(c) > 3 for c in L.values()):                  # références, dans la répétition seulement
+        out["Tout garder"], out["S&P 500 gardé"] = [(c[3], s) for s, c in L.items()], [(c[3], s) for s, c in L.items() if s == "SPY"]
     for z in NOMZ:
         out[z] = [x for x in reg if MARCHES[x[1]] == z][:10]
     return out
@@ -259,7 +261,9 @@ def composer(j):
 
 
 def nom_tech(noms, m, i, j):
-    n = noms[i] if i == j else noms[j] if noms[i] == "toujours" else f"{noms[i]} + {noms[j]}"
+    if noms[i] == "toujours":                                # « toujours acheter » et X = X en achat seul
+        return "acheter et garder" if i == j else f"{noms[j]} ({MODES[1]})"
+    n = noms[i] if i == j else f"{noms[i]} + {noms[j]}"
     return n + ("" if m == 0 else f" ({MODES[m]})")
 
 
@@ -284,25 +288,25 @@ def repetition(prix):
                 js.setdefault(n, []).append(equipe([a for a, _ in x], 5. if n == "Monde fou" else 1.))
     eq = {n: composer(pd.concat(v).groupby(level=0).sum()) for n, v in js.items()}
     P = pd.DataFrame([x for r in res for x in r[5]], columns=["q", "tous", "top", "garder"]).groupby("q").mean()
-    garder = pd.Series(100 * np.cumprod(1 + P.garder.to_numpy()), index=[mois[q + 1] for q in P.index])
     # techniques : classées sur 2018-2022, vérifiées sur 2023-2026
     T, nb = sum(r[2].astype(float) for r in res), sum(r[3] for r in res)
     T = T / nb[:, None, None, None] * 12
     haut = np.broadcast_to(np.triu(np.ones((S, S), bool)), T[0].shape)
     ordre = [np.unravel_index(u, T[0].shape) for u in np.argsort(-np.where(haut, T[0], -9).ravel())[:2000]]
-    tops = [dict(nom=nom_tech(noms, *map(int, u)), avant=round(float(T[0][u]), 4), apres=round(float(T[1][u]), 4)) for u in ordre[:15]]
+    tops = [dict(nom=nom_tech(noms, *map(int, u)), avant=round(float(T[0][u]), 4), apres=round(float(T[1][u]), 4)) for u in ordre]
     v0, v1 = T[0][haut], T[1][haut]
-    gagn = np.minimum(T[0], T[1]); stables = [np.unravel_index(u, gagn.shape) for u in np.argsort(-np.where(haut, gagn, -9).ravel())[:15]]
+    gagn = np.minimum(T[0], T[1]); stables = [np.unravel_index(u, gagn.shape) for u in np.argsort(-np.where(haut, gagn, -9).ravel())[:200]]
     ref = T[:, 1, 0, 0]
+    def uniques(L):
+        vus = set(); return [x for x in L if not (x["nom"] in vus or vus.add(x["nom"]))][:15]
     o = dict(marches=len(res), signaux=S, techniques=int(haut.sum()), robots=int(len(res) * haut.sum()), debut="2018-12-01", equipes={n: resume(e) for n, e in eq.items()},
-             garder=resume(garder), courbes={n: [[int(d.astype("datetime64[s]").astype(int)), round(float(x), 2)] for d, x in zip(e.index.to_numpy("datetime64[D]")[::10], e.to_numpy()[::10])] for n, e in eq.items() if n in EQUIPES},
-             courbe_garder=[[int(pd.Timestamp(d).timestamp()), round(float(x), 2)] for d, x in garder.items()],
+             courbes={n: [[int(d.astype("datetime64[s]").astype(int)), round(float(x), 2)] for d, x in zip(e.index.to_numpy("datetime64[D]")[::10], e.to_numpy()[::10])] for n, e in eq.items() if n in EQUIPES},
              population=dict(tous=round(float(P.tous.mean() * 12), 4), top=round(float(P.top.mean() * 12), 4), garder=round(float(P.garder.mean() * 12), 4)),
-             techniques_avant=tops, techniques_stables=[dict(nom=nom_tech(noms, *map(int, u)), avant=round(float(T[0][u]), 4), apres=round(float(T[1][u]), 4)) for u in stables],
+             techniques_avant=uniques(tops), techniques_stables=uniques([dict(nom=nom_tech(noms, *map(int, u)), avant=round(float(T[0][u]), 4), apres=round(float(T[1][u]), 4)) for u in stables]),
              toujours=[round(float(x), 4) for x in ref], correlation=round(float(np.corrcoef(v0, v1)[0, 1]), 3),
              bat_garder=round(float(((T[0][haut] > ref[0]) & (T[1][haut] > ref[1])).mean()), 5), zones={z: sum(MARCHES[r[0]] == z for r in res) for z in NOMZ})
     json.dump(o, open(F("monde_rep.json"), "w"), ensure_ascii=False, separators=(",", ":"))
-    for k in ("robots", "equipes", "garder", "population", "techniques_avant", "techniques_stables", "toujours", "correlation", "bat_garder", "zones"):
+    for k in ("robots", "equipes", "population", "techniques_avant", "techniques_stables", "toujours", "correlation", "bat_garder", "zones"):
         print(k, o[k])
 
 
