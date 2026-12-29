@@ -16,7 +16,7 @@ concurrency:
 jobs:
   passage:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - run: python3 moteur.py ${{ inputs.diagnostic && '--diagnostic' || '' }}
@@ -25,5 +25,5 @@ jobs:
       - run: |
           git config user.name moteur
           git config user.email moteur@users.noreply.github.com
-          git add -A docs/data.json observations.json releves.json archive 2>/dev/null || git add docs/data.json observations.json releves.json
+          git add -A docs observations.json releves.json; [ -d archive ] && git add archive
           git diff --cached --quiet || (git commit -qm "passage" && git push -q)

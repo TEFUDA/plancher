@@ -22,3 +22,7 @@ Le moteur étale ses crédits sur le mois : un crédit lit une compétition chez
 - `releves.json` : matchs en cours de suivi. `archive/AAAA-MM.jsonl` : matchs terminés, avec tous les prix, le juste prix au départ et à la clôture, et le résultat quand la source le donne.
 - Trois bookmakers étrangers (`temoins`) servent à apprendre. Le moteur ne parie jamais chez eux.
 - Une nouvelle règle ne remplace l'ancienne que si elle tient sur des matchs récents mis de côté.
+
+## Tournoi
+`docs/modeles/` : 10 000 modèles par sport, avec leur parcours sur l'historique. `docs/direct/` : leur banque en direct, jour par jour, et les éliminations.
+Chaque semaine, les 20 % les moins bons sortent dans chaque sport qui a eu au moins 20 matchs. Page : `docs/tournoi.html`.

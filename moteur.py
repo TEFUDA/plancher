@@ -156,7 +156,10 @@ def relever(rel, cfg, ev, ligue, groupe, now, juste, debut):
     """Garde chaque match lu, pari ou non : prix de tous les bookmakers, juste prix au départ et à la clôture."""
     m = int((debut - now).total_seconds() / 60); p = {k: round(v, 5) for k, v in juste.items()}; R = rel.get(ev["id"])
     if R: R["p1"], R["min1"] = p, m; return
-    prix = {b["key"]: cotes_h2h(b)[0] for b in ev["bookmakers"] if b["key"] in cfg["bookmakers"] + cfg["temoins"]}
+    prix = {}
+    for b in ev["bookmakers"]:
+        o, maj = cotes_h2h(b)
+        if b["key"] in cfg["bookmakers"] + cfg["temoins"] and not (maj and now - lire(maj) > D.timedelta(minutes=20)): prix[b["key"]] = o
     rel[ev["id"]] = {"sport": groupe, "ligue": ligue, "debut": ev["commence_time"], "eq": [ev["home_team"], ev["away_team"]], "vu": iso(now),
                      "min0": m, "p0": p, "prix": {k: v for k, v in prix.items() if v and set(v) == set(p)}, "p1": None, "min1": None, "res": None}
 
@@ -261,7 +264,7 @@ def passage(etat, cfg, api, now, obs, rel, finis):
     att = {}
     for x in rel.values():
         if x["res"] is None and x["p1"] and D.timedelta(hours=3) < now - lire(x["debut"]) < D.timedelta(days=2.5): att[x["ligue"]] = att.get(x["ligue"], 0) + 1
-    for lg in sorted({p["ligue"] for p in etat["paris"] if p["etat"] == "ouvert" and now - lire(p["debut"]) > D.timedelta(hours=3)} | {k for k, n in att.items() if n >= 8}):
+    for lg in sorted({p["ligue"] for p in etat["paris"] if p["etat"] == "ouvert" and now - lire(p["debut"]) > D.timedelta(hours=3)} | {k for k, n in att.items() if n >= 3}):
         L = etat["ligues"].setdefault(lg, {}); ouverts = [p for p in etat["paris"] if p["ligue"] == lg and p["etat"] == "ouvert"]
         if jetons >= 2 and (not L.get("scores") or now - lire(L["scores"]) > D.timedelta(hours=8)):
             L["scores"] = iso(now); jetons -= 2
@@ -285,6 +288,8 @@ def passage(etat, cfg, api, now, obs, rel, finis):
     # matchs terminés : comptés dans le savoir, puis rangés dans l'archive
     for i in [i for i, x in rel.items() if now - lire(x["debut"]) > (D.timedelta(hours=3) if x["res"] else D.timedelta(days=2.5))]: finis.append({"id": i, **rel.pop(i)})
     B = bilan(finis); ajouter(savoir, B)
+    import tournoi as T
+    etat.setdefault("tournoi", {}).update(T.passer(finis, cfg, jour))
     jx = etat.setdefault("jours", {}).setdefault(jour, {"lus": 0, "termines": 0, "clotures": 0, "ecarts": 0})
     jx["termines"] += len(finis); jx["clotures"] += sum(b["clotures"] for b in B.values()); jx["ecarts"] += len(M_)
     for k in sorted(etat["jours"])[:-60]: del etat["jours"][k]
