@@ -1,0 +1,29 @@
+name: trading
+# Arène de trading en PAPIER. Code et résultats dans la branche « trading », séparés du reste du dépôt.
+on:
+  schedule:
+    - cron: "6,36 * * * *"
+  workflow_dispatch:
+    inputs:
+      commande:
+        description: "Vide = passage normal ; « repetition » = années passées puis départ"
+        type: string
+        default: ""
+permissions:
+  contents: write
+concurrency:
+  group: trading
+  cancel-in-progress: false
+jobs:
+  passage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: trading
+          fetch-depth: 2
+      - run: pip install -q numpy
+      - run: bash passage.sh "$COMMANDE"
+        env:
+          COMMANDE: ${{ inputs.commande }}

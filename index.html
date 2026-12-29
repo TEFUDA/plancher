@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Arène de trading en papier</title>
+<style>
+:root{color-scheme:light dark;--fond:#f5f6f4;--carte:#fff;--t1:#191919;--t2:#5f6360;--trait:#dfe2dd;--c0:#257de0;--c1:#f47230;--c2:#00a884;--gris:#8a8f8b;--plus:#007a15;--moins:#c92f30}
+@media(prefers-color-scheme:dark){:root{--fond:#121413;--carte:#191919;--t1:#efefef;--t2:#a3a7a4;--trait:#30332f;--c0:#338ced;--c1:#e76624;--c2:#00a888;--gris:#8c918d;--plus:#3ecb52;--moins:#f07a7b}}
+*{box-sizing:border-box}body{margin:0;background:var(--fond);color:var(--t1);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1060px;margin:auto;padding:28px 16px 60px}h1{font-size:1.7rem;line-height:1.2;margin:0 0 4px;text-wrap:balance}h2{font-size:1.2rem;margin:44px 0 4px}
+p{margin:4px 0 12px;max-width:68ch}.d{color:var(--t2);font-size:.92rem}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0}
+.k{background:var(--carte);border:1px solid var(--trait);border-radius:8px;padding:12px 14px}.k b{display:block;font-size:1.45rem;font-variant-numeric:tabular-nums}.k i{font-style:normal;color:var(--t2);font-size:.85rem;display:block}
+.pt{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:6px}
+.c{background:var(--carte);border:1px solid var(--trait);border-radius:8px;padding:12px;margin:12px 0}
+.s{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:tabular-nums}th{text-align:left;color:var(--t2);font-weight:500;white-space:nowrap}td,th{padding:7px 12px 7px 0;border-bottom:1px solid var(--trait);vertical-align:top}.n{text-align:right;white-space:nowrap}
+.plus{color:var(--plus)}.moins{color:var(--moins)}svg{width:100%;display:block;touch-action:pan-y}svg text{fill:var(--t2);font-size:12px}
+#bulle{position:fixed;pointer-events:none;background:var(--carte);border:1px solid var(--trait);border-radius:6px;padding:8px 10px;font-size:.85rem;display:none;box-shadow:0 2px 10px #0003;z-index:2}
+</style></head><body><main>
+<h1>Arène de trading en papier</h1><p class="d" id="maj">Chargement…</p><div id="corps"></div></main><div id="bulle"></div>
+<script>
+const $=q=>document.querySelector(q),eur=v=>v.toLocaleString('fr-FR',{maximumFractionDigits:v<1000?2:0})+' €',pc=v=>(v>0?'+':'')+(v*100).toLocaleString('fr-FR',{maximumFractionDigits:1})+' %',
+esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),jour=t=>new Date(t*1000).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}),
+cl=v=>v>0?'plus':v<0?'moins':'',lire=f=>fetch(f+'?'+Date.now()).then(r=>r.ok?r.json():null).catch(()=>null);
+const table=(tetes,lignes)=>`<div class="s"><table><tr>${tetes.map((t,i)=>`<th class="${t[0]=='>'?'n':''}">${t.replace('>','')}</th>`).join('')}</tr>${lignes.map(l=>'<tr>'+l.map((c,i)=>`<td class="${tetes[i][0]=='>'?'n':''}">${c}</td>`).join('')+'</tr>').join('')}</table></div>`;
+let G=0;const graphs=[];
+function courbe(hist,depart,series){const id='g'+G++;graphs.push([id,hist,depart,series]);return `<div class="c"><div id="${id}"></div><p class="d" style="margin:6px 0 0">Échelle logarithmique : chaque graduation représente la même multiplication.</p></div>`}
+function dessine([id,hist,depart,series]){
+ const el=$('#'+id),W=el.clientWidth,H=300,mg=12,md=118,mh=10,mb=26,h=[[depart,...hist[0]?.slice(1).map(()=>100)??[]],...hist];
+ if(hist.length<1){el.innerHTML='<p class="d">La première courbe apparaît après la première journée complète.</p>';return}
+ const vals=series.flatMap(s=>h.map(l=>Math.max(l[s.c],1))),lo=Math.min(...vals,80)*.9,hi=Math.max(...vals,130)*1.1,x=t=>mg+(t-depart)/(h.at(-1)[0]-depart||1)*(W-mg-md),y=v=>mh+(Math.log(hi)-Math.log(Math.max(v,1)))/(Math.log(hi)-Math.log(lo))*(H-mh-mb);
+ let g='';let grad=[1,10,100,1e3,1e4,1e5,1e6].filter(v=>v>=lo&&v<=hi);if(grad.length<3)grad=[1,2,5,10,20,50,75,100,125,150,200,300,500,1e3,2e3,5e3,1e4,1e5].filter(v=>v>=lo&&v<=hi);
+ for(const v of grad)g+=`<line x1="${mg}" x2="${W-md}" y1="${y(v)}" y2="${y(v)}" stroke="var(--trait)"/><text x="${mg}" y="${y(v)-4}">${eur(v)}</text>`;
+ let et=series.map(s=>({s,y:y(h.at(-1)[s.c])})).sort((a,b)=>a.y-b.y);et.forEach((e,i)=>{if(i&&e.y<et[i-1].y+15)e.y=et[i-1].y+15});const dep=Math.max(0,et.at(-1).y-(H-mb));et.forEach(e=>e.y-=dep);
+ for(const s of series)g+=`<polyline fill="none" stroke="${s.k}" stroke-width="2" stroke-linejoin="round" ${s.p?'stroke-dasharray="'+s.p+'"':''} points="${h.map(l=>x(l[0]).toFixed(1)+','+y(l[s.c]).toFixed(1)).join(' ')}"/>`;
+ for(const e of et)g+=`<line x1="${W-md+4}" x2="${W-md+16}" y1="${e.y}" y2="${e.y}" stroke="${e.s.k}" stroke-width="3" ${e.s.p?'stroke-dasharray="4 3"':''}/><text x="${W-md+20}" y="${e.y+4}">${e.s.n}</text>`;
+ g+=`<text x="${mg}" y="${H-6}">${jour(depart)}</text><text x="${W-md}" y="${H-6}" text-anchor="end">${jour(h.at(-1)[0])}</text><line class="v" y1="${mh}" y2="${H-mb}" stroke="var(--gris)" visibility="hidden"/>`;
+ el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Évolution de la valeur des équipes">${g}</svg>`;
+ const v=el.querySelector('.v'),b=$('#bulle'),r=el.firstChild;
+ r.onpointermove=e=>{const X=e.clientX-r.getBoundingClientRect().left;let l=h.reduce((a,q)=>Math.abs(x(q[0])-X)<Math.abs(x(a[0])-X)?q:a);v.setAttribute('x1',x(l[0]));v.setAttribute('x2',x(l[0]));v.setAttribute('visibility','visible');
+  b.innerHTML=`<b>${jour(l[0])}</b><br>`+series.map(s=>`<span class="pt" style="background:${s.k}"></span>${s.n} : ${eur(l[s.c])}`).join('<br>');b.style.display='block';b.style.left=Math.min(e.clientX+14,innerWidth-b.offsetWidth-8)+'px';b.style.top=e.clientY+14+'px'};
+ r.onpointerleave=()=>{b.style.display='none';v.setAttribute('visibility','hidden')}}
+const S=[{n:'Prudent',c:1,k:'var(--c0)'},{n:'Équilibré',c:2,k:'var(--c1)'},{n:'Kamikaze',c:3,k:'var(--c2)'},{n:'Témoin (hasard)',c:4,k:'var(--gris)',p:'2 4'},{n:'Bitcoin',c:6,k:'var(--gris)',p:'8 4'}];
+(async()=>{const [d,m,r]=await Promise.all(['data.json','memes.json','repetition.json'].map(lire));let o='';
+ if(!d&&!m){$('#maj').textContent="Le départ n'a pas encore été donné : aucun résultat à afficher.";return}
+ $('#maj').textContent=`Argent fictif uniquement. Dernière mise à jour : ${new Date((d||m).t*1000).toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'})}.`;
+ if(d){const best=Math.max(...d.valeurs.slice(0,3));
+ o+=`<h2>Les équipes : ce que tu aurais vraiment</h2><p>Une équipe choisit chaque lundi ses robots d'après leur passé, puis subit la suite. C'est le seul chiffre qui compte pour de l'argent réel.</p>
+ <div class="g">${[['Prudent','40 robots, petit levier'],['Équilibré','20 robots'],['Kamikaze','5 robots, tout pour le gain'],['Témoin','robots qui jouent au hasard']].map((n,i)=>`<div class="k"><i><span class="pt" style="background:${S[i].k}"></span>${n[0]}</i><b>${eur(d.valeurs[i])}</b><i>${n[1]}</i></div>`).join('')}<div class="k"><i>60 robots figés</i><b>${eur(d.fige)}</b><i>jamais modifiés</i></div><div class="k"><i>Bitcoin acheté et gardé</i><b>${eur(d.btc)}</b><i>la référence à battre</i></div></div>
+ <p class="d">Objectif 100 000 € : la meilleure équipe doit encore faire ×${Math.ceil(100000/best).toLocaleString('fr-FR')}. Départ le ${jour(d.depart)} avec 100 € par équipe et par robot.</p>`+courbe(d.hist,d.depart,S);
+ o+=table(['Équipe','>Valeur','>Pire chute','>Sharpe','>Sortino','>Mois gagnants'],Object.entries(d.mesures).map(([n,q])=>[n,eur(q.fin),pc(-q.chute),q.sharpe??'–',q.sortino??'–',q.nmois?q.mois+' / '+q.nmois:'–']));
+ o+=`<h2>Les familles de robots</h2><p>« Tous » compte aussi les robots éliminés : en dessous de 100 €, la famille perd de l'argent. Une famille n'a d'intérêt que si elle bat nettement la ligne Hasard.</p>`+table(['Famille','>Robots','>Tous, éliminés compris','>Médiane des survivants','>Meilleur','>≥ 1 000 €','>≥ 100 000 €'],d.familles.map(f=>[`<b>${f.nom}</b><br><span class="d">${f.desc}</span>`,f.n.toLocaleString('fr-FR'),`<span class="${cl(f.tous-100)}">${eur(f.tous)}</span>`,eur(f.med),eur(f.max),f.x10,f.x1000]));
+ o+=`<h2>Les 20 robots les plus riches</h2><p>À regarder avec méfiance : parmi ${d.n.toLocaleString('fr-FR')} robots, quelques-uns brillent toujours par chance. ${d.nes.toLocaleString('fr-FR')} robots ont été remplacés depuis le départ.</p>`+table(['Robot','Signal','Marché','>Levier','>Valeur','>Depuis minuit','>7 jours','>Ordres','>Pire chute'],d.top.map(q=>[q.id,esc(q.sig)+(q.sens?`<br><span class="d">${q.sens>0?'achat seulement':'vente seulement'}</span>`:''),q.sym,'×'+q.lev,eur(q.E),`<span class="${cl(q.j1)}">${pc(q.j1)}</span>`,`<span class="${cl(q.j7)}">${pc(q.j7)}</span>`,q.ordres,pc(-q.chute)]))}
+ if(m){const c=m.compte;o+=`<h2>Memecoins : le système « Grok » à l'épreuve</h2><p>${c.vus.toLocaleString('fr-FR')} jetons neufs photographiés, ${c.juges.toLocaleString('fr-FR')} jugés 4 heures plus tard. Parmi eux, ${c.div2.toLocaleString('fr-FR')} ont fini à moins de la moitié du prix d'achat, ${c.x2.toLocaleString('fr-FR')} à plus du double.</p>
+ <div class="g"><div class="k"><i>Équipe memecoins</i><b>${eur(m.valeurs[0])}</b><i>les 20 meilleurs robots</i></div><div class="k"><i>Équipe témoin</i><b>${eur(m.valeurs[1])}</b><i>achats au hasard</i></div><div class="k"><i>V1 : règles du post</i><b>${eur(m.familles[0].max)}</b><i>avec mémoire des pertes</i></div><div class="k"><i>V2 : règles du post</i><b>${eur(m.familles[1].max)}</b><i>sans mémoire</i></div></div>`+
+ courbe(m.hist,m.depart,[{n:'V1 avec mémoire',c:3,k:'var(--c0)'},{n:'V2 sans mémoire',c:4,k:'var(--c1)'},{n:'Équipe',c:1,k:'var(--c2)'},{n:'Témoin',c:2,k:'var(--gris)',p:'2 4'}])+
+ table(['Famille','>Robots','>Tous, éliminés compris','>Médiane','>Meilleur','>Achats','>Réussite'],m.familles.map(f=>[`<b>${f.nom}</b><br><span class="d">${f.desc}</span>`,f.n.toLocaleString('fr-FR'),`<span class="${cl(f.tous-100)}">${eur(f.tous)}</span>`,eur(f.med),eur(f.max),f.ordres.toLocaleString('fr-FR'),f.reussite==null?'–':pc(f.reussite).replace('+','')]))+
+ (m.top.length?`<h2>Les memecoin-robots les plus riches</h2>`+table(['Robot','Règles inventées','>Valeur','>Achats','>Réussite'],m.top.map(q=>[esc(q.nom)+' n° '+q.id,esc(q.regles),eur(q.E),q.ordres,pc(q.reussite).replace('+','')])):'')+`<p class="d">Données memecoins : <a href="https://www.geckoterminal.com" style="color:inherit">GeckoTerminal</a>.</p>`}
+ if(r){o+=`<h2>Répétition générale sur les années passées</h2><p>Le même système, lancé quatre fois avec 100 € sur de vraies données, sans connaître la suite. La fourchette vient de trois populations de départ différentes.</p>`+table(['Année','>Prudent','>Équilibré','>Kamikaze','>Témoin','>Figés','>Bitcoin'],r.annees.map((a,i)=>{const t=[a,...r.autres.map(x=>x[i])],f=g=>{const v=t.map(g),l=Math.min(...v),h=Math.max(...v);return `<b>${eur(g(a))}</b><br><span class="d">${eur(l)} à ${eur(h)}</span>`};return [jour(a.depart)+' → '+jour(a.t),...[0,1,2,3].map(k=>f(x=>x.valeurs[k])),f(x=>x.fige),eur(a.btc)]}))}
+ $('#corps').innerHTML=o;graphs.forEach(dessine);addEventListener('resize',()=>graphs.forEach(dessine))})();
+</script></body></html>
