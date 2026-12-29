@@ -32,4 +32,12 @@ Z.lire_match(S, "pl-basketball_ncaab", "Basketball", ev("11", "", "Duke", "Elon"
 Z.lire_match(S, "pl-basketball_ncaab", "Basketball", ev("12", "", "A", "B", {"pinnacle": [1.8, 2.1], "draftkings": [1.8, 2.0]}, t0 + D.timedelta(hours=1)), t0); assert "favoris#pl-12" not in S2["ouverts"]
 Z.regler(S, {"basketball_nba": [{"id": "77", "status": "final", "home_score": 100, "away_score": 105}], "hockey_nhl": [{"id": "9", "status": "final", "home_score": 3, "away_score": 2}]}, t0 + D.timedelta(hours=6))
 b = S2["bilan"]; assert b["absences"]["gain"] == 1.4 and b["mitemps"]["ok"] == 1 and b["fatigue"]["gain"] == -1, b
-assert "absences#pl-77" not in S2["ouverts"]; print("pistes : tout est bon", {k: v["n"] for k, v in b.items()})
+assert "absences#pl-77" not in S2["ouverts"]; S3 = {}; dt = t0 + D.timedelta(hours=5); L = {f"b{k}": [1.80, 4.4, 3.5] for k in range(9)}; L.update(pinnacle=[1.86, 4.5, 3.6], lent=[2.05, 3.9, 3.4], winamax=[1.98, 3.9, 3.3], fliff=[2.4, 3, 3], smarkets=[2.3, 3, 3])
+Z.lire_match(S3, "pl-soccer_epl", "Soccer", ev("50", "", "Lyon", "Nice", L, dt), t0); O = Z.base(S3)["ouverts"]; x = O["retard Soccer#pl-50"]; assert x["livre"] == "lent" and x["cote"] == 2.05 and x["choix"] == "Lyon" and x["ecart"] > .02, x
+assert O["france Soccer#pl-50"]["cote"] == 1.98; Z.lire_match(S3, "pl-soccer_epl", "Soccer", ev("50", "", "Lyon", "Nice", {**L, "pinnacle": [1.75, 4.9, 3.8]}, dt), t0 + D.timedelta(hours=1)); assert O["retard Soccer#pl-50"]["p1"] > O["retard Soccer#pl-50"]["p0"]
+Z.lire_match(S3, "pl-soccer_epl", "Soccer", ev("51", "", "Lens", "Metz", {**L, "lent": [1.84, 4.2, 3.5], "winamax": [1.7, 4, 3.3]}, dt), t0); assert "retard Soccer#pl-51" not in O, "pas de retard"
+Lt = {f"b{k}": [1.9, 1.9] for k in range(8)}; Lt.update(pinnacle=[1.88, 2.0], lent=[2.12, 1.75]); Z.lire_match(S3, "pl-tennis_atp", "Tennis", ev("60", "", "A", "B", {**Lt, "lent": [1.7, 2.12]}, dt), t0)
+Lt2 = {b: [o[0], o[1]] for b, o in Lt.items()}; Lt2["pinnacle"] = [1.85, 2.03]; Z.lire_match(S3, "pl-basketball_nba", "Basketball Totaux", ev("61|total220.5", "", "Plus de 220.5", "Moins de 220.5", Lt2, dt, ("total", 220.5)), t0); assert "retard Basketball Totaux#pl-61|total220.5" in O, list(O)
+S3["finals"] = {"pl-50": [2, 2, iso(t0)], "pl-61": [120, 110, iso(t0)]}; Z.regler(S3, {}, dt + D.timedelta(hours=7)); b3 = Z.base(S3)["bilan"]
+assert b3["retard Soccer"]["gain"] == -1 and b3["retard Soccer"]["clv"] > .05 and b3["retard Basketball Totaux"]["gain"] == 1.12, b3; assert Z.resume(S3)["retard"]["retard Soccer"]["n"] == 1
+print("pistes : tout est bon", {k: v["n"] for k, v in b.items()})

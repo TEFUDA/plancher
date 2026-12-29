@@ -214,6 +214,7 @@ def scores(S, api, rel, now, garde=80):
         for g in api(f"/sports/{k}/scores"):
             if g.get("status") != "final" or g.get("home_score") is None: continue
             c["finaux"] = c.get("finaux", 0) + 1; n = "pl-" + str(g["id"])
+            S.setdefault("finals", {})[n] = [g["home_score"], g["away_score"], M.iso(now)]
             for i in att[k]:
                 if i.split("|")[0] == n: R[i] = gagnant(rel[i], g)
     return R
