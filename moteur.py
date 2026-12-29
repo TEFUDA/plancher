@@ -224,6 +224,30 @@ def regler(etat, p, gagne, now):
     etat["banque"] = round(etat["banque"] + p["gain"], 2); p["regle"] = iso(now)
     if p["mise"] and gagne is not None: etat["courbe"].append([iso(now), etat["banque"]])
 
+def lire_propline(etat, cfg, pl, now, obs, rel, j, jx, rapide=0):
+    """Lit PropLine et cherche des paris. Sans résultat fiable dans un sport, on apprend par la clôture mais on ne parie pas."""
+    import propline
+    muet = {**cfg, "bookmakers": [], "temoins": cfg["bookmakers"] + cfg["temoins"]}; trouves = 0
+    try: E = propline.cotes(pl[0], pl[1], now, cfg["horizon_h"], rapide=rapide)
+    except RuntimeError as e: E = []; j.append(str(e))
+    for lg, gr, juge, ev in E:
+        if ev["ligne"][0] == "h2h" and ev["id"] not in rel and propline.double(ev, rel, True): continue
+        nr = len(rel); avant = len(etat["paris"])
+        if analyser(etat, cfg if juge else muet, ev, lg, gr, now, obs, rel): trouves += 1
+        if ev["id"] in rel:
+            if ev["id"] in pl[2]: propline.chronometrer(etat.setdefault("vitesse", {}), pl[2][ev["id"]], ev["livres"], now)
+            propline.suivre(pl[2], ev, now)
+        if len(rel) > nr: rel[ev["id"]].update(ligne=ev["ligne"], affiche=ev["affiche"], **({"f": ev["f"]} if ev["f"] else {}))
+        jx["propline"] += len(rel) - nr; jx["lus"] += len(rel) - nr
+        if len(etat["paris"]) > avant: etat["paris"][-1]["nul"] = any("Draw" in (cotes_h2h(b)[0] or {}) for b in ev["bookmakers"])
+    P = {}
+    for i, x in rel.items():
+        if i.startswith("pl-"):
+            q = P.setdefault(x["sport"], [0, 0, 0]); q[0] += 1; q[1] += any(k.endswith("_fr") for k in x["prix"]); q[2] += propline.juge(pl[0], x["ligue"][3:], x.get("ligne", ["h2h"])[0] != "h2h")
+    etat["propline"] = {"t": iso(now), "reste": pl[1].reste, "requetes": pl[1].n, "bookmakers": len({b for c in pl[2].values() for b in c["n1"]}), "cotes": sum(len(o) for c in pl[2].values() for o in c["n1"].values()),
+        "infos": sum(any(None not in v[2:6] for v in x["f"].values()) for x in rel.values() if x.get("f")), "sports": {k: {"suivis": v[0], "cotes_fr": v[1], "resultats": v[2]} for k, v in sorted(P.items())}, "erreurs": pl[0].get("erreurs", [])}
+    return trouves
+
 def passage(etat, cfg, api, now, obs, rel, finis, plus=(), pl=None):
     """pl : (état privé, client, carnet des cotes) de PropLine, ou rien."""
     j = []; etat.setdefault("labo", {}); rech = etat.setdefault("recherche", {}); savoir = etat.setdefault("savoir", {}); jour = str(now.date())
@@ -321,25 +345,8 @@ def passage(etat, cfg, api, now, obs, rel, finis, plus=(), pl=None):
     aclore = {}
     for x in rel.values():
         if now + D.timedelta(minutes=3) < lire(x["debut"]) < now + D.timedelta(minutes=180) and (x["min1"] or x["min0"]) > 180: aclore[x["ligue"]] = aclore.get(x["ligue"], 0) + 1
-    # 3 bis. PropLine : source principale, gratuite. Sans résultat fiable dans un sport, on apprend par la clôture mais on ne parie pas.
-    trouves = lus = 0; jx.setdefault("propline", 0)
-    if pl:
-        muet = {**cfg, "bookmakers": [], "temoins": cfg["bookmakers"] + cfg["temoins"]}
-        try: E = propline.cotes(pl[0], pl[1], now, cfg["horizon_h"])
-        except RuntimeError as e: E = []; j.append(str(e))
-        for lg, gr, juge, ev in E:
-            if ev["ligne"][0] == "h2h" and ev["id"] not in rel and propline.double(ev, rel, True): continue
-            nr = len(rel); avant = len(etat["paris"])
-            if analyser(etat, cfg if juge else muet, ev, lg, gr, now, obs, rel): trouves += 1
-            if ev["id"] in rel: propline.suivre(pl[2], ev, now)
-            if len(rel) > nr: rel[ev["id"]].update(ligne=ev["ligne"], affiche=ev["affiche"], **({"f": ev["f"]} if ev["f"] else {}))
-            jx["propline"] += len(rel) - nr; jx["lus"] += len(rel) - nr
-            if len(etat["paris"]) > avant: etat["paris"][-1]["nul"] = any("Draw" in (cotes_h2h(b)[0] or {}) for b in ev["bookmakers"])
-        P = {}
-        for i, x in rel.items():
-            if i.startswith("pl-"):
-                q = P.setdefault(x["sport"], [0, 0, 0]); q[0] += 1; q[1] += any(k.endswith("_fr") for k in x["prix"]); q[2] += propline.juge(pl[0], x["ligue"][3:], x.get("ligne", ["h2h"])[0] != "h2h")
-        etat["propline"] = {"t": iso(now), "reste": pl[1].reste, "requetes": pl[1].n, "bookmakers": len({b for c in pl[2].values() for b in c["n1"]}), "cotes": sum(len(o) for c in pl[2].values() for o in c["n1"].values()), "infos": sum(any(None not in v[2:6] for v in x["f"].values()) for x in rel.values() if x.get("f")), "sports": {k: {"suivis": v[0], "cotes_fr": v[1], "resultats": v[2]} for k, v in sorted(P.items())}, "erreurs": pl[0].get("erreurs", [])}
+    # 3 bis. PropLine : source principale, gratuite
+    jx.setdefault("propline", 0); trouves = lire_propline(etat, cfg, pl, now, obs, rel, j, jx) if pl else 0; lus = 0
     # 4. choix des compétitions : clôtures imminentes d'abord, puis celles qui apportent le plus de matchs nouveaux
     urgent = {p["ligue"] for p in etat["paris"] if p["etat"] == "ouvert" and now < lire(p["debut"]) < now + D.timedelta(minutes=60)
               and p.get("cloture_min", 9999) > 60}
@@ -438,9 +445,23 @@ def main():
         for x in finis:
             with gzip.open(os.path.join(ARCH, x["debut"][:7] + ".jsonl.gz"), "at", encoding="utf-8") as g: g.write(json.dumps(x, ensure_ascii=False) + "\n")
     lignes = lambda x: "[" + ",\n".join(json.dumps(o, ensure_ascii=False) for o in x) + "]"
-    for f, t in ((OBS, lignes(obs)), (REL, json.dumps(rel, ensure_ascii=False, indent=0)), (ETAT, json.dumps(etat, ensure_ascii=False, indent=0)), (fp, json.dumps(sp)), (fc, json.dumps(carnet, separators=(",", ":")))):
-        with open(f + ".tmp", "w", encoding="utf-8") as g: g.write(t)
-        os.replace(f + ".tmp", f)
-    print(json.dumps(etat["journal"][0], ensure_ascii=False), "banque", etat["banque"], "crédits", etat["reste"])
-    print("PropLine", json.dumps(etat.get("propline"), ensure_ascii=False), "| ouvertes", sum(p["etat"] == "ouvert" for p in etat["paris"]), "| suivis", len(rel), "| observations", len(obs))
+    def garder():
+        for f, t in ((OBS, lignes(obs)), (REL, json.dumps(rel, ensure_ascii=False, indent=0)), (ETAT, json.dumps(etat, ensure_ascii=False, indent=0)), (fp, json.dumps(sp)), (fc, json.dumps(carnet, separators=(",", ":")))):
+            with open(f + ".tmp", "w", encoding="utf-8") as g: g.write(t)
+            os.replace(f + ".tmp", f)
+    garder(); bilan_ = lambda: print("PropLine", json.dumps(etat.get("propline"), ensure_ascii=False), "| ouvertes", sum(p["etat"] == "ouvert" for p in etat["paris"]), "| suivis", len(rel), "| observations", len(obs), flush=True)
+    print(json.dumps(etat["journal"][0], ensure_ascii=False), "banque", etat["banque"], "crédits", etat["reste"]); bilan_()
+    # lecture rapide : toutes les 4 minutes jusqu'à la fin du créneau, le quota restant étant étalé jusqu'à minuit UTC
+    fin = time.time() + 60 * float(os.environ.get("RAPIDE") or 0); tours = 0
+    while pl and time.time() + 260 < fin:
+        time.sleep(240); now = D.datetime.now(D.timezone.utc).replace(microsecond=0)
+        jx = etat["jours"].setdefault(str(now.date()), {"lus": 0, "termines": 0, "clotures": 0, "ecarts": 0}); jx.setdefault("propline", 0)
+        reste = pl[1].reste if pl[1].reste is not None else 300; tranches = max(1, (24 - now.hour - now.minute / 60) * 12)
+        n = min(6, int((reste - 200) / tranches + .5)); j = []
+        if n < 1: continue
+        lire_propline(etat, cfg, pl, now, obs, rel, j, jx, rapide=n); tours += 1; garder()
+        if j: print(j[:3], flush=True)
+    if tours: print("lectures rapides :", tours); bilan_()
+    V = etat.get("vitesse", {})
+    if V: print("vitesse", json.dumps({k: v for k, v in sorted(V.items(), key=lambda z: -z[1][1])[:25]}), "| total", [sum(v[i] for v in V.values()) for i in range(4)])
 if __name__ == "__main__": main()

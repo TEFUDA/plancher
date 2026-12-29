@@ -131,3 +131,8 @@ assert M_T.lire(M_T.DD, "Soccer Infos", dict)["matchs"] == 1 and M_T.lire(M_T.DD
 x_ = {"sport": "z Infos", "ligue": "z", "eq": ["A", "B"], "p0": {"A": .5, "B": .5}, "prix": {"onexbet": {"A": 2.1, "B": 1.9}}, "res": "A", "f": {"A": [.01, None, 40, 25, 3, .5, 6, 8.0, .01, 1], "B": [-.01, None, 60, -25, -3, -.5, 6, 8.0, .01, -1]}}
 base_ = [0, 0, .01, .1, 1, 3, .02] + [None] * 8; E_ = {}; M_T.jouer([base_ + [[[4, 1, 2]]], base_ + [[[4, 1, 4]]], base_ + [[[1, 1, 0]]], base_ + [[[3, 1, 15], [2, -1, 50]]]], E_, x_, cfg); assert set(E_) == {"0", "3"}, E_
 print("Infos OK")
+V_ = {}; X_ = {"t1": "2026-12-29T12:00:00Z", "n1": {"pinnacle": [1.95, 1.95], "aa": [2.1, 1.7], "bb": [2.1, 1.7]}}
+PL.chronometrer(V_, X_, {"pinnacle": [1.95, 1.95], "aa": [2.1, 1.7], "bb": [1.95, 1.9]}, np_ + D_.timedelta(minutes=5)); assert V_ == {"aa": [1, 1, 1, 1], "bb": [1, 0, 1, 0]}, V_
+FauxPL.fini = False; FauxPL.t = np_ + D_.timedelta(hours=6); sr_ = {"comp": {"soccer_epl": {"prochains": ["2026-12-29T20:00:00Z"], "fr": True}, "tennis": {"prochains": ["2026-12-30T20:00:00Z"]}}, "liste": ["soccer_epl", "tennis"], "liste_t": M.iso(np_), "version": 3}
+fr_ = FauxPL(); assert {x[0] for x in PL.cotes(sr_, fr_, FauxPL.t, 96, rapide=3)} == {"pl-soccer_epl"}
+print("Vitesse OK")

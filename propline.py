@@ -83,7 +83,7 @@ def convertir(e, gr, infos=None, now=None, repos=None):
             Q = [M.sans_marge([o[i] for i in n])[0] for b, (o, _) in O.items() if set(o) == set(n) and b not in SOCIAUX]; disp = round(statistics.pstdev(Q), 4) if len(Q) > 3 else None
             h = (M.lire(e["commence_time"]) - now).total_seconds() / 3600 if now else None; T = terrain(e, k, eq, infos or {})
             for i in n: f[i] = [con and round(con[i] - p[i], 4), bou and round(bou[i] - p[i], 4)] + T.get(i, [None] * 4) + [len(O), h and round(h, 1), disp, None if k[0] == "total" or repos is None else repos * (1 - 2 * eq.index(i)) if i in eq else None]
-        out.append({"id": "pl-" + str(e["id"]) + ("" if k[0] == "h2h" else f"|{k[0]}{k[1]:g}"), "home_team": eq[0], "away_team": eq[1], "affiche": f"{e['home_team']} - {e['away_team']}", "ligne": list(k), "commence_time": e["commence_time"], "bookmakers": bk, "f": f, "livres": {b: [o[n] for n in (eq + ["Draw"] if len(o) == 3 else eq)] for b, (o, _) in O.items() if set(eq) <= set(o)}})
+        out.append({"id": "pl-" + str(e["id"]) + ("" if k[0] == "h2h" else f"|{k[0]}{k[1]:g}"), "home_team": eq[0], "away_team": eq[1], "affiche": f"{e['home_team']} - {e['away_team']}", "ligne": list(k), "commence_time": e["commence_time"], "bookmakers": bk, "f": f, "livres": {b: [o[n] for n in (eq + ["Draw"] if len(o) == 3 else eq)] for b, (o, v) in O.items() if set(eq) <= set(o) and (now is None or now - M.lire(v) < D.timedelta(minutes=20))}})
     return out
 
 def terrain(e, k, eq, I):
@@ -99,6 +99,22 @@ def terrain(e, k, eq, I):
             if x and y: fo = round(g * (x[0] - y[0]), 3)
         R[i] = [q and q[0], q and q[1] - q[0], bl, fo]
     return R
+
+def ecart(L, b, i):
+    """Écart de la cote d'un bookmaker au juste prix de Pinnacle, à la même lecture."""
+    p, o = L.get("pinnacle"), L.get(b)
+    return None if not p or not o or len(p) != len(o) or o[i] > 5 else M.sans_marge(p)[i] * o[i] - 1
+
+def chronometrer(V, x, L, now):
+    """V[livre] = [lignes lues, lignes avec une cote > 2 % au-dessus du juste prix, de celles-là : revues moins de 15 min après, encore bonnes]"""
+    vieux = (now - M.lire(x["t1"])).total_seconds() / 60 if x.get("t1") else 99
+    for b in L:
+        if b == "pinnacle" or b in SOCIAUX or "pinnacle" not in L: continue
+        E = [ecart(L, b, i) for i in range(len(L[b]))]; v = V.setdefault(b, [0, 0, 0, 0]); v[0] += 1; v[1] += any(e is not None and .02 < e < .15 for e in E)
+        if 0 < vieux <= 15:
+            for i in range(len(L[b])):
+                a = ecart(x["n1"], b, i) if b in x["n1"] else None
+                if a is not None and .02 < a < .15: v[2] += 1; v[3] += E[i] is not None and E[i] > .02
 
 def suivre(C, v, now):
     """Carnet privé : première et dernière cote de chaque bookmaker, et tout le trajet de Pinnacle."""
@@ -182,7 +198,7 @@ def scores(S, api, rel, now, garde=80):
                 if i.split("|")[0] == n: R[i] = gagnant(rel[i], g)
     return R
 
-def cotes(S, api, now, horizon, garde=120, maxi=60):
+def cotes(S, api, now, horizon, garde=120, maxi=60, rapide=0):
     """Rend [(ligue, groupe, a_des_scores, match)]. Une compétition est relue plus souvent quand ses matchs approchent."""
     C = S.setdefault("comp", {}); out = []; err = []
     if S.get("version") != 3:                       # nouvelles données demandées : on relit tout de suite les compétitions qui ont des matchs
@@ -197,8 +213,11 @@ def cotes(S, api, now, horizon, garde=120, maxi=60):
         h = (now - M.lire(c["lu"])).total_seconds() / 3600; p = [(M.lire(t) - now).total_seconds() / 3600 for t in c.get("prochains", [])]; p = [t for t in p if t > 0]
         pas = 24 if not p else 1 if any(t < 1.5 for t in p) else 4 if min(p) < 48 else 12       # juste avant le coup d'envoi : cote de clôture
         return h / pas
-    for k in sorted(S["liste"], key=du, reverse=True)[:maxi]:
-        if du(k) < 1: break
+    ordre = [k for k in sorted(S["liste"], key=du, reverse=True)[:maxi] if du(k) >= 1]
+    if rapide:                                      # lecture rapide : les compétitions dont les matchs commencent bientôt, celles suivies en France d'abord
+        def pres(k): return sum(now < M.lire(t) < now + D.timedelta(hours=3) for t in C.get(k, {}).get("prochains", [])) * (2 if C.get(k, {}).get("fr") else 1)
+        ordre = [k for k in sorted(C, key=pres, reverse=True) if pres(k)][:rapide]
+    for k in ordre:
         if api.reste is not None and api.reste < garde: break
         c = C.setdefault(k, {}); c["lu"] = M.iso(now)
         try: E = api(f"/sports/{k}/odds?markets=h2h" + (",spreads,totals" if groupe(k) in LIGNES else ""))
@@ -206,7 +225,7 @@ def cotes(S, api, now, horizon, garde=120, maxi=60):
             err.append(str(e))
             if "429" in str(e) or "40" in str(e): break
             continue
-        E = [e for e in E if not e.get("is_outright") and not e.get("live") and M.lire(e["commence_time"]) > now]; c["prochains"] = sorted(e["commence_time"] for e in E)[:80]; c["matchs"] = len(E)
+        E = [e for e in E if not e.get("is_outright") and not e.get("live") and M.lire(e["commence_time"]) > now]; c["prochains"] = sorted(e["commence_time"] for e in E)[:80]; c["matchs"] = len(E); c["fr"] = any(b["key"] in FR for e in E for b in e["bookmakers"])
         if any(M.lire(t) < now + D.timedelta(hours=48) for t in c["prochains"]) and not coupe(k): informer(S, api, now, k)      # avant de figer les informations du match
         Z = S.setdefault("equipes", {})
         def repos(e):

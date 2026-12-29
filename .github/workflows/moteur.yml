@@ -10,6 +10,10 @@ on:
         description: "Diagnostic seul (aucun pari)"
         type: boolean
         default: true
+      rapide:
+        description: "Minutes de lecture rapide"
+        type: string
+        default: "0"
 permissions:
   contents: write
 concurrency:
@@ -18,7 +22,7 @@ concurrency:
 jobs:
   passage:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache@v4      # données des sources : hors du dépôt public, leurs règles interdisent de les publier
@@ -30,6 +34,7 @@ jobs:
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
           PROPLINE_API_KEY: ${{ secrets.PROPLINE_API_KEY }}
+          RAPIDE: ${{ github.event_name == 'workflow_dispatch' && inputs.rapide || '50' }}
       - run: |
           git config user.name moteur
           git config user.email moteur@users.noreply.github.com

@@ -28,7 +28,7 @@ def envoyer(attente, infos, cfg, now, libre=occupe, pause=30):
     """Repart toujours de la dernière version en ligne : un envoi refusé ne laisse rien derrière lui, et rien n'est compté deux fois."""
     for k in range(6):
         for _ in range(40):
-            if not libre(): break
+            if not attente or not libre(): break         # rien à compter : pas besoin d'attendre la fin du moteur
             time.sleep(pause)
         if git("fetch", "-q", "origin", "main").returncode: time.sleep(pause); continue
         git("reset", "-q", "--hard", "origin/main"); tour = lire(COL, {}).get("tournoi", {}); jour = now.strftime("%Y-%m-%d")
