@@ -64,3 +64,17 @@ print("alertes et quarts : tout est bon"); print(envois[0]["title"], "|", envois
 E7 = {"id": "90", "home_team": "Lakers", "away_team": "Bulls", "commence_time": iso(t0 + D.timedelta(hours=1)), "bookmakers": [livre(f"b{k}", [sp(1.9, 1.95, -5)]) for k in range(5)] + [livre("pinnacle", [sp(1.9, 2.02, -5)]), livre("loin", [sp(2.12, 1.72, -5)])]}
 S7 = {}; Z.lignes(S7, "basketball_nba", E7, "Basketball", now[0]); O7 = Z.base(S7)["ouverts"]; assert O7["lignes Basketball hand#pl-90"]["livre"] == "loin", O7; S7["finals"] = {"pl-90": [105, 100, iso(t0)]}
 Z.regler(S7, {}, t0 + D.timedelta(hours=5)); B7 = Z.base(S7); assert B7["bilan"]["lignes Basketball hand"]["gain"] == 0 and B7["livres"]["loin"]["n"] == 1 and Z.resume(S7)["monde"]["livres"] == 1; print("monde : tout est bon")
+
+import joueurs as Jo
+assert Jo.court("Aleksander Barkov") == Jo.court("A. Barkov") == "abarkov" and Jo.court("Jaren Jackson Jr.") == Jo.court("Jaren Jackson")
+o = lambda n, a, b, l=20.5: [{"name": "Over", "description": n, "player_id": n[:3], "point": l, "price": am(a)}, {"name": "Under", "description": n, "player_id": n[:3], "point": l, "price": am(b)}]
+def jeuj(c, moi): return [{"id": "9", "commence_time": iso(t0 + D.timedelta(hours=2)), "live": False, "bookmakers": [{"key": b, "markets": [{"key": "player_points", "outcomes": o("Luka Doncic", *z)}]} for b, z in (("a", (1.9, 1.9)), ("b", (1.88, 1.92)), ("c", (1.87, 1.93)), ("d", (1.91, 1.89)), ("d2", (1.91, 1.89)), ("pinnacle", (1.93, 1.95)), ("loin", moi), ("prizepicks", (2.5, 2.5)))]}]
+class AJ:
+    reste = 900; fin = False; moi = (2.12, 1.7)
+    def __call__(s, c):
+        if "stats" in c: return {"status": "final", "stats": [{"player_name": f"X{k} Y", "stat_type": "points", "stat_value": 1.0} for k in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"] + [{"player_name": f"Q{k}z W{k}", "stat_type": f"t{k}", "stat_value": 1.0} for k in "abcdefghijklmnopqrstuvwxyz"] + [{"player_name": "L. Doncic", "stat_type": "points", "stat_value": 31.0}]}
+        return jeuj(c, s.moi) if "nba" in c else []
+S8 = {"comp": {"basketball_nba": {"prochains": [iso(t0 + D.timedelta(hours=2))]}}}; aj = AJ(); assert Jo.lire(S8, aj, t0) == 1; x8 = list(Z.base(S8)["joueurs"].values())[0]; assert x8["livre"] == "loin" and x8["rang"] == 0 and x8["cote"] == 2.12 and x8["pin"], x8
+assert Jo.lire(S8, aj, t0 + D.timedelta(minutes=5)) == 0; Jo.lire(S8, aj, t0 + D.timedelta(minutes=31)); assert x8["vu"] == 31; aj.moi = (1.9, 1.9); Jo.lire(S8, aj, t0 + D.timedelta(minutes=62)); assert x8["fini"] == 62
+Jo.regler(S8, aj, t0 + D.timedelta(hours=3)); assert not x8.get("fin"); Jo.regler(S8, aj, t0 + D.timedelta(hours=7)); B8 = Z.base(S8); assert abs(B8["bilan"]["joueurs NBA player_points"]["gain"] - 1.12) < .001 and B8["bilan"]["tient joueurs"]["n"] == 1, B8["bilan"]
+assert Z.resume(S8)["joueurs"]["joueurs NBA player_points"]["n"] == 1; Jo.regler(S8, aj, t0 + D.timedelta(hours=9)); assert B8["bilan"]["joueurs NBA player_points"]["n"] == 1; print("joueurs : tout est bon")

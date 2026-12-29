@@ -262,8 +262,9 @@ def tic(S, api, now, garde=150):
     B = base(S); err = []; T = S.setdefault("departs", {})
     for c in ("basketball_nba", "hockey_nhl"):
         T[c] = sorted({t for t in T.get(c, []) + S.get("comp", {}).get(c, {}).get("prochains", []) if M.lire(t) > now - D.timedelta(hours=8)})
-    for f in (absences, direct, scores):
-        if api.reste is not None and api.reste < garde: break
+    import joueurs
+    for f in (absences, direct, scores, joueurs.lire, joueurs.regler):
+        if api.reste is not None and api.reste < (90 if f is joueurs.regler else garde): continue
         try: f(S, api, now)
         except Exception as e: err.append(f"piste {f.__name__} : {type(e).__name__} {str(e)[:60]}")
     try: A = B.setdefault("alertes", {}); alerte.bienvenue(A); alerte.reponses(A, B["ouverts"], now)
@@ -276,5 +277,6 @@ def resume(S):
     for n in NOMS: z = dict(B["bilan"].get(n, {"n": 0})); z["ouverts"] = sum(x["piste"] == n for x in B["ouverts"].values()); R[n] = z
     for n in ("meneurs", "lignes", "lignesfr", "retard", "france", "tient", "trouvée"): R[n] = {k: {**B["bilan"].get(k, {}), "ouverts": sum(x["piste"] == k for x in B["ouverts"].values())} for k in sorted({x["piste"] for x in B["ouverts"].values()} | set(B["bilan"])) if k.startswith(n + " ")}
     L = [v for v in B.get("livres", {}).values() if v.get("clv_n", 0) >= 20]; R["monde"] = {"livres": len(B.get("livres", {})), "juges": len(L), "battent": sum(v["clv"] > 0 for v in L)}
+    import joueurs; R["joueurs"] = joueurs.resume(B)
     R["alertes"] = alerte.resume(B.get("alertes", {}))
     R["reperes"] = {"blesses": len(B["bless"] or {}), "prolongations": sum(map(len, B["prolong"].values())) // 2, "mots": B["mots"]}; return R

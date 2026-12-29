@@ -1,12 +1,16 @@
-"""Noms des statistiques et des compétitions, rien d'autre."""
-import os, collections as C, propline as P, pistes as Z
-a = P.Api(os.environ["PROPLINE_API_KEY"].strip())
-for s, m in (("basketball_nba", "player_points"), ("hockey_nhl", "player_shots_on_goal"), ("soccer_epl", None)):
-    f = [g for g in a(f"/sports/{s}/scores") if g.get("status") == "final"]
-    if not f: print("==", s, "aucun match terminé"); continue
-    x = a(f"/sports/{s}/events/{f[-1]['id']}/stats"); print("==", s, x["status"], len(x["stats"]), C.Counter(z["stat_type"] for z in x["stats"]).most_common(40))
-    print("   valeurs", {t: [z["stat_value"] for z in x["stats"] if z["stat_type"] == t][:4] for t in list(dict.fromkeys(z["stat_type"] for z in x["stats"]))[:14]})
-    if m:
-        J = {Z.cle(o["description"]) for e in a(f"/sports/{s}/odds?markets={m}") for b in e["bookmakers"] for k in b["markets"] for o in k["outcomes"]}; S = {Z.cle(z["player_name"]) for z in x["stats"]}; print("   noms cotes", len(J), "exemple", sorted(J)[:3], "| noms stats", len(S), sorted(S)[:3], "| communs", len(J & S))
-r = a("/sports/soccer_epl/odds?markets=player_shots,player_cards"); print("foot issues", C.Counter((k["key"], "Over" if o["name"].startswith("Over") else "Under" if o["name"].startswith("Under") else "Yes" if o["name"] == "Yes" else "No" if o["name"] == "No" else "nom de joueur" if o["name"] == o["description"] else "autre", o["point"] is None) for e in r for b in e["bookmakers"] for k in b["markets"] for o in k["outcomes"]).most_common(12))
+"""Essai à blanc des paris joueurs : comptes seulement."""
+import os, collections as C, datetime as D, propline as P, joueurs as J, moteur as M
+a = P.Api(os.environ["PROPLINE_API_KEY"].strip()); now = D.datetime.now(D.timezone.utc)
+for c, MK in J.SPORTS.items():
+    f = [g for g in a(f"/sports/{c}/scores") if g.get("status") == "final"]; x = a(f"/sports/{c}/events/{f[-1]['id']}/stats")["stats"]; T = {z["stat_type"] for z in x if z.get("player_name")}
+    print("==", c, {k: [t for t in v if t in T] for k, v in MK.items()}, "| candidats", sorted(t for t in T if any(w in t for w in ("point", "reb", "assist", "three", "fg3", "pts", "ast")) and ":" not in t)[:40])
+    E = a(f"/sports/{c}/odds?markets=" + ",".join(MK)); n = C.Counter(); noms = set(); val = C.Counter(); V = {J.court(z["player_name"]) for z in x if z.get("player_name")}
+    for e in E:
+        R, nom = J.paires(e, MK); noms |= {J.court(v) for v in nom.values()}
+        for k, L in R.items():
+            n["lignes"] += 1; n["5 livres"] += len(L) >= 5
+            if len(L) >= 5:
+                g = max((o[r] * f[r] - 1 for b, o in L.items() if b != "pinnacle" and (f := J.juste(L, b)) for r in (0, 1) if 1.4 <= o[r] <= 3), default=-1); val["jugées"] += g > -1
+                for s in (.02, .04, .06, .1): val[f"> {s:.0%}"] += g > s
+    print("   ", dict(n), dict(val), "| matchs", len(E), "| noms communs", len(noms & V), "sur", len(V))
 print("reste", a.reste)
