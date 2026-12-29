@@ -1,7 +1,7 @@
 """Paris sur les joueurs, NBA et NHL, sur papier : le bookmaker en retard sur les autres.
 
 Une lecture = tous les matchs d'un sport. Le résultat vient des statistiques officielles du match, jamais d'une estimation.
-Un joueur qui n'a pas joué est remboursé. Le détail reste privé ; seul le bilan est publié."""
+Un joueur absent des statistiques est compté sans résultat. Le détail reste privé ; seul le bilan est publié."""
 import datetime as D, statistics
 import moteur as M, propline as P
 # marché : statistiques qui peuvent le régler (la première trouvée)
@@ -14,7 +14,7 @@ def court(n):
     m = [P_ for P_ in (__import__("pistes").cle(q) for q in (n or "").replace(".", " ").split()) if P_ and P_ not in ("jr", "sr", "ii", "iii", "iv")]
     return m[0][0] + "".join(m[1:]) if len(m) > 1 else "".join(m)
 
-def paires(e, marches):
+def paires(e, marches, now):
     """{(marché, joueur, ligne): {livre: (cote plus, cote moins)}}"""
     R = {}; nom = {}
     for b in e.get("bookmakers") or []:
@@ -22,7 +22,7 @@ def paires(e, marches):
         for m in b["markets"]:
             if m["key"] not in marches or m.get("period") or m.get("team") or m.get("suspended_at"): continue
             for o in m["outcomes"]:
-                if o.get("point") is None or not o.get("price") or o["name"] not in ("Over", "Under") or o.get("payout_multiplier"): continue
+                if o.get("point") is None or not o.get("price") or o["name"] not in ("Over", "Under") or o.get("payout_multiplier") or not o.get("last_seen_at") or now - M.lire(o["last_seen_at"]) > D.timedelta(minutes=20): continue
                 i = o.get("player_id") or court(o.get("description")); nom[i] = o.get("description"); R.setdefault((m["key"], i, float(o["point"])), {}).setdefault(b["key"], {})[o["name"]] = P.decimale(o["price"])
     return {k: {b: (o["Over"], o["Under"]) for b, o in v.items() if len(o) == 2 and .99 < 1 / o["Over"] + 1 / o["Under"] < 1.2} for k, v in R.items()}, nom
 
@@ -41,7 +41,7 @@ def lire(S, api, now, pas=30, garde=170):
         for e in api(f"/sports/{c}/odds?markets=" + ",".join(MK)):
             h = (M.lire(e["commence_time"]) - now).total_seconds() / 3600
             if e.get("live") or not .05 < h < 14: continue
-            R, nom = paires(e, MK); i = str(e["id"])
+            R, nom = paires(e, MK, now); i = str(e["id"])
             for k, x in J.items():                                  # suivi des paris déjà pris
                 if x["id"] != i or x.get("fin"): continue
                 L = R.get((x["marche"], x["joueur"], x["ligne"]), {}); m = round((now - M.lire(x["t"])).total_seconds() / 60)
@@ -81,9 +81,9 @@ def regler(S, api, now, maxi=6, garde=90):
         if (s.get("status") != "final" or len(V) < 40) and not vieux: continue
         types = {t for _, t in V}
         for k in K:
-            x = J[k]; t = next((t for t in SPORTS[c][x["marche"]] if t in types), None); v = V.get((court(x["nom"]), t), []) if t else []; joue = {n for n, _ in V}
+            x = J[k]; t = next((t for t in SPORTS[c][x["marche"]] if t in types), None); v = V.get((court(x["nom"]), t), []) if t else []
             if len(set(v)) == 1: d = (v[0] - x["ligne"]) * (1 if x["rang"] == 0 else -1); y = x["cote"] - 1 if d > 0 else -1.0 if d < 0 else 0.0
-            else: y = None if not t or v or not joue else 0.0        # absent des statistiques : remboursé ; homonymes ou statistique inconnue : pas de résultat
+            else: y = None        # absent (pas joué, donc remboursé), homonymes ou statistique inconnue : compté sans résultat
             pi = f"joueurs {c.split('_')[1].upper()} {x['marche']}"; x["fin"], x["y"] = M.iso(now), y; noms = [pi] + (["tient joueurs"] if x.get("vu", 0) >= 15 else [])
             for n in noms: Z.ajouter(B["bilan"].setdefault(n, {}), x, y, now)
             Z.ajouter(B.setdefault("livres_j", {}).setdefault(x["livre"], {}), x, y, now)
