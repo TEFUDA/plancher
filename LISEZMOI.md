@@ -7,7 +7,7 @@ Argent fictif uniquement : le code lit des prix publics et ne sait passer aucun 
 - `monde.py` : des millions de robots (marché × technique) sur les bourses, devises et matières premières du monde, une fois par jour.
   Ne jamais changer l'ordre des signaux : les équipes déjà choisies les désignent par leur numéro.
   Prix : Yahoo Finance via yfinance, pour un usage personnel ; ils ne sont pas publiés ici.
-- `index.html` : la page de suivi.
+- `arene.html` : la page de suivi.
 - `test_moteur.py`, `test_memes.py`, `test_monde.py` : pas de triche avec le futur, pas de gain caché sur du hasard.
 
 ## Mise en route
