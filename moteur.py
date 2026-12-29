@@ -451,6 +451,10 @@ def main():
     if not os.path.exists(ARCH) and os.path.isdir(os.path.join(ICI, "archive")): import shutil; shutil.copytree(os.path.join(ICI, "archive"), ARCH)
     c3 = os.environ.get("PROPLINE_API_KEY", "").strip()
     import propline; fc = os.path.join(PR, "livres.json"); carnet = ouvre(fc, {}); pl = (sp, propline.Api(c3), carnet) if c3 else None
+    # mesures abîmées par un ancien mélange de fichiers : on les écarte plutôt que de compter faux
+    bon = lambda v, n: isinstance(v, list) and len(v) == n and all(isinstance(z, (int, float)) for z in v)
+    if not etat.get("mesures_v2"): etat["mesures_v2"] = True; etat["vitesse"] = {}; etat["livres"] = {}
+    etat["vitesse"] = {k: v for k, v in etat.get("vitesse", {}).items() if bon(v, 4)}
     now = D.datetime.now(D.timezone.utc).replace(microsecond=0)
     # collecte API-Sports : elle tourne sur l'ordinateur de Loïc (collecteur.py) ; ici, on lit seulement son résumé
     f2 = os.path.join(ICI, "docs", "collecte.json"); c = json.load(open(f2, encoding="utf-8")) if os.path.exists(f2) else {}

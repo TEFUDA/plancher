@@ -25,6 +25,8 @@ jobs:
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main                 # toujours la dernière version, même si le passage a attendu son tour
       - uses: actions/cache@v4      # données des sources : hors du dépôt public, leurs règles interdisent de les publier
         with:
           path: prive
@@ -38,8 +40,15 @@ jobs:
       - run: |
           git config user.name moteur
           git config user.email moteur@users.noreply.github.com
-          git add -A docs
-          git diff --cached --quiet || (git commit -qm "passage" && (git push -q || (git pull -q --rebase -X theirs && git push -q)))
+          mkdir -p /tmp/sortie && cp -r docs/data.json docs/direct docs/modeles /tmp/sortie/
+          for essai in 1 2 3 4 5; do      # repart de la version en ligne et y pose les fichiers entiers : jamais de mélange ligne à ligne
+            git fetch -q origin main && git reset -q --hard origin/main
+            cp /tmp/sortie/data.json docs/data.json; cp -r /tmp/sortie/direct /tmp/sortie/modeles docs/
+            git add -A docs; git diff --cached --quiet && exit 0
+            git commit -qm "passage"; git push -q origin HEAD:main && exit 0
+            sleep 5
+          done
+          exit 1
       - id: copie                   # une copie chiffrée par jour, au cas où le cache serait perdu
         run: |
           [ -d prive ] || exit 0
