@@ -1016,7 +1016,7 @@
 "Rotherham United": 0.25185,
 "Draw": 0.26363
 },
-"min1": 638,
+"min1": 513,
 "res": null
 },
 "a2ccf5d97ad7b0395f8057e50d290323": {
@@ -1052,11 +1052,11 @@
 }
 },
 "p1": {
-"Barnet": 0.48932,
-"Gillingham": 0.2633,
-"Draw": 0.24738
+"Barnet": 0.48476,
+"Gillingham": 0.26386,
+"Draw": 0.25138
 },
-"min1": 638,
+"min1": 513,
 "res": null
 },
 "dd0253e2035aebe1d9a6f105c85701b4": {
@@ -1092,11 +1092,11 @@
 }
 },
 "p1": {
-"Bristol Rovers": 0.21592,
-"Port Vale": 0.52794,
-"Draw": 0.25614
+"Bristol Rovers": 0.20401,
+"Port Vale": 0.5461,
+"Draw": 0.24989
 },
-"min1": 638,
+"min1": 513,
 "res": null
 },
 "b3ab52ee1e5472b094a312d06e6d5b9e": {
@@ -1132,11 +1132,11 @@
 }
 },
 "p1": {
-"Cheltenham Town": 0.2552,
-"Northampton Town": 0.47755,
-"Draw": 0.26725
+"Cheltenham Town": 0.24427,
+"Northampton Town": 0.49217,
+"Draw": 0.26356
 },
-"min1": 638,
+"min1": 513,
 "res": null
 },
 "067db1607abc4ca9e287b59fcabbcc3f": {
@@ -1172,11 +1172,11 @@
 }
 },
 "p1": {
-"Chesterfield FC": 0.37513,
-"Walsall": 0.37977,
-"Draw": 0.24509
+"Chesterfield FC": 0.38297,
+"Walsall": 0.37517,
+"Draw": 0.24186
 },
-"min1": 638,
+"min1": 513,
 "res": null
 },
 "b02cc0fc14e0a0b74035b261495338eb": {
@@ -1216,7 +1216,7 @@
 "Crawley Town": 0.2448,
 "Draw": 0.26576
 },
-"min1": 638,
+"min1": 513,
 "res": null
 },
 "25a02894ed0deb2521cb3f46d17ec5fc": {
@@ -1252,11 +1252,11 @@
 }
 },
 "p1": {
-"Crewe Alexandra": 0.35598,
-"Tranmere Rovers": 0.38588,
-"Draw": 0.25813
+"Crewe Alexandra": 0.34282,
+"Tranmere Rovers": 0.40466,
+"Draw": 0.25251
 },
-"min1": 638,
+"min1": 513,
 "res": null
 },
 "3be81d88e39056f786fc02faa06465e0": {
@@ -1296,7 +1296,7 @@
 "Swindon Town": 0.35824,
 "Draw": 0.30077
 },
-"min1": 638,
+"min1": 513,
 "res": null
 },
 "e52fb0686f4fa0a94191be3c45ea8620": {
@@ -1332,11 +1332,11 @@
 }
 },
 "p1": {
-"Fleetwood Town": 0.27786,
-"York City": 0.46553,
-"Draw": 0.25661
+"Fleetwood Town": 0.28256,
+"York City": 0.46976,
+"Draw": 0.24768
 },
-"min1": 638,
+"min1": 513,
 "res": null
 },
 "30411248ee424a2624dc992759a11e7a": {
@@ -1372,11 +1372,11 @@
 }
 },
 "p1": {
-"Grimsby Town": 0.55933,
-"Oldham Athletic": 0.21706,
-"Draw": 0.22361
+"Grimsby Town": 0.56234,
+"Oldham Athletic": 0.21666,
+"Draw": 0.22099
 },
-"min1": 638,
+"min1": 513,
 "res": null
 },
 "e13599e04b0fe53570c72c586353ebc9": {
@@ -1412,11 +1412,11 @@
 }
 },
 "p1": {
-"Newport County": 0.50587,
-"Shrewsbury Town": 0.23256,
-"Draw": 0.26157
+"Newport County": 0.50812,
+"Shrewsbury Town": 0.23085,
+"Draw": 0.26104
 },
-"min1": 638,
+"min1": 513,
 "res": null
 },
 "f66bf158474904f31c9c95c446bf7a1f": {
@@ -1452,11 +1452,11 @@
 }
 },
 "p1": {
-"Rochdale": 0.27602,
-"Salford City": 0.4997,
-"Draw": 0.22428
+"Rochdale": 0.26598,
+"Salford City": 0.5133,
+"Draw": 0.22072
 },
-"min1": 638,
+"min1": 513,
 "res": null
 },
 "82567fe1436e139667efff5f30db3485": {
@@ -1492,11 +1492,11 @@
 }
 },
 "p1": {
-"Barnsley": 0.5832,
-"Burton Albion": 0.20242,
-"Draw": 0.21439
+"Barnsley": 0.58988,
+"Burton Albion": 0.20133,
+"Draw": 0.20879
 },
-"min1": 638,
+"min1": 513,
 "res": null
 },
 "3a8a0327a6a585cdd3db6edda80b856c": {
@@ -1532,11 +1532,11 @@
 }
 },
 "p1": {
-"Blackpool": 0.25152,
-"Bradford City": 0.4877,
-"Draw": 0.26078
+"Blackpool": 0.23581,
+"Bradford City": 0.50582,
+"Draw": 0.25837
 },
-"min1": 638,
+"min1": 513,
 "res": null
 },
 "18c6942e93dc792e72e38fa194dd645c": {
@@ -1572,11 +1572,11 @@
 }
 },
 "p1": {
-"Bromley FC": 0.19219,
-"Oxford United": 0.58165,
-"Draw": 0.22617
+"Bromley FC": 0.18737,
+"Oxford United": 0.58938,
+"Draw": 0.22325
 },
-"min1": 638,
+"min1": 513,
 "res": null
 },
 "77de62c6f50fc463f0a6d65aa851be7c": {
@@ -1612,11 +1612,11 @@
 }
 },
 "p1": {
-"Cambridge United": 0.46176,
-"Doncaster Rovers": 0.25895,
-"Draw": 0.27929
+"Cambridge United": 0.45965,
+"Doncaster Rovers": 0.25837,
+"Draw": 0.28198
 },
-"min1": 638,
+"min1": 513,
 "res": null
 },
 "5065b7466733d365dd75ec87f88653c8": {
@@ -1652,11 +1652,11 @@
 }
 },
 "p1": {
-"Huddersfield Town": 0.2786,
-"Stockport County FC": 0.44447,
-"Draw": 0.27693
+"Huddersfield Town": 0.26845,
+"Stockport County FC": 0.4707,
+"Draw": 0.26085
 },
-"min1": 638,
+"min1": 513,
 "res": null
 },
 "a56b6d52e248a9b7b2acaa56c5ce6654": {
@@ -1692,11 +1692,11 @@
 }
 },
 "p1": {
-"Leicester City": 0.54619,
-"Leyton Orient": 0.2286,
-"Draw": 0.22521
+"Leicester City": 0.54564,
+"Leyton Orient": 0.22804,
+"Draw": 0.22633
 },
-"min1": 638,
+"min1": 513,
 "res": null
 },
 "a2fe10836e22b8611da84a956a8f0564": {
@@ -1732,11 +1732,11 @@
 }
 },
 "p1": {
-"Luton": 0.65907,
-"Wimbledon": 0.15388,
-"Draw": 0.18705
+"Luton": 0.66318,
+"Wimbledon": 0.15575,
+"Draw": 0.18107
 },
-"min1": 638,
+"min1": 513,
 "res": null
 },
 "5c1cf392f1288cdd5b70d384f4e8cc52": {
@@ -1767,11 +1767,11 @@
 }
 },
 "p1": {
-"Mansfield Town": 0.33175,
-"Sheffield Wednesday": 0.41011,
-"Draw": 0.25814
+"Mansfield Town": 0.33275,
+"Sheffield Wednesday": 0.41353,
+"Draw": 0.25372
 },
-"min1": 638,
+"min1": 513,
 "res": null
 },
 "b5559cd60a00e4992f9654476d60330e": {
@@ -1807,11 +1807,11 @@
 }
 },
 "p1": {
-"Milton Keynes Dons": 0.33962,
-"Plymouth Argyle": 0.40423,
-"Draw": 0.25615
+"Milton Keynes Dons": 0.35167,
+"Plymouth Argyle": 0.38806,
+"Draw": 0.26028
 },
-"min1": 638,
+"min1": 513,
 "res": null
 },
 "073f054909d778086a917d97d5300c07": {
@@ -1847,11 +1847,11 @@
 }
 },
 "p1": {
-"Notts County": 0.40662,
-"Wigan Athletic": 0.31083,
-"Draw": 0.28255
+"Notts County": 0.39739,
+"Wigan Athletic": 0.31981,
+"Draw": 0.2828
 },
-"min1": 638,
+"min1": 513,
 "res": null
 },
 "2b332996ad5f320d9f0602acbd150457": {
@@ -1887,11 +1887,11 @@
 }
 },
 "p1": {
-"Stevenage": 0.22582,
-"Wycombe Wanderers": 0.50845,
-"Draw": 0.26573
+"Stevenage": 0.20776,
+"Wycombe Wanderers": 0.53384,
+"Draw": 0.2584
 },
-"min1": 638,
+"min1": 513,
 "res": null
 },
 "64a854a1ac50c03eaac481b5ae6799e5": {
@@ -1927,11 +1927,11 @@
 }
 },
 "p1": {
-"Peterborough United": 0.16121,
-"Reading": 0.6408,
-"Draw": 0.19799
+"Peterborough United": 0.16354,
+"Reading": 0.62785,
+"Draw": 0.2086
 },
-"min1": 653,
+"min1": 528,
 "res": null
 },
 "e071b095b2c65b9f2657cef50f475b7b": {
@@ -1992,11 +1992,11 @@
 }
 },
 "p1": {
-"Blackburn Rovers": 0.19765,
-"Wrexham AFC": 0.53852,
-"Draw": 0.26382
+"Blackburn Rovers": 0.20516,
+"Wrexham AFC": 0.5295,
+"Draw": 0.26534
 },
-"min1": 533,
+"min1": 408,
 "res": null
 },
 "1464e5b2d666925ef7cf20fdc9540e0e": {
@@ -2057,11 +2057,11 @@
 }
 },
 "p1": {
-"Bolton Wanderers": 0.13055,
-"Middlesbrough": 0.69839,
-"Draw": 0.17106
+"Bolton Wanderers": 0.13086,
+"Middlesbrough": 0.69795,
+"Draw": 0.17119
 },
-"min1": 638,
+"min1": 513,
 "res": null
 },
 "d81204c5ccbb5c398f828485430bd212": {
@@ -2122,11 +2122,11 @@
 }
 },
 "p1": {
-"Bristol City": 0.30257,
-"Stoke City": 0.41738,
-"Draw": 0.28006
+"Bristol City": 0.29969,
+"Stoke City": 0.42108,
+"Draw": 0.27923
 },
-"min1": 638,
+"min1": 513,
 "res": null
 },
 "99af2e7079e930122d2be1d425da4bb7": {
@@ -2187,11 +2187,11 @@
 }
 },
 "p1": {
-"Burnley": 0.43001,
-"Lincoln City": 0.2863,
-"Draw": 0.2837
+"Burnley": 0.42626,
+"Lincoln City": 0.28906,
+"Draw": 0.28467
 },
-"min1": 638,
+"min1": 513,
 "res": null
 },
 "329f6584171248cf65e86ad42b7934fb": {
@@ -2252,11 +2252,11 @@
 }
 },
 "p1": {
-"Charlton Athletic": 0.16446,
-"Norwich City": 0.62636,
-"Draw": 0.20918
+"Charlton Athletic": 0.16261,
+"Norwich City": 0.62988,
+"Draw": 0.20751
 },
-"min1": 638,
+"min1": 513,
 "res": null
 },
 "052cf565c951029b5c3a3fb75ba31b62": {
@@ -2321,7 +2321,7 @@
 "Sheffield United": 0.43028,
 "Draw": 0.28832
 },
-"min1": 638,
+"min1": 513,
 "res": null
 },
 "4ab02caf3f250a3f93f2bef187c94082": {
@@ -2382,11 +2382,11 @@
 }
 },
 "p1": {
-"Millwall": 0.49708,
-"Portsmouth": 0.22888,
-"Draw": 0.27404
+"Millwall": 0.51281,
+"Portsmouth": 0.21827,
+"Draw": 0.26892
 },
-"min1": 638,
+"min1": 513,
 "res": null
 },
 "9ff1eae910f9d622906b6d019f1a6569": {
@@ -2447,11 +2447,11 @@
 }
 },
 "p1": {
-"Preston North End": 0.12525,
-"West Bromwich Albion": 0.67911,
-"Draw": 0.19564
+"Preston North End": 0.12488,
+"West Bromwich Albion": 0.6833,
+"Draw": 0.19182
 },
-"min1": 638,
+"min1": 513,
 "res": null
 },
 "4e17fad141a9395cd652d186d98607ea": {
@@ -2512,11 +2512,11 @@
 }
 },
 "p1": {
-"Queens Park Rangers": 0.27342,
-"Swansea City": 0.47252,
-"Draw": 0.25406
+"Queens Park Rangers": 0.26526,
+"Swansea City": 0.48174,
+"Draw": 0.253
 },
-"min1": 638,
+"min1": 513,
 "res": null
 },
 "dd1720cb77d181b17fd0b9da9685f471": {
@@ -2577,11 +2577,11 @@
 }
 },
 "p1": {
-"Watford": 0.18809,
-"Wolverhampton Wanderers": 0.59164,
-"Draw": 0.22027
+"Watford": 0.18914,
+"Wolverhampton Wanderers": 0.59114,
+"Draw": 0.21972
 },
-"min1": 638,
+"min1": 513,
 "res": null
 },
 "da614c397d7e606863247ea98b998b13": {
@@ -2642,11 +2642,11 @@
 }
 },
 "p1": {
-"Birmingham City": 0.5182,
-"Cardiff City": 0.26114,
-"Draw": 0.22066
+"Birmingham City": 0.50196,
+"Cardiff City": 0.2761,
+"Draw": 0.22194
 },
-"min1": 653,
+"min1": 528,
 "res": null
 },
 "3cbc4bf7f4501bec1088b15aa1fd19e7": {
@@ -2707,11 +2707,11 @@
 }
 },
 "p1": {
-"Southampton": 0.37726,
-"West Ham United": 0.3728,
-"Draw": 0.24994
+"Southampton": 0.38051,
+"West Ham United": 0.36867,
+"Draw": 0.25082
 },
-"min1": 668,
+"min1": 543,
 "res": null
 },
 "99b6a3c9f50a5237798769af91ed3b2c": {
@@ -3653,10 +3653,10 @@
 }
 },
 "p1": {
-"Clemson Tigers": 0.15854,
-"Virginia Cavaliers": 0.84146
+"Clemson Tigers": 0.15832,
+"Virginia Cavaliers": 0.84168
 },
-"min1": 473,
+"min1": 348,
 "res": null
 },
 "32b9775f096e2a7e0f7c41d7e35d20de": {
@@ -3684,10 +3684,10 @@
 }
 },
 "p1": {
-"Florida St Seminoles": 0.43747,
-"Syracuse Orange": 0.56253
+"Florida St Seminoles": 0.43364,
+"Syracuse Orange": 0.56636
 },
-"min1": 833,
+"min1": 708,
 "res": null
 },
 "20771563994268bfbb649e8dd712c370": {
@@ -3718,7 +3718,7 @@
 "Belmont Bruins": 0.70988,
 "Northern Iowa Panthers": 0.29012
 },
-"min1": 893,
+"min1": 768,
 "res": null
 },
 "bcdb3f90ebb8b7b78c46142973483a86": {
@@ -3749,7 +3749,7 @@
 "Drake Bulldogs": 0.63699,
 "Indiana St Sycamores": 0.36301
 },
-"min1": 893,
+"min1": 768,
 "res": null
 },
 "a419c69099277bf2919715fd240568e1": {
@@ -3776,7 +3776,7 @@
 "Fairfield Stags": 0.41557,
 "Siena Saints": 0.58443
 },
-"min1": 893,
+"min1": 768,
 "res": null
 },
 "070de947c89536de31993d3914742500": {
@@ -3823,10 +3823,10 @@
 }
 },
 "p1": {
-"Iona Gaels": 0.37707,
-"Merrimack Warriors": 0.62293
+"Iona Gaels": 0.38013,
+"Merrimack Warriors": 0.61987
 },
-"min1": 893,
+"min1": 768,
 "res": null
 },
 "d261f44b7731c19d82ff0e7c0e6d5bf7": {
@@ -3857,7 +3857,7 @@
 "Marist Red Foxes": 0.55408,
 "Mt. St. Mary's Mountaineers": 0.44592
 },
-"min1": 893,
+"min1": 768,
 "res": null
 },
 "ea1d74f219cf53aeb9855223398917da": {
@@ -3907,10 +3907,10 @@
 }
 },
 "p1": {
-"Quinnipiac Bobcats": 0.70302,
-"Rider Broncs": 0.29698
+"Quinnipiac Bobcats": 0.69985,
+"Rider Broncs": 0.30015
 },
-"min1": 893,
+"min1": 768,
 "res": null
 },
 "6332da9069a03e48cf5ccd9ef72bd637": {
@@ -3932,7 +3932,7 @@
 "Alcorn St Braves": 0.01133,
 "Vanderbilt Commodores": 0.98867
 },
-"min1": 953,
+"min1": 828,
 "res": null
 },
 "598782d0301371e066f4f56997a48730": {
@@ -3956,10 +3956,10 @@
 }
 },
 "p1": {
-"Evansville Purple Aces": 0.2693,
-"Illinois St Redbirds": 0.7307
+"Evansville Purple Aces": 0.27382,
+"Illinois St Redbirds": 0.72618
 },
-"min1": 953,
+"min1": 828,
 "res": null
 },
 "234bc707ac290092cf9301880e952769": {
@@ -3986,7 +3986,7 @@
 "Miami Hurricanes": 0.81968,
 "NC State Wolfpack": 0.18032
 },
-"min1": 953,
+"min1": 828,
 "res": null
 },
 "73fd0c55a4604756db6a0499e3b19042": {
@@ -4013,7 +4013,7 @@
 "Murray St Racers": 0.87444,
 "UIC Flames": 0.12556
 },
-"min1": 953,
+"min1": 828,
 "res": null
 },
 "023c8d59ffc66e982c5b9e1f58fa5c03": {
@@ -4035,7 +4035,7 @@
 "Prairie View Panthers": 0.01133,
 "Texas A&M Aggies": 0.98867
 },
-"min1": 953,
+"min1": 828,
 "res": null
 },
 "681cf916ab7113a00794853dc5ecf510": {
@@ -4059,10 +4059,10 @@
 }
 },
 "p1": {
-"Bradley Braves": 0.32619,
-"Valparaiso Beacons": 0.67381
+"Bradley Braves": 0.32722,
+"Valparaiso Beacons": 0.67278
 },
-"min1": 1013,
+"min1": 888,
 "res": null
 },
 "733794fb88e88d9b6569d17fd2c85dc6": {
@@ -4089,7 +4089,7 @@
 "Fresno St Bulldogs": 0.13383,
 "UC Irvine Anteaters": 0.86617
 },
-"min1": 1013,
+"min1": 888,
 "res": null
 },
 "d5be4532593d97d4bb1e307b59eaea16": {
@@ -4111,7 +4111,7 @@
 "Pacific Tigers": 0.01314,
 "Utah State Aggies": 0.98686
 },
-"min1": 1013,
+"min1": 888,
 "res": null
 },
 "46773eaac67bf0807379e790a989ad85": {
@@ -4133,7 +4133,7 @@
 "Air Force Falcons": 0.12642,
 "Utah Utes": 0.87358
 },
-"min1": 1073,
+"min1": 948,
 "res": null
 },
 "d5e77dee970e2d7daf31e876b6f6e367": {
@@ -4160,7 +4160,7 @@
 "Loyola Marymount Lions": 0.44312,
 "Pepperdine Waves": 0.55688
 },
-"min1": 1073,
+"min1": 948,
 "res": null
 },
 "d01079de3518b357b16a3f9d20d7258a": {
@@ -4182,7 +4182,7 @@
 "Princeton Tigers": 0.0742,
 "Saint Mary's Gaels": 0.9258
 },
-"min1": 1073,
+"min1": 948,
 "res": null
 },
 "acfeda6cc1ee0242b2126833f73262d5": {
@@ -4204,7 +4204,7 @@
 "San Diego St Aztecs": 0.17894,
 "UCLA Bruins": 0.82106
 },
-"min1": 1073,
+"min1": 948,
 "res": null
 },
 "a2b4c3eee3eda91e38eaf57d903e2ccd": {
@@ -4231,7 +4231,7 @@
 "San Francisco Dons": 0.70344,
 "Yale Bulldogs": 0.29656
 },
-"min1": 1073,
+"min1": 948,
 "res": null
 },
 "4e44986e2a5932d1265491ca01915564": {
@@ -4726,7 +4726,7 @@
 "Fenerbahce SK": 0.62434,
 "Panathinaikos": 0.37566
 },
-"min1": 518,
+"min1": 393,
 "res": null
 },
 "8ff0ddaa3bc2eb1acfb6044f4c568595": {
@@ -4770,10 +4770,10 @@
 }
 },
 "p1": {
-"Hapoel Tel Aviv": 0.73037,
-"Maccabi Tel Aviv": 0.26963
+"Hapoel Tel Aviv": 0.73136,
+"Maccabi Tel Aviv": 0.26864
 },
-"min1": 593,
+"min1": 468,
 "res": null
 },
 "b300497fe14bab13c503f9fd2dab7dc0": {
@@ -4820,7 +4820,7 @@
 "Saski Baskonia": 0.3267,
 "Valencia Basket": 0.6733
 },
-"min1": 623,
+"min1": 498,
 "res": null
 },
 "884cced3f061e6b9d7e04417b0efb68a": {
@@ -4867,7 +4867,7 @@
 "KK Partizan NIS": 0.56253,
 "Žalgiris": 0.43747
 },
-"min1": 638,
+"min1": 513,
 "res": null
 },
 "01a3f57de809ab06bcc617d4ad581ec6": {
@@ -4911,10 +4911,10 @@
 }
 },
 "p1": {
-"Dubai Basketball": 0.28643,
-"Real Madrid": 0.71357
+"Dubai Basketball": 0.29051,
+"Real Madrid": 0.70949
 },
-"min1": 653,
+"min1": 528,
 "res": null
 },
 "4e95ffcf3172f1913a2f19055a53c1a3": {
@@ -4961,7 +4961,7 @@
 "ASVEL Lyon Villeurbanne": 0.11733,
 "Olympiacos": 0.88267
 },
-"min1": 2033,
+"min1": 1908,
 "res": null
 },
 "1959255d1e50cb582a1aaece9ae0fa0e": {
@@ -5645,7 +5645,7 @@
 "Adelaide 36ers": 0.57609,
 "Brisbane Bullets": 0.42391
 },
-"min1": 1409,
+"min1": 1284,
 "res": null
 },
 "b86c5cb57eebafea86276aa9b3760a78": {
@@ -5688,8 +5688,11 @@
 "Denver Pioneers": 9.0
 }
 },
-"p1": null,
-"min1": null,
+"p1": {
+"Colorado Buffaloes": 0.93425,
+"Denver Pioneers": 0.06575
+},
+"min1": 828,
 "res": null
 },
 "5b81cd2df3e19c274d7ffdd0519c5c16": {

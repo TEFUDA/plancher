@@ -317,8 +317,8 @@
 ]
 ],
 "evts_maj": "2026-12-29T09:06:25Z",
-"lus": 3,
-"vu": "2026-12-29T09:06:25Z",
+"lus": 4,
+"vu": "2026-12-29T11:11:58Z",
 "trouves": 0.4,
 "utiles": 0
 },
@@ -390,8 +390,8 @@
 ]
 ],
 "evts_maj": "2026-12-29T09:06:25Z",
-"lus": 3,
-"vu": "2026-12-29T09:06:25Z",
+"lus": 4,
+"vu": "2026-12-29T11:11:58Z",
 "trouves": 0.0,
 "utiles": 0
 },
@@ -623,8 +623,8 @@
 ]
 ],
 "evts_maj": "2026-12-29T09:06:25Z",
-"lus": 3,
-"vu": "2026-12-29T09:06:25Z",
+"lus": 4,
+"vu": "2026-12-29T11:11:58Z",
 "trouves": 0.2,
 "utiles": 1
 },
@@ -942,8 +942,8 @@
 ]
 ],
 "evts_maj": "2026-12-29T09:06:25Z",
-"lus": 3,
-"vu": "2026-12-29T09:06:25Z",
+"lus": 4,
+"vu": "2026-12-29T11:11:58Z",
 "trouves": 0.0,
 "utiles": 0
 },
@@ -1215,8 +1215,8 @@
 ]
 ],
 "evts_maj": "2026-12-29T09:06:25Z",
-"lus": 4,
-"vu": "2026-12-29T09:06:25Z",
+"lus": 5,
+"vu": "2026-12-29T11:11:58Z",
 "trouves": 0.0,
 "utiles": 0
 },
@@ -1509,8 +1509,8 @@
 ]
 ],
 "evts_maj": "2026-12-29T09:06:25Z",
-"lus": 4,
-"vu": "2026-12-29T09:06:25Z",
+"lus": 5,
+"vu": "2026-12-29T11:11:58Z",
 "trouves": 0.0,
 "utiles": 1
 },
@@ -1627,8 +1627,8 @@
 ]
 ],
 "evts_maj": "2026-12-29T09:06:25Z",
-"lus": 4,
-"vu": "2026-12-29T09:06:25Z",
+"lus": 5,
+"vu": "2026-12-29T11:11:58Z",
 "trouves": 0.0,
 "utiles": 0
 },
@@ -1732,8 +1732,8 @@
 ]
 ],
 "evts_maj": "2026-12-29T09:06:25Z",
-"lus": 4,
-"vu": "2026-12-29T09:06:25Z",
+"lus": 5,
+"vu": "2026-12-29T11:11:58Z",
 "trouves": 0.0,
 "utiles": 0
 },
@@ -3000,7 +3000,7 @@
 }
 },
 "courbe": [],
-"passages": 12,
+"passages": 13,
 "labo": {
 "testees": 0,
 "observations": 0,
@@ -3010,10 +3010,18 @@
 "suivi": {},
 "bannies": []
 },
-"jetons": 29.028,
-"dernier": "2026-12-29T10:03:45Z",
-"reste": 411.0,
+"jetons": 28.714,
+"dernier": "2026-12-29T11:11:58Z",
+"reste": 403.0,
 "journal": [
+{
+"t": "2026-12-29T11:11:58Z",
+"lues": 8,
+"trouves": 0,
+"gratuits": 0,
+"ouverts": 0,
+"erreurs": []
+},
 {
 "t": "2026-12-29T10:03:45Z",
 "lues": 0,
@@ -3179,8 +3187,8 @@
 "couverts": [],
 "controle": {},
 "collecte": {
-"t": null,
-"probleme": null,
-"frais": false
+"t": "2026-12-29T11:01:54Z",
+"probleme": "accès impossible : {'token': 'Error/Missing application key. Go to https://www.api-football.com/documentation-v3 to learn how to get your A",
+"frais": true
 }
 }
