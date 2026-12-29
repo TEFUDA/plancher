@@ -6,7 +6,7 @@ print(len(a),list(a.columns));print(a.iloc[0].to_dict())
 low={c.lower():c for c in a.columns};f=lambda *n:next(low[k] for k in n if k in low)
 E,BK,MK,PL,OU,PR,PT,SN=f('event_id'),f('bookmaker'),f('market'),f('player'),f('outcome_name'),f('price'),f('point'),f('snapshot_utc');ST=f('commence_time')
 print(a[MK].value_counts().head(12).to_dict(),a[OU].value_counts().head(6).to_dict(),a[BK].value_counts().to_dict(),a[SN].nunique(),a[E].nunique())
-a=a[a[OU].isin(['Over','Under'])];a['s']=(a[OU]=='Under').astype(int);a['sn']=pd.to_datetime(a[SN],utc=True,errors='coerce');a['st']=pd.to_datetime(a[ST],utc=True,errors='coerce');a=a[a.sn<a.st]
+a=a[a[OU].isin(['Over','Under'])];a['s']=(a[OU]=='Under').astype(int);a['sn']=pd.to_datetime(a[SN].str.slice(0,15).str.replace('_',''),format='%Y%m%d%H%M%S',utc=True);a[PR]=a[PR].astype(float);a['st']=pd.to_datetime(a[ST],utc=True,errors='coerce');a=a[a.sn<a.st]
 W=a.pivot_table(index=[E,MK,PL,PT,'sn','st'],columns=['s',BK],values=PR,aggfunc='first');B=W[0].columns.intersection(W[1].columns).tolist() if 1 in W.columns.get_level_values(0) else [];print('lignes avec plus et moins',len(W),B)
 if not B:sys.exit()
 A=np.stack([W[0][B].values,W[1][B].values],2).astype(float);s=A.reshape(-1,2);k=np.isfinite(s).all(1);m=(1/np.where(k[:,None],s,1)).sum(1);g=np.flatnonzero(k&(m>.98)&(m<1.25));F=np.full(s.shape,np.nan);F[g]=power(np.c_[s[g],np.full(len(g),1e9)])[:,:2];F=F.reshape(A.shape);A[~np.isfinite(F)]=np.nan;I=W.index.to_frame(index=False);I.columns=['ev','mk','pl','pt','sn','st'];n=np.isfinite(F[:,:,0]).sum(1);print('livres par ligne',pd.Series(n).value_counts().sort_index().to_dict(),'marge',round(100*(np.nanmean((1/A).sum(2)[np.isfinite(A).all(2)])-1),1))
