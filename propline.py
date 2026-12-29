@@ -185,6 +185,10 @@ def scores(S, api, rel, now, garde=80):
 def cotes(S, api, now, horizon, garde=120, maxi=60):
     """Rend [(ligue, groupe, a_des_scores, match)]. Une compétition est relue plus souvent quand ses matchs approchent."""
     C = S.setdefault("comp", {}); out = []; err = []
+    if S.get("version") != 3:                       # nouvelles données demandées : on relit tout de suite les compétitions qui ont des matchs
+        S["version"] = 3
+        for c in C.values():
+            if c.get("prochains"): c.pop("lu", None)
     if not S.get("liste_t") or now - M.lire(S["liste_t"]) > D.timedelta(hours=24):
         S["liste"] = [s["key"] for s in api("/sports") if s.get("active") and groupe(s["key"])]; S["liste_t"] = M.iso(now)
     def du(k):
