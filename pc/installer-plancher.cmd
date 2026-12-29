@@ -46,10 +46,10 @@ function Installer {
     Remove-Variable k -ErrorAction SilentlyContinue
     if (-not $s) { Arret 'Aucune cle valable. Relance ce fichier quand tu as la bonne.'; return }
     $s | ConvertFrom-SecureString | Set-Content (Join-Path $base 'cle.txt') -Encoding UTF8
-    Write-Host '4/4 Tache automatique a 8 h, 13 h et 18 h 30, puis premier essai...'
+    Write-Host '4/4 Tache automatique toutes les heures quand le PC est allume, puis premier essai...'
     $lancer = Join-Path $depot 'pc\lancer.ps1'
     $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$lancer`""
-    $heures = '08:00', '13:00', '18:30' | ForEach-Object { New-ScheduledTaskTrigger -Daily -At $_ }
+    $heures = New-ScheduledTaskTrigger -Once -At (Get-Date).Date.AddMinutes(5) -RepetitionInterval (New-TimeSpan -Hours 1)
     $regles = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Hours 1)
     try { Register-ScheduledTask -TaskName 'Plancher collecte' -Action $action -Trigger $heures -Settings $regles -Force -ErrorAction Stop | Out-Null }
     catch { Arret "Tache planifiee refusee : $_"; return }

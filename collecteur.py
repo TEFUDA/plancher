@@ -2,7 +2,7 @@
 
 Variables : API_SPORTS_KEY (clé), PLANCHER_PRIVE (dossier privé, hors du dépôt). Lancé par pc/lancer.ps1.
 """
-import datetime as D, json, os, subprocess, sys, time, urllib.request
+import datetime as D, hashlib, json, os, subprocess, sys, time, urllib.request
 import moteur as M, tournoi as T, apisports as A
 ICI = os.path.dirname(os.path.abspath(__file__)); COL = os.path.join(ICI, "docs", "collecte.json"); DEPOT = "TEFUDA/plancher"
 
@@ -49,8 +49,13 @@ def main(client=A.Client, libre=occupe, pause=30, now=None):
     if q.get("t") and now - M.lire(q["t"]) < D.timedelta(hours=36):
         for sp in [s for s in A.SPORTS if q["sports"].get(s, {}).get("suivis")]:
             del A.SPORTS[sp]; etat.pop(sp, None)
-    try: client("v3.football", cle)("status")                    # un seul appel d'essai : si le compte est bloqué, on s'arrête là
-    except Exception as e: pb = "compte suspendu" if "suspend" in str(e).lower() else "accès impossible : " + (str(e)[:120] or type(e).__name__)
+    fp = os.path.join(prive, "pause.json"); pause_, marque = lire(fp, {}), hashlib.sha256(cle.encode()).hexdigest()[:12]
+    if pause_.get("cle") == marque and now - M.lire(pause_["t"]) < D.timedelta(hours=20): pb = pause_["pb"]        # clé refusée ou compte bloqué : un seul essai par jour
+    else:
+        try: client("v3.football", cle)("status")
+        except Exception as e:
+            pb = "compte suspendu" if "suspend" in str(e).lower() else "accès impossible : " + (str(e)[:80] or type(e).__name__)
+            if "suspend" in str(e).lower() or "token" in str(e).lower(): ecrire(fp, {"cle": marque, "t": M.iso(now), "pb": pb})
     if not pb:
         for v in etat.values(): v.get("dernier", {}).update(erreur=None)
         attente += A.collecter(etat, cle, now, budget=31, client=client)

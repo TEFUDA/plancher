@@ -1,7 +1,7 @@
 name: moteur
 on:
   schedule:
-    - cron: "7,22,37,52 * * * *"
+    - cron: "17,47 * * * *"
   push:                          # chaque envoi du PC déclenche aussi un passage
     paths: ["docs/collecte.json"]
   workflow_dispatch:

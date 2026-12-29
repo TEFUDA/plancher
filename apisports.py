@@ -106,7 +106,7 @@ def collecter(etat, cle, now, budget=45, client=Client):
     if suspendu(etat, now): return F          # compte suspendu : aucun appel pendant 20 heures, puis un seul essai
     def f(sp):
         S = etat.setdefault(sp, {})
-        if S.get("version") == 2 and S.get("dernier", {}).get("t") and now - M.lire(S["dernier"]["t"]) < D.timedelta(hours=3): return
+        if S.get("version") == 2 and S.get("dernier", {}).get("t") and now - M.lire(S["dernier"]["t"]) < D.timedelta(hours=7): return
         S["version"] = 2
         try: F.extend(un_sport(sp, S, client(SPORTS[sp][0], cle), now, budget))
         except Exception as e: S["dernier"] = {"t": M.iso(now), "erreur": type(e).__name__ + " " + str(getattr(e, "code", ""))}
