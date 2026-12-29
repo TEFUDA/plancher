@@ -3000,7 +3000,7 @@
 }
 },
 "courbe": [],
-"passages": 8,
+"passages": 9,
 "labo": {
 "testees": 0,
 "observations": 0,
@@ -3010,10 +3010,18 @@
 "suivi": {},
 "bannies": []
 },
-"jetons": 23.058,
-"dernier": "2026-12-29T09:09:29Z",
+"jetons": 24.405,
+"dernier": "2026-12-29T09:21:48Z",
 "reste": 411.0,
 "journal": [
+{
+"t": "2026-12-29T09:21:48Z",
+"lues": 0,
+"trouves": 0,
+"gratuits": 0,
+"ouverts": 0,
+"erreurs": []
+},
 {
 "t": "2026-12-29T09:09:29Z",
 "lues": 0,
