@@ -1,29 +1,12 @@
-"""Forme des paris joueurs de PropLine (noms des champs et comptes), jamais les cotes."""
-import os, collections as C, datetime as D, propline as P
+"""Noms des statistiques et des compétitions, rien d'autre."""
+import os, collections as C, propline as P, pistes as Z
 a = P.Api(os.environ["PROPLINE_API_KEY"].strip())
-def forme(x, n=0):
-    if isinstance(x, dict): return {k: forme(v, n + 1) for k, v in list(x.items())[:40]} if n < 6 else "{}"
-    if isinstance(x, list): return [forme(x[0], n + 1)] if x else []
-    return type(x).__name__
-def essai(c):
-    try: return a(c)
-    except RuntimeError as e: print(c, "->", e); return None
-for s, m in (("basketball_nba", "player_points,player_rebounds,player_assists,player_threes"), ("soccer_epl", "player_shots_on_goal,player_shots,anytime_goal_scorer,player_goals,player_cards"), ("hockey_nhl", "player_shots_on_goal,player_points,player_goals")):
-    r = essai(f"/sports/{s}/odds?markets={m}")
-    if not r: continue
-    B, K, N, H = C.Counter(), C.Counter(), C.Counter(), []
-    for e in r:
-        L = C.defaultdict(set)
-        for b in e.get("bookmakers") or []:
-            for k in b["markets"]:
-                K[k["key"]] += 1; B[b["key"]] += 1
-                for o in k["outcomes"]: N[o.get("name")] += 1; L[k["key"], o.get("player_id") or o.get("description"), o.get("point")].add(b["key"])
-        H += [len(v) for v in L.values()]
-    print("==", s, len(r), "matchs avec", sum(bool(e.get("bookmakers")) for e in r), "| marchés", K, "| livres", len(B), B.most_common(45), "| issues", [k if k in ("Over", "Under", "Yes", "No") else "autre" for k, _ in N.most_common(4)], "| livres par ligne", sorted(C.Counter(H).items())[:25])
-    e = next((e for e in r if e.get("bookmakers")), None)
-    if e: print("  forme", forme(e["bookmakers"][0]))
-r = essai("/sports/basketball_nba/scores") or []
-f = [g for g in r if g.get("status") == "final"][:1]
-for g in f:
-    x = essai(f"/sports/basketball_nba/events/{g['id']}/stats"); print("STATS", forme(x))
+for s, m in (("basketball_nba", "player_points"), ("hockey_nhl", "player_shots_on_goal"), ("soccer_epl", None)):
+    f = [g for g in a(f"/sports/{s}/scores") if g.get("status") == "final"]
+    if not f: print("==", s, "aucun match terminé"); continue
+    x = a(f"/sports/{s}/events/{f[-1]['id']}/stats"); print("==", s, x["status"], len(x["stats"]), C.Counter(z["stat_type"] for z in x["stats"]).most_common(40))
+    print("   valeurs", {t: [z["stat_value"] for z in x["stats"] if z["stat_type"] == t][:4] for t in list(dict.fromkeys(z["stat_type"] for z in x["stats"]))[:14]})
+    if m:
+        J = {Z.cle(o["description"]) for e in a(f"/sports/{s}/odds?markets={m}") for b in e["bookmakers"] for k in b["markets"] for o in k["outcomes"]}; S = {Z.cle(z["player_name"]) for z in x["stats"]}; print("   noms cotes", len(J), "exemple", sorted(J)[:3], "| noms stats", len(S), sorted(S)[:3], "| communs", len(J & S))
+r = a("/sports/soccer_epl/odds?markets=player_shots,player_cards"); print("foot issues", C.Counter((k["key"], "Over" if o["name"].startswith("Over") else "Under" if o["name"].startswith("Under") else "Yes" if o["name"] == "Yes" else "No" if o["name"] == "No" else "nom de joueur" if o["name"] == o["description"] else "autre", o["point"] is None) for e in r for b in e["bookmakers"] for k in b["markets"] for o in k["outcomes"]).most_common(12))
 print("reste", a.reste)
