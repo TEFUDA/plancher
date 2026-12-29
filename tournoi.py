@@ -9,6 +9,8 @@ ICI = os.path.dirname(os.path.abspath(__file__)); DM = os.path.join(ICI, "docs",
 CM, CX, F = [1, 1.2, 1.4, 1.6, 1.8, 2, 2.5, 3, 4, 5], [1.3, 1.5, 1.7, 2, 2.3, 2.6, 3, 3.5, 4, 5, 7, 10, 30], [.0025, .005, .01, .015, .02]
 VIDE = [None, None, None, None, None, None, None, []]
 
+MINI = 10
+
 def alea(g, u=None):
     while True:
         u_ = g.randrange(2) if u is None else u; e = (-.2 if u_ else -.08) + g.randrange(30) * .005; a, b = g.choice(CM), g.choice(CX)
@@ -35,7 +37,9 @@ def t_de(s):
 
 def options(x, cfg, u):
     """Pour chaque issue : (rang, meilleure cote du groupe de bookmakers, écart au juste prix, gagné, favori)"""
-    L = cfg["bookmakers"] + ([] if u else cfg["temoins"]); eq = x["eq"]; fav = max(x["p0"], key=x["p0"].get); O = []
+    # en NFL, les cotes mondiales viennent des données ouvertes : les matchs lus par crédit n'y servent qu'aux cotes françaises
+    if not u and x["ligue"] == "americanfootball_nfl" and "ouvert" not in x["prix"]: return []
+    L = cfg["bookmakers"] if u else cfg["bookmakers"] + cfg["temoins"] + ["ouvert"]; eq = x["eq"]; fav = max(x["p0"], key=x["p0"].get); O = []
     for n, p in x["p0"].items():
         c = max((x["prix"][k][n] for k in L if k in x["prix"]), default=0)
         if c > 1: O.append((1 if n == eq[0] else 3 if n == eq[1] else 2, c, p * c - 1, n == x["res"], n == fav))
@@ -52,24 +56,24 @@ def jouer(M, E, x, cfg, sortis=()):
                 s[0] = round(s[0] + min(r[6] * s[0], .1 * (s[0] - 35), 20) * y, 3); s[1] += 1; s[2] += g; s[3] = round(s[3] + y, 4); s[4] = round(s[4] + y * y, 4)
                 break
 
-def passer(finis, cfg, jour, semaine=None):
+def passer(finis, cfg, jour, semaine=None, seul=None):
     """Chaque jour : les modèles en lice jouent les matchs terminés. Chaque semaine : les 20 % les moins bons de chaque sport sortent,
-    séparément pour la France et le monde, jusqu'à 50 finalistes de chaque côté. Il faut au moins 20 nouveaux matchs dans la semaine."""
+    séparément pour la France et le monde, jusqu'à 50 finalistes de chaque côté. Il faut au moins MINI nouveaux matchs dans la semaine."""
     import datetime
     semaine = semaine or "%d-S%02d" % datetime.date.fromisoformat(jour).isocalendar()[:2]
     resume = {}; par = {}
     for x in finis:
         if x["res"] in x["p0"]: par.setdefault(x["sport"], []).append(x)
     connus = [f[:-5] for f in os.listdir(DD) if f.endswith(".json")] if os.path.isdir(DD) else []
-    for sp in sorted(set(par) | set(connus)):
+    for sp in sorted({seul} if seul else set(par) | set(connus)):
         L = par.get(sp, []); g = random.Random(sp)
         D = lire(DD, sp, lambda: {"sport": sp, "matchs": 0, "etat": {}, "jours": [], "sortis": {}, "semaines": [], "semaine": semaine, "neufs": 0})
-        if not L and D["semaine"] == semaine: continue
+        if not L and D["semaine"] >= semaine: continue
         B = lire(DM, sp, lambda: {"sport": sp, "debut": None, "coupe": None, "essayes": 1000, "m": [alea(g) for _ in range(1000)]})
         if not D["matchs"] and B["coupe"] is None: ecrire(DM, sp, B)
         M, E, X = B["m"], D["etat"], D["sortis"]
-        if D["semaine"] != semaine:                # nouvelle semaine : on trie sur ce qui a été joué jusque-là
-            if D["neufs"] >= 20:
+        if D["semaine"] < semaine:                # nouvelle semaine : on trie sur ce qui a été joué jusque-là
+            if D["neufs"] >= MINI:
                 n = 0
                 for u in (0, 1):
                     V = sorted((i for i, r in enumerate(M) if r[0] == u and str(i) not in X), key=lambda i: note(M[i], E.get(str(i))))

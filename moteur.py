@@ -266,8 +266,8 @@ def passage(etat, cfg, api, now, obs, rel, finis):
     except Exception as e: gratuits = 0; j.append("résultats gratuits : " + type(e).__name__)
     att = {}
     for x in rel.values():
-        if x["res"] is None and x["p1"] and D.timedelta(hours=3) < now - lire(x["debut"]) < D.timedelta(days=2.5): att[x["ligue"]] = att.get(x["ligue"], 0) + 1
-    for lg in sorted({p["ligue"] for p in etat["paris"] if p["etat"] == "ouvert" and now - lire(p["debut"]) > D.timedelta(hours=3)} | {k for k, n in att.items() if n >= 3}):
+        if x["res"] is None and D.timedelta(hours=3) < now - lire(x["debut"]) < D.timedelta(days=2.5): att.setdefault(x["ligue"], []).append(now - lire(x["debut"]))
+    for lg in sorted({p["ligue"] for p in etat["paris"] if p["etat"] == "ouvert" and now - lire(p["debut"]) > D.timedelta(hours=3)} | {k for k, a in att.items() if len(a) >= 6 or len(a) >= 2 and max(a) > D.timedelta(days=1.8)}):
         L = etat["ligues"].setdefault(lg, {}); ouverts = [p for p in etat["paris"] if p["ligue"] == lg and p["etat"] == "ouvert"]
         if jetons >= 2 and (not L.get("scores") or now - lire(L["scores"]) > D.timedelta(hours=8)):
             L["scores"] = iso(now); jetons -= 2
@@ -292,6 +292,11 @@ def passage(etat, cfg, api, now, obs, rel, finis):
     for i in [i for i, x in rel.items() if now - lire(x["debut"]) > (D.timedelta(hours=3) if x["res"] else D.timedelta(days=2.5))]: finis.append({"id": i, **rel.pop(i)})
     B = bilan(finis); ajouter(savoir, B)
     import tournoi as T
+    if isinstance(api, Api):
+        import ouvert
+        try: libres = ouvert.jouer(etat, cfg, jour, T)
+        except Exception as e: libres = 0; j.append("données ouvertes : " + type(e).__name__)
+    else: libres = 0
     etat.setdefault("tournoi", {}).update(T.passer(finis, cfg, jour))
     jx = etat.setdefault("jours", {}).setdefault(jour, {"lus": 0, "termines": 0, "clotures": 0, "ecarts": 0})
     jx["termines"] += len(finis); jx["clotures"] += sum(b["clotures"] for b in B.values()); jx["ecarts"] += len(M_)
@@ -299,23 +304,25 @@ def passage(etat, cfg, api, now, obs, rel, finis):
     aclore = {}
     for x in rel.values():
         if now + D.timedelta(minutes=3) < lire(x["debut"]) < now + D.timedelta(minutes=180) and (x["min1"] or x["min0"]) > 180: aclore[x["ligue"]] = aclore.get(x["ligue"], 0) + 1
-    # 4. choix des compétitions : clôtures imminentes d'abord, puis celles qui rapportent le plus de paris par crédit, avec exploration
+    # 4. choix des compétitions : clôtures imminentes d'abord, puis celles qui apportent le plus de matchs nouveaux
     urgent = {p["ligue"] for p in etat["paris"] if p["etat"] == "ouvert" and now < lire(p["debut"]) < now + D.timedelta(minutes=60)
               and p.get("cloture_min", 9999) > 60}
     cand = []; total = sum(L.get("lus", 0) for L in etat["ligues"].values()) + 1
     if jetons >= 1:
         for k, s in actifs.items():
             L = etat["ligues"].setdefault(k, {})
-            if not L.get("evts_maj") or now - lire(L["evts_maj"]) > D.timedelta(hours=6):
-                try: L["prochains"] = [e["commence_time"] for e in api(f"/sports/{k}/events")][:200]; L["evts_maj"] = iso(now)
+            if not L.get("evts_maj") or isinstance((L.get("prochains") or [[]])[0], str) or now - lire(L["evts_maj"]) > D.timedelta(hours=6):
+                try: L["prochains"] = [[e["commence_time"], e["id"]] for e in api(f"/sports/{k}/events")][:200]; L["evts_maj"] = iso(now)
                 except RuntimeError as e: j.append(str(e)); continue
-            n = sum(now < lire(t) < now + D.timedelta(hours=cfg["horizon_h"]) for t in L.get("prochains", []))
+            n = sum(now + D.timedelta(minutes=3) < lire(t) < now + D.timedelta(hours=cfg["horizon_h"]) and i not in rel for t, i in L.get("prochains", []))
             if k in urgent: cand.append((1e9, k))
-            elif aclore.get(k, 0) >= 2: cand.append((2 + aclore[k], k))     # sans cote de clôture, un relevé n'apprend rien
-            elif n:
-                lus = L.get("lus", 0); vu = L.get("vu"); age = (now - lire(vu)).total_seconds() / 3600 if vu else 99
-                if age < 1: continue
-                cand.append((((L.get("trouves", 0) + a_priori(s.get("group", ""))) / (lus + 1) + 0.5 * math.sqrt(math.log(total + 1) / (lus + 1))) * min(1, n / 5) * min(1, age / 12), k))
+            else:
+                # un crédit rapporte autant que de matchs nouveaux ; un sport déjà bien nourri passe après les autres
+                nourri = savoir.get(s.get("group", k), {}).get("matchs", 0) + sum(x["sport"] == s.get("group", k) for x in rel.values())
+                sec = (now - lire(L["vu"])).total_seconds() / 3600 if L.get("vu") else 99
+                if sec < 1: continue
+                val = (n * (0.3 if "utiles" in L and L["lus"] >= 4 and not L["utiles"] else 1) + 0.4 * aclore.get(k, 0)) / math.sqrt(1 + nourri / 50)
+                if val >= 1: cand.append((val, k))
     trouves = lus = 0
     for _, k in sorted(cand, reverse=True):
         if jetons < 1: break
@@ -326,7 +333,7 @@ def passage(etat, cfg, api, now, obs, rel, finis):
         for ev in evts:
             avant = len(etat["paris"]); no = len(obs); nr = len(rel)
             if analyser(etat, cfg, ev, k, actifs[k].get("group", k), now, obs, rel): trouves += 1; L["trouves"] = L.get("trouves", 0) + 1
-            L["trouves"] = L.get("trouves", 0) + 0.2 * (len(obs) > no); jx["lus"] += len(rel) - nr
+            L["utiles"] = L.get("utiles", 0) + len(rel) - nr; jx["lus"] += len(rel) - nr
             if len(etat["paris"]) > avant: etat["paris"][-1]["nul"] = any("Draw" in (cotes_h2h(b)[0] or {}) for b in ev["bookmakers"])
     etat.update(jetons=round(jetons, 3), dernier=iso(now), reste=api.reste, passages=etat["passages"] + 1)
     for k, s in etat["sports"].items():
@@ -334,7 +341,7 @@ def passage(etat, cfg, api, now, obs, rel, finis):
         s["regles"] = len(q); s["mises"] = round(sum(p["mise"] for p in q), 2); s["gain"] = round(sum(p["gain"] for p in q), 2)
     for s in rech.values(): s["beta"] = round(beta(s), 3)
     for s in etat["sports"].values(): s["beta"] = round(beta(s), 3); s["statut"] = statut(s); s["feu"] = feu(s)
-    etat["journal"] = ([{"t": iso(now), "lues": lus, "trouves": trouves, "gratuits": gratuits, "erreurs": j[:5]}] + etat["journal"])[:50]
+    etat["journal"] = ([{"t": iso(now), "lues": lus, "trouves": trouves, "gratuits": gratuits, "ouverts": libres, "erreurs": j[:5]}] + etat["journal"])[:50]
     return etat
 
 def diagnostic(cfg, api, now, n=15):

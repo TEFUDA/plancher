@@ -8,7 +8,7 @@
   "plafond_mise": 0.02,
   "part_coussin": 0.1,
   "mise_min": 0.1,
-  "horizon_h": 48,
+  "horizon_h": 96,
   "reference": [
     "pinnacle",
     "betfair_ex_eu"

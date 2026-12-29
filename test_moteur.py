@@ -15,7 +15,7 @@ class Faux:
         x = path.split("/")
         if path == "/sports": return [dict(key=k, group=k, active=True, has_outrights=False) for k in ("bon", "piege")]
         L = {i: e for i, e in s.ev.items() if e["k"] == x[2]}
-        if x[3] == "events": return [dict(commence_time=M.iso(e["t"])) for e in L.values() if e["t"] > s.now]
+        if x[3] == "events": return [dict(id=i, commence_time=M.iso(e["t"])) for i, e in L.items() if e["t"] > s.now]
         if x[3] == "scores":
             s.reste -= 2; return [dict(id=i, completed=True, home_team="A" + i, away_team="B" + i, scores=[dict(name="A" + i, score=str(int(e["win"]))), dict(name="B" + i, score=str(int(not e["win"])))])
                 for i, e in L.items() if s.now - D.timedelta(days=3) < e["t"] < s.now - D.timedelta(hours=3)]
@@ -64,6 +64,6 @@ Q = {"1": X("Manchester United", "Nottingham Forest"), "2": X("Manchester City",
 ev = lambda a, b, x, y, s="FT": {"strHomeTeam": a, "strAwayTeam": b, "intHomeScore": x, "intAwayScore": y, "strStatus": s}
 assert RS.completer(Q, N0, lambda c: {"events": [ev("Manchester United", "Nottingham Forest", "2", "0"), ev("Brighton", "Arsenal", "1", "1"), ev("Manchester City", "Leeds United", "1", "0", "HT")]}, pause=0) == 2
 assert (Q["1"]["res"], Q["2"]["res"], Q["3"]["res"]) == ("Manchester United", None, "Draw")
-r = [0, 0, .01, .1, 1, 3, .02]; x = {"id": "1", "sport": "z", "eq": ["A", "B"], "p0": {"A": .5, "B": .5}, "prix": {"onexbet": {"A": 2.1, "B": 1.9}, "winamax_fr": {"A": 1.9, "B": 1.9}}, "res": "A"}
+r = [0, 0, .01, .1, 1, 3, .02]; x = {"id": "1", "sport": "z", "eq": ["A", "B"], "ligue": "z", "p0": {"A": .5, "B": .5}, "prix": {"onexbet": {"A": 2.1, "B": 1.9}, "winamax_fr": {"A": 1.9, "B": 1.9}}, "res": "A"}
 E_ = {}; M_T.jouer([r, [1] + r[1:]], E_, x, cfg); assert E_ == {"0": [51.1, 1, 1, 1.1, 1.21]}, E_
 print("OK")
