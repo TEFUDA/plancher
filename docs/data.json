@@ -3000,7 +3000,7 @@
 }
 },
 "courbe": [],
-"passages": 17,
+"passages": 18,
 "labo": {
 "testees": 0,
 "observations": 0,
@@ -3010,10 +3010,18 @@
 "suivi": {},
 "bannies": []
 },
-"jetons": 30.759,
-"dernier": "2026-12-29T11:30:25Z",
+"jetons": 32.855,
+"dernier": "2026-12-29T11:49:12Z",
 "reste": 403.0,
 "journal": [
+{
+"t": "2026-12-29T11:49:12Z",
+"lues": 0,
+"trouves": 0,
+"gratuits": 1,
+"ouverts": 0,
+"erreurs": []
+},
 {
 "t": "2026-12-29T11:30:25Z",
 "lues": 0,
@@ -3176,6 +3184,45 @@
 0
 ]
 }
+},
+"Soccer": {
+"matchs": 1,
+"clotures": 0,
+"resultats": 0,
+"ll0": 0.0,
+"ll1": 0.0,
+"livres": {
+"unibet_fr": [
+2,
+-0.26466,
+0
+],
+"winamax_fr": [
+2,
+-0.29272,
+0
+],
+"betsson": [
+2,
+-0.12733,
+0
+],
+"marathonbet": [
+2,
+-0.14517,
+0
+],
+"pmu_fr": [
+2,
+-0.24442,
+0
+],
+"netbet_fr": [
+2,
+-0.24599,
+0
+]
+}
 }
 },
 "jours": {
@@ -3187,7 +3234,7 @@
 },
 "2026-12-29": {
 "lus": 294,
-"termines": 1,
+"termines": 2,
 "clotures": 0,
 "ecarts": 0,
 "propline": 149
@@ -3209,6 +3256,16 @@
 "prouves": 0,
 "essayes": 60000,
 "jour": "2026-12-28"
+},
+"Soccer": {
+"en_lice": 10000,
+"sortis": 0,
+"matchs": 1,
+"ont_parie": 1860,
+"gagnants": 489,
+"prouves": 0,
+"essayes": 60000,
+"jour": "2026-12-29"
 }
 },
 "ouvert": {
@@ -3225,14 +3282,17 @@
 "frais": true
 },
 "propline": {
-"t": "2026-12-29T11:30:25Z",
+"t": "2026-12-29T11:49:12Z",
 "reste": null,
 "requetes": 0,
+"bookmakers": 0,
+"cotes": 0,
+"infos": 0,
 "sports": {
 "American Football": {
 "suivis": 2,
 "cotes_fr": 1,
-"resultats": 0
+"resultats": 1
 },
 "Basketball": {
 "suivis": 38,
