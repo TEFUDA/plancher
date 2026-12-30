@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Arène de trading en papier</title></head><body>
+<p style="font:16px system-ui;padding:20px">Chargement…</p>
+<script>
+// Page fixe : elle va chercher la dernière version de arene.html, car l'hébergeur garde longtemps les anciennes copies.
+fetch('https://raw.githubusercontent.com/TEFUDA/plancher/trading/arene.html?'+Date.now()).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{document.open();document.write(t);document.close()}).catch(()=>{document.querySelector('p').textContent='Page momentanément injoignable. Réessaie dans quelques minutes.'});
+</script></body></html>
