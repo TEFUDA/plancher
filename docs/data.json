@@ -20,9 +20,10 @@
 "mise": 0.3,
 "etat": "ouvert",
 "vote": null,
-"cloture": null,
+"cloture": -0.003,
 "championne": null,
-"nul": true
+"nul": true,
+"cloture_min": 78
 }
 ],
 "sports": {
@@ -129,8 +130,8 @@
 ]
 ],
 "evts_maj": "2026-12-30T16:08:27Z",
-"lus": 25,
-"vu": "2026-12-30T17:10:43Z",
+"lus": 26,
+"vu": "2026-12-30T18:11:54Z",
 "trouves": 0.2,
 "utiles": 8
 },
@@ -211,8 +212,8 @@
 ]
 ],
 "evts_maj": "2026-12-30T16:08:27Z",
-"lus": 18,
-"vu": "2026-12-30T17:10:43Z",
+"lus": 19,
+"vu": "2026-12-30T18:11:54Z",
 "trouves": 0.0,
 "utiles": 1
 },
@@ -350,8 +351,8 @@
 ]
 ],
 "evts_maj": "2026-12-30T16:08:27Z",
-"lus": 12,
-"vu": "2026-12-30T17:10:43Z",
+"lus": 13,
+"vu": "2026-12-30T18:11:54Z",
 "trouves": 0.0,
 "utiles": 3,
 "scores": "2026-12-30T06:56:43Z"
@@ -557,8 +558,8 @@
 ]
 ],
 "evts_maj": "2026-12-30T16:08:27Z",
-"lus": 30,
-"vu": "2026-12-30T17:10:43Z",
+"lus": 31,
+"vu": "2026-12-30T18:11:54Z",
 "trouves": 0.2,
 "utiles": 45,
 "scores": "2026-12-30T11:01:52Z"
@@ -611,8 +612,8 @@
 ]
 ],
 "evts_maj": "2026-12-30T17:10:43Z",
-"lus": 5,
-"vu": "2026-12-30T17:10:43Z",
+"lus": 6,
+"vu": "2026-12-30T18:11:54Z",
 "utiles": 0
 },
 "boxing_boxing": {
@@ -704,8 +705,8 @@
 ]
 ],
 "evts_maj": "2026-12-30T16:08:27Z",
-"lus": 9,
-"vu": "2026-12-30T17:10:43Z",
+"lus": 10,
+"vu": "2026-12-30T18:11:54Z",
 "trouves": 0.0,
 "utiles": 2
 },
@@ -802,8 +803,8 @@
 ]
 ],
 "evts_maj": "2026-12-30T16:08:27Z",
-"lus": 8,
-"vu": "2026-12-30T17:10:43Z",
+"lus": 9,
+"vu": "2026-12-30T18:11:54Z",
 "trouves": 0.0,
 "utiles": 6,
 "scores": "2026-12-30T12:02:56Z"
@@ -918,8 +919,8 @@
 ]
 ],
 "evts_maj": "2026-12-30T16:08:27Z",
-"lus": 23,
-"vu": "2026-12-30T17:10:43Z",
+"lus": 24,
+"vu": "2026-12-30T18:11:54Z",
 "trouves": 0.0,
 "utiles": 4,
 "scores": "2026-12-30T05:55:10Z"
@@ -1581,8 +1582,8 @@
 ]
 ],
 "evts_maj": "2026-12-30T16:08:27Z",
-"lus": 11,
-"vu": "2026-12-30T17:10:43Z",
+"lus": 12,
+"vu": "2026-12-30T18:11:54Z",
 "trouves": 2.2,
 "utiles": 7
 },
@@ -2261,9 +2262,10 @@
 ]
 ],
 "evts_maj": "2026-12-30T16:08:27Z",
-"lus": 2,
-"vu": "2026-12-29T04:46:19Z",
-"trouves": 0.0
+"lus": 3,
+"vu": "2026-12-30T18:11:54Z",
+"trouves": 0.0,
+"utiles": 1
 },
 "soccer_saudi_arabia_pro_league": {
 "prochains": [
@@ -2393,9 +2395,9 @@
 ]
 ],
 "evts_maj": "2026-12-30T16:08:27Z",
-"lus": 2,
-"vu": "2026-12-29T20:40:22Z",
-"utiles": 4
+"lus": 3,
+"vu": "2026-12-30T18:11:54Z",
+"utiles": 6
 },
 "soccer_spain_segunda_division": {
 "prochains": [
@@ -2445,9 +2447,9 @@
 ]
 ],
 "evts_maj": "2026-12-30T16:08:27Z",
-"lus": 2,
-"vu": "2026-12-29T20:40:22Z",
-"utiles": 4
+"lus": 3,
+"vu": "2026-12-30T18:11:54Z",
+"utiles": 6
 },
 "soccer_spl": {
 "prochains": [
@@ -2769,7 +2771,7 @@
 }
 },
 "courbe": [],
-"passages": 50,
+"passages": 51,
 "labo": {
 "testees": 0,
 "observations": 0,
@@ -2779,10 +2781,18 @@
 "suivi": {},
 "bannies": []
 },
-"jetons": 38.413,
-"dernier": "2026-12-30T17:10:43Z",
-"reste": 200.0,
+"jetons": 33.256,
+"dernier": "2026-12-30T18:11:54Z",
+"reste": 188.0,
 "journal": [
+{
+"t": "2026-12-30T18:11:54Z",
+"lues": 12,
+"trouves": 0,
+"gratuits": 0,
+"ouverts": 0,
+"erreurs": []
+},
 {
 "t": "2026-12-30T17:10:43Z",
 "lues": 11,
@@ -3166,23 +3176,17 @@
 "lues": 19,
 "trouves": 0,
 "erreurs": []
-},
-{
-"t": "2026-12-28T20:22:53Z",
-"lues": 3,
-"trouves": 0,
-"erreurs": []
 }
 ],
 "recherche": {
 "Ice Hockey": {
 "prior": 0.3,
-"n": 3,
-"clv": 0.09885999999999999,
-"clv2": 0.0048108933999999985,
-"xy": 0.0008271233999999998,
-"xx": 0.00034507439999999993,
-"beta": 0.314
+"n": 5,
+"clv": 0.18474,
+"clv2": 0.0093530784,
+"xy": 0.0023281312,
+"xx": 0.0011853033999999999,
+"beta": 0.339
 },
 "Basketball": {
 "prior": 0.3,
@@ -3584,11 +3588,11 @@
 "propline": 1099
 },
 "2026-12-30": {
-"lus": 918,
+"lus": 977,
 "termines": 445,
 "clotures": 280,
-"ecarts": 5,
-"propline": 864
+"ecarts": 7,
+"propline": 918
 }
 },
 "labo_temoins": {
@@ -3806,32 +3810,32 @@
 "couverts": [],
 "controle": {},
 "collecte": {
-"t": "2026-12-30T17:05:03Z",
+"t": "2026-12-30T18:05:03Z",
 "probleme": "compte suspendu",
 "frais": true
 },
 "propline": {
-"t": "2026-12-30T17:10:43Z",
-"reste": 145,
-"requetes": 26,
+"t": "2026-12-30T18:11:54Z",
+"reste": 124,
+"requetes": 21,
 "bookmakers": 133,
-"cotes": 67173,
-"infos": 94,
+"cotes": 72151,
+"infos": 119,
 "sports": {
 "American Football": {
-"suivis": 6,
-"cotes_fr": 2,
-"resultats": 6
+"suivis": 14,
+"cotes_fr": 10,
+"resultats": 14
 },
 "American Football Handicap": {
-"suivis": 28,
-"cotes_fr": 5,
-"resultats": 28
+"suivis": 36,
+"cotes_fr": 13,
+"resultats": 36
 },
 "American Football Totaux": {
-"suivis": 28,
-"cotes_fr": 5,
-"resultats": 28
+"suivis": 36,
+"cotes_fr": 13,
+"resultats": 36
 },
 "Basketball": {
 "suivis": 90,
@@ -3839,14 +3843,14 @@
 "resultats": 26
 },
 "Basketball Handicap": {
-"suivis": 208,
+"suivis": 211,
 "cotes_fr": 7,
-"resultats": 106
+"resultats": 109
 },
 "Basketball Totaux": {
-"suivis": 238,
+"suivis": 250,
 "cotes_fr": 9,
-"resultats": 127
+"resultats": 136
 },
 "Boxing": {
 "suivis": 5,
@@ -3864,7 +3868,7 @@
 "resultats": 4
 },
 "Ice Hockey": {
-"suivis": 48,
+"suivis": 49,
 "cotes_fr": 5,
 "resultats": 5
 },
@@ -3889,24 +3893,24 @@
 "resultats": 65
 },
 "Soccer Totaux": {
-"suivis": 130,
-"cotes_fr": 73,
-"resultats": 64
+"suivis": 131,
+"cotes_fr": 74,
+"resultats": 65
 },
 "Tennis": {
-"suivis": 105,
+"suivis": 110,
 "cotes_fr": 0,
 "resultats": 0
 },
 "Tennis Handicap": {
-"suivis": 48,
+"suivis": 50,
 "cotes_fr": 0,
-"resultats": 48
+"resultats": 50
 },
 "Tennis Totaux": {
-"suivis": 51,
+"suivis": 56,
 "cotes_fr": 0,
-"resultats": 51
+"resultats": 56
 },
 "Volleyball": {
 "suivis": 66,
@@ -3919,7 +3923,7 @@
 "resultats": 0
 },
 "Volleyball Totaux": {
-"suivis": 83,
+"suivis": 84,
 "cotes_fr": 0,
 "resultats": 0
 }
@@ -3928,757 +3932,757 @@
 },
 "vitesse": {
 "bovada": [
-20951,
-68,
+21166,
+71,
 3,
 2
 ],
 "sazka": [
-9017,
-31,
+9148,
+34,
 2,
 1
 ],
 "unibet": [
-13853,
-678,
+14056,
+681,
 614,
 604
 ],
 "hardrock": [
-12393,
-480,
+12565,
+483,
 449,
 439
 ],
 "heritage": [
-2694,
+2824,
 0,
 0,
 0
 ],
 "onexbet": [
-477,
-29,
+509,
+31,
 0,
 0
 ],
 "draftkings": [
-9571,
-170,
+9760,
+171,
 123,
 118
 ],
 "kalshi": [
-7225,
-1608,
+7335,
+1620,
 1358,
 1325
 ],
 "elabet": [
-1976,
+2059,
 7,
 0,
 0
 ],
 "interwetten": [
-1062,
+1115,
 3,
 0,
 0
 ],
 "sevenbet": [
-3547,
-93,
+3703,
+95,
 55,
 54
 ],
 "stoiximan": [
-12014,
+12180,
 98,
 95,
 91
 ],
 "superbet_ro": [
-998,
+1059,
 0,
 0,
 0
 ],
 "winmasters": [
-2896,
+3036,
 0,
 0,
 0
 ],
 "admiralbet": [
-1704,
+1740,
 1,
 1,
 0
 ],
 "betmgm": [
-11781,
+11938,
 2,
 1,
 0
 ],
 "betonlineag": [
-4475,
+4560,
 2,
 0,
 0
 ],
 "betparx": [
-12646,
-444,
+12829,
+447,
 419,
 410
 ],
 "betrivers": [
-11448,
-381,
+11623,
+383,
 357,
 350
 ],
 "eplay24": [
-12580,
+12645,
 4,
 4,
 1
 ],
 "fanatics": [
-16413,
-135,
+16598,
+136,
 124,
 122
 ],
 "fanduel": [
-9812,
-380,
+9934,
+381,
 361,
 360
 ],
 "ladbrokes_be": [
-9801,
+9867,
 21,
 18,
 16
 ],
 "lowvig": [
-4477,
+4562,
 7,
 1,
 0
 ],
 "maxbet": [
-3228,
+3299,
 220,
 216,
 215
 ],
 "merkurxbet": [
-8360,
+8414,
 0,
 0,
 0
 ],
 "palmerbet": [
-19231,
+19330,
 15,
 10,
 3
 ],
 "polymarket": [
-7674,
-1326,
+7781,
+1333,
 1178,
 1146
 ],
 "prophetx": [
-7927,
-731,
+8069,
+738,
 624,
 578
 ],
 "snai": [
-8208,
+8273,
 3,
 1,
 0
 ],
 "soccerbet": [
-4499,
+4560,
 66,
 61,
 56
 ],
 "thescorebet": [
-6595,
+6708,
 2,
 1,
 0
 ],
 "toto": [
-15617,
+15690,
 8,
 4,
 1
 ],
 "veikkaus": [
-15129,
+15322,
 15,
 5,
 2
 ],
 "betfair_ex": [
-7887,
-875,
+7959,
+878,
 802,
 774
 ],
 "eurobet": [
-8552,
+8620,
 1,
 0,
 0
 ],
 "williamhill_it": [
-9530,
+9602,
 2,
 1,
 0
 ],
 "matchbook": [
-3406,
-15,
+3539,
+16,
 0,
 0
 ],
 "ballybet": [
-7022,
-9,
+7182,
+12,
 9,
 6
 ],
 "smarkets": [
-4057,
-3,
+4190,
+4,
 0,
 0
 ],
 "starsports": [
-1429,
+1460,
 1,
 0,
 0
 ],
 "bet105": [
-2600,
+2728,
 0,
 0,
 0
 ],
 "bet99": [
-2639,
-82,
+2762,
+83,
 55,
 54
 ],
 "betdex": [
-2278,
+2382,
 3,
 0,
 0
 ],
 "betway": [
-818,
+863,
 1,
 0,
 0
 ],
 "dafabet": [
-2111,
+2242,
 7,
 4,
 2
 ],
 "danskespil": [
-2615,
+2757,
 1,
 0,
 0
 ],
 "jazzsports": [
-2614,
+2741,
 9,
 0,
 0
 ],
 "marathon": [
-1585,
+1663,
 1,
 0,
 0
 ],
 "miseojeu": [
-2351,
+2466,
 3,
 0,
 0
 ],
 "novig": [
-2116,
-300,
+2231,
+314,
 98,
 84
 ],
 "opap_retail": [
-1941,
+2028,
 0,
 0,
 0
 ],
 "pamestoixima": [
-1948,
+2035,
 3,
 0,
 0
 ],
 "playalberta": [
-1437,
+1506,
 8,
 0,
 0
 ],
 "sbobet": [
-1700,
+1791,
 1,
 0,
 0
 ],
 "tonybet": [
-2359,
-2,
+2469,
+3,
 0,
 0
 ],
 "underdog_predict": [
-1159,
+1232,
 1,
 1,
 0
 ],
 "unibet_ro": [
-1953,
+2053,
 4,
 2,
 1
 ],
 "yajuego": [
-2931,
+3067,
 1,
 0,
 0
 ],
 "betus": [
-951,
+1010,
 0,
 0,
 0
 ],
 "youwager": [
-1082,
+1123,
 0,
 0,
 0
 ],
 "admiralbet_de": [
-516,
-0,
-0,
-0
-],
-"betika": [
-495,
-1,
-0,
-0
-],
-"betpoint": [
-55,
-0,
-0,
-0
-],
-"efbet": [
-879,
-2,
-0,
-0
-],
-"fortuna_cz": [
-857,
-0,
-0,
-0
-],
-"fortuna_pl": [
-532,
-0,
-0,
-0
-],
-"jouezsport": [
-1011,
-0,
-0,
-0
-],
-"livescorebet": [
-770,
-0,
-0,
-0
-],
-"lottomatica": [
-143,
-0,
-0,
-0
-],
-"marcaapuestas": [
-902,
-0,
-0,
-0
-],
-"napoleon": [
-387,
-0,
-0,
-0
-],
-"norsktipping": [
-432,
-0,
-0,
-0
-],
-"olybet": [
-879,
-0,
-0,
-0
-],
-"placard": [
-866,
-0,
-0,
-0
-],
-"playup": [
-703,
-3,
-0,
-0
-],
-"pmu": [
-614,
-0,
-0,
-0
-],
-"polymarket_us": [
-679,
-42,
-0,
-0
-],
-"pred": [
-334,
-12,
-0,
-0
-],
-"psk": [
-674,
-2,
-0,
-0
-],
-"solverde": [
-470,
-0,
-0,
-0
-],
-"sportium": [
-864,
-0,
-0,
-0
-],
-"sportna": [
-454,
-3,
-0,
-0
-],
-"sportybet_ng": [
-978,
-1,
-0,
-0
-],
-"sts": [
-984,
-1,
-0,
-0
-],
-"supabets": [
-519,
-1,
-0,
-0
-],
-"superbet_pl": [
-410,
-0,
-0,
-0
-],
-"supersport": [
-881,
-1,
-0,
-0
-],
-"sxbet": [
-988,
-8,
-0,
-0
-],
-"teapuesto": [
-562,
-1,
-0,
-0
-],
-"tipico": [
-504,
-0,
-0,
-0
-],
-"totalbet": [
-1128,
-0,
-0,
-0
-],
-"bet9ja": [
-539,
-0,
-0,
-0
-],
-"meridianbet": [
-640,
-0,
-0,
-0
-],
-"netbet_ro": [
-650,
-0,
-0,
-0
-],
-"novibet": [
-669,
-0,
-0,
-0
-],
-"paddypower": [
-502,
-1,
-0,
-0
-],
-"strendus": [
-381,
-5,
-0,
-0
-],
-"synot": [
-734,
-2,
-0,
-0
-],
-"wplay": [
-688,
-0,
-0,
-0
-],
-"tab_au": [
-142,
-0,
-0,
-0
-],
-"codere": [
-442,
-1,
-0,
-0
-],
-"codere_co": [
-442,
-1,
-0,
-0
-],
-"coderemx": [
-580,
-0,
-0,
-0
-],
-"betclic_pt": [
-461,
-0,
-0,
-0
-],
-"hyperliquid": [
-15,
-1,
-0,
-0
-],
-"lvbet": [
-448,
-0,
-0,
-0
-],
-"skybet": [
-425,
-0,
-0,
-0
-],
-"tipp3": [
-168,
-0,
-0,
-0
-],
-"tippmix": [
-359,
-0,
-0,
-0
-],
-"winamax": [
-364,
-0,
-0,
-0
-],
-"betway_za": [
-559,
-5,
-0,
-0
-],
-"betclic": [
-426,
-0,
-0,
-0
-],
-"betvictor": [
-371,
-0,
-0,
-0
-],
-"easybet": [
-1011,
-3,
-0,
-0
-],
-"genybet": [
-315,
-0,
-0,
-0
-],
-"germania": [
-332,
-8,
-0,
-0
-],
-"hollywoodbets": [
-324,
-34,
-0,
-0
-],
-"ladbrokes": [
-421,
-0,
-0,
-0
-],
-"merkurbets": [
-200,
-0,
-0,
-0
-],
-"mozzart": [
-396,
-1,
-0,
-0
-],
-"sport888": [
-438,
-1,
-0,
-0
-],
-"sportpesa": [
-439,
-2,
-0,
-0
-],
-"tenbet_za": [
 543,
 0,
 0,
 0
 ],
-"yesplay": [
-756,
+"betika": [
+522,
 1,
 0,
 0
 ],
+"betpoint": [
+58,
+0,
+0,
+0
+],
+"efbet": [
+923,
+2,
+0,
+0
+],
+"fortuna_cz": [
+881,
+0,
+0,
+0
+],
+"fortuna_pl": [
+550,
+0,
+0,
+0
+],
+"jouezsport": [
+1062,
+0,
+0,
+0
+],
+"livescorebet": [
+797,
+0,
+0,
+0
+],
+"lottomatica": [
+162,
+0,
+0,
+0
+],
+"marcaapuestas": [
+929,
+0,
+0,
+0
+],
+"napoleon": [
+405,
+0,
+0,
+0
+],
+"norsktipping": [
+454,
+0,
+0,
+0
+],
+"olybet": [
+923,
+0,
+0,
+0
+],
+"placard": [
+893,
+0,
+0,
+0
+],
+"playup": [
+728,
+3,
+0,
+0
+],
+"pmu": [
+641,
+0,
+0,
+0
+],
+"polymarket_us": [
+711,
+45,
+0,
+0
+],
+"pred": [
+366,
+12,
+0,
+0
+],
+"psk": [
+697,
+2,
+0,
+0
+],
+"solverde": [
+489,
+0,
+0,
+0
+],
+"sportium": [
+891,
+0,
+0,
+0
+],
+"sportna": [
+473,
+3,
+0,
+0
+],
+"sportybet_ng": [
+1022,
+2,
+0,
+0
+],
+"sts": [
+1028,
+1,
+0,
+0
+],
+"supabets": [
+542,
+1,
+0,
+0
+],
+"superbet_pl": [
+432,
+0,
+0,
+0
+],
+"supersport": [
+924,
+1,
+0,
+0
+],
+"sxbet": [
+1033,
+8,
+0,
+0
+],
+"teapuesto": [
+589,
+1,
+0,
+0
+],
+"tipico": [
+530,
+0,
+0,
+0
+],
+"totalbet": [
+1172,
+0,
+0,
+0
+],
+"bet9ja": [
+566,
+0,
+0,
+0
+],
+"meridianbet": [
+665,
+0,
+0,
+0
+],
+"netbet_ro": [
+675,
+0,
+0,
+0
+],
+"novibet": [
+688,
+0,
+0,
+0
+],
+"paddypower": [
+528,
+1,
+0,
+0
+],
+"strendus": [
+390,
+5,
+0,
+0
+],
+"synot": [
+770,
+2,
+0,
+0
+],
+"wplay": [
+714,
+0,
+0,
+0
+],
+"tab_au": [
+156,
+0,
+0,
+0
+],
+"codere": [
+461,
+1,
+0,
+0
+],
+"codere_co": [
+461,
+1,
+0,
+0
+],
+"coderemx": [
+605,
+0,
+0,
+0
+],
+"betclic_pt": [
+482,
+0,
+0,
+0
+],
+"hyperliquid": [
+18,
+1,
+0,
+0
+],
+"lvbet": [
+464,
+0,
+0,
+0
+],
+"skybet": [
+442,
+0,
+0,
+0
+],
+"tipp3": [
+189,
+0,
+0,
+0
+],
+"tippmix": [
+386,
+0,
+0,
+0
+],
+"winamax": [
+384,
+0,
+0,
+0
+],
+"betway_za": [
+578,
+6,
+0,
+0
+],
+"betclic": [
+445,
+0,
+0,
+0
+],
+"betvictor": [
+390,
+0,
+0,
+0
+],
+"easybet": [
+1047,
+5,
+0,
+0
+],
+"genybet": [
+325,
+0,
+0,
+0
+],
+"germania": [
+345,
+8,
+0,
+0
+],
+"hollywoodbets": [
+341,
+40,
+0,
+0
+],
+"ladbrokes": [
+440,
+0,
+0,
+0
+],
+"merkurbets": [
+207,
+0,
+0,
+0
+],
+"mozzart": [
+414,
+1,
+0,
+0
+],
+"sport888": [
+457,
+1,
+0,
+0
+],
+"sportpesa": [
+458,
+3,
+0,
+0
+],
+"tenbet_za": [
+562,
+0,
+0,
+0
+],
+"yesplay": [
+791,
+3,
+0,
+0
+],
 "coral": [
-62,
+65,
 0,
 0,
 0
@@ -10665,7 +10669,7 @@
 "d_n": 0,
 "d15": 0,
 "d60": 0,
-"ouverts": 0
+"ouverts": 1
 },
 "meneurs": {
 "meneurs Soccer": {
@@ -10722,7 +10726,7 @@
 "d_n": 7,
 "d15": 4,
 "d60": 3,
-"ouverts": 16
+"ouverts": 17
 },
 "lignes Basketball total": {
 "n": 20,
@@ -10739,7 +10743,7 @@
 "d_n": 17,
 "d15": 6,
 "d60": 4,
-"ouverts": 10
+"ouverts": 12
 },
 "lignes Ice Hockey hand": {
 "n": 1,
@@ -10829,7 +10833,7 @@
 "d_n": 1,
 "d15": 0,
 "d60": 0,
-"ouverts": 2
+"ouverts": 4
 }
 },
 "retard": {
@@ -10848,7 +10852,7 @@
 "d_n": 0,
 "d15": 0,
 "d60": 0,
-"ouverts": 1
+"ouverts": 2
 },
 "retard Basketball": {
 "ouverts": 6
@@ -10868,7 +10872,7 @@
 "d_n": 1,
 "d15": 1,
 "d60": 1,
-"ouverts": 0
+"ouverts": 1
 },
 "retard Basketball Totaux": {
 "n": 9,
@@ -10891,7 +10895,7 @@
 "ouverts": 1
 },
 "retard Ice Hockey": {
-"ouverts": 2
+"ouverts": 3
 },
 "retard Ice Hockey Handicap": {
 "ouverts": 1
@@ -10986,6 +10990,9 @@
 }
 },
 "france": {
+"france Basketball Handicap": {
+"ouverts": 1
+},
 "france Tennis": {
 "n": 0,
 "ok": 0,
@@ -11169,36 +11176,76 @@
 "battent": 0
 },
 "carnet": {
-"MMA": [
-1,
+"American Football": [
+8,
+[]
+],
+"Soccer": [
+97,
+[]
+],
+"Volleyball": [
+12,
 []
 ],
 "Cricket": [
 24,
 []
 ],
-"Volleyball": [
-17,
-[]
-],
-"Boxing": [
-17,
-[]
-],
-"Soccer": [
-98,
+"Snooker": [
+8,
 []
 ],
 "Darts": [
 6,
 []
 ],
-"Ice Hockey": [
-84,
+"Basketball": [
+591,
 []
 ],
-"Snooker": [
-8,
+"Ice Hockey": [
+77,
+[
+[
+"bovada",
+22,
+1.8,
+18,
+13
+],
+[
+"pinnacle",
+22,
+1.7,
+14,
+0
+],
+[
+"sazka",
+22,
+2.0,
+14,
+0
+],
+[
+"veikkaus",
+22,
+1.8,
+9,
+0
+],
+[
+"jouezsport",
+22,
+1.6,
+0,
+0
+]
+]
+],
+"Rugby": [
+14,
 []
 ],
 "Tennis": [
@@ -11206,9 +11253,9 @@
 [
 [
 "polymarket",
-34,
+36,
 3.5,
-29,
+28,
 4
 ],
 [
@@ -11219,67 +11266,70 @@
 10
 ],
 [
+"unibet",
+20,
+3.2,
+20,
+0
+],
+[
 "hardrock",
-23,
-3.0,
+24,
+2.9,
 17,
 0
 ],
 [
 "betparx",
-28,
-2.6,
+29,
+2.5,
 14,
-17
+18
 ],
 [
 "draftkings",
-36,
-2.5,
+37,
+2.4,
 14,
 4
 ],
 [
 "fanatics",
-42,
-2.2,
-12,
-5
+44,
+2.1,
+11,
+6
 ],
 [
 "sazka",
-27,
+28,
 1.5,
 7,
 0
 ],
 [
 "merkurxbet",
-24,
+26,
 1.8,
 4,
 0
 ]
 ]
 ],
-"Esports": [
-86,
-[]
-],
-"American Football": [
-8,
-[]
-],
-"Rugby": [
-14,
-[]
-],
 "Table Tennis": [
 89,
 []
 ],
-"Basketball": [
-586,
+"MMA": [
+1,
+[]
+],
+"Esports": [
+86,
+[]
+],
+"Boxing": [
+17,
 []
 ]
 },
