@@ -42,7 +42,7 @@ def lire_match(S, lg, gr, ev, now):
             m = round((now - M.lire(x["t"])).total_seconds() / 60)
             if L[x["livre"]][x["rang"]] * (ALLEMAGNE[x["livre"]] if n == "allemagne" else 1) >= x["cote"] * .995: x["vu"] = m
             else: x["fini"] = m
-        if x and pin and len(pin) == len(noms): x["p1"] = round(M.sans_marge(pin)[x["rang"]], 4)
+        if x and pin and len(pin) == len(noms): x["p1"], x["tp"] = round(M.sans_marge(pin)[x["rang"]], 4), M.iso(now)
     if h > .05: retard(S, B, lg, gr, ev, noms, L, now); meneurs(B, lg, gr, ev, noms, L, now)
     if ev["ligne"][0] == "total" and c == "basketball_nba": B["total"][i.split("|")[0]] = [ev["ligne"][1], ev["commence_time"]]
     if ev["ligne"][0] != "h2h": return
@@ -50,7 +50,7 @@ def lire_match(S, lg, gr, ev, now):
         x = B["ouverts"].get(k)
         if not x: continue
         pin = L.get("pinnacle")
-        if pin and len(pin) == len(noms): x["p1"] = round(M.sans_marge(pin)[x["rang"]], 4)
+        if pin and len(pin) == len(noms): x["p1"], x["tp"] = round(M.sans_marge(pin)[x["rang"]], 4), M.iso(now)
         if x["piste"] == "absences" and len(x["suite"]) < 15: x["suite"].append([round((now - M.lire(x["t"])).total_seconds() / 60), {b: o[x["rang"]] for b, o in L.items() if len(o) == len(noms)}])
     if h > 1.7 or len(noms) != 2: return
     if c == "hockey_nhl":
@@ -145,7 +145,7 @@ def lignes(S, k, e, gr, now):
 def suivre(x, L, now):
     """Dernier juste prix de Pinnacle, et durée pendant laquelle la bonne cote est restée affichée."""
     pin = L.get("pinnacle")
-    if pin: x["p1"] = round(M.sans_marge(pin)[x["rang"]], 4)
+    if pin: x["p1"], x["tp"] = round(M.sans_marge(pin)[x["rang"]], 4), M.iso(now)
     if "fini" not in x and x["livre"] in L:
         m = round((now - M.lire(x["t"])).total_seconds() / 60)
         if L[x["livre"]][x["rang"]] >= x["cote"] * .99: x["vu"] = m
@@ -226,6 +226,30 @@ def direct(S, api, now):
                 del B["vus"][f"mitemps#{i}"]; n = [f"Plus de {l:g}", f"Moins de {l:g}"]
                 prendre(B, "mitemps", i, c, e["commence_time"], 1, n, {b: [o[z] for z in n] for b, (o, _) in R[l].items() if set(o) == set(n)}, now, ligne=l, avant_match=av, pause=H)
 
+def mesure(x):
+    """Le juste prix a-t-il été relu après la prise du pari, et près du début ? Sinon l'avance ne serait que l'écart du départ, pas une avance sur la cote finale."""
+    if not x["p1"]: return False
+    if "tp" in x: return M.lire(x["tp"]) - M.lire(x["t"]) >= D.timedelta(minutes=5) and M.lire(x["debut"]) - M.lire(x["tp"]) <= D.timedelta(hours=3)
+    return bool(x.get("ancien")) and max(x.get("vu", 0), x.get("fini", 0)) >= 5
+
+def recompter(B):
+    """Une seule fois, le 31/12/2026 : l'avance comptait aussi des paris jamais relus. On la refait à partir des paris terminés."""
+    if B.get("avance_v2"): return
+    T = [("bilan", B.setdefault("bilan", {})), ("livres", B.setdefault("livres", {})), ("livres_j", B.setdefault("livres_j", {}))]
+    for _, t in T:
+        for z in t.values(): z.update(clv_n=0, clv=0, clv2=0, clv_plus=0)
+    J = [x for x in B.get("joueurs", {}).values() if x.get("fin")]
+    for x in B.get("clos", []) + J:
+        x["ancien"] = True
+        if not mesure(x): continue
+        v = x["cote"] * x["p1"] - 1; N = []
+        if "piste" in x: N = [("bilan", x["piste"])] + ([("bilan", "tient " + x["piste"])] if x.get("vu", 0) >= 4 else []) + ([("bilan", "tranche gros écart")] if x["piste"].startswith("retard ") and x["ecart"] >= .05 else []) + ([("livres", x["livre"])] if x["piste"].split()[0] in ("retard", "lignes", "meneurs") else [])
+        else: N = [("bilan", f"joueurs {x['sport'].split('_')[1].upper()} {x['marche']}"), ("livres_j", x["livre"])] + ([("bilan", "tient joueurs")] if x.get("vu", 0) >= 15 else [])
+        for t, n in N:
+            z = dict(T)[t].get(n)
+            if z is not None: z["clv_n"] += 1; z["clv"] = round(z["clv"] + v, 5); z["clv2"] = round(z["clv2"] + v * v, 6); z["clv_plus"] += v > 0
+    B["avance_v2"] = True
+
 def ajouter(z, x, y, now):
     """y : gain pour 1 € misé, ou None si le résultat est inconnu (on garde alors seulement l'avance sur la clôture)."""
     for k in ("n", "ok", "gain", "carre", "clv_n", "clv", "clv_plus", "fr", "gain_fr", "sans_res", "clv2", "d_n", "d15", "d60"): z.setdefault(k, 0)
@@ -234,7 +258,7 @@ def ajouter(z, x, y, now):
     else:
         z["n"] += 1; z["ok"] += y > 0; z["gain"] = round(z["gain"] + y, 4); z["carre"] = round(z["carre"] + y * y, 4)
         if x["fr"]: z["fr"] += 1; z["gain_fr"] = round(z["gain_fr"] + (x["fr"] - 1 if y > 0 else -1), 4)
-    if x["p1"]: v = x["cote"] * x["p1"] - 1; z["clv_n"] += 1; z["clv"] = round(z["clv"] + v, 5); z["clv2"] = round(z["clv2"] + v * v, 6); z["clv_plus"] += v > 0
+    if mesure(x): v = x["cote"] * x["p1"] - 1; z["clv_n"] += 1; z["clv"] = round(z["clv"] + v, 5); z["clv2"] = round(z["clv2"] + v * v, 6); z["clv_plus"] += v > 0
 
 def noter(B, x, y, now):
     """Classement mondial : ce que vaut le retard de chaque bookmaker, tous sports confondus. Les pistes « france » sont exclues pour ne pas compter deux fois."""
@@ -276,6 +300,8 @@ def scores(S, api, now):
 def tic(S, api, now, garde=150):
     """À chaque tour du moteur. Une panne ici n'arrête jamais le reste. Rend les erreurs."""
     B = base(S); err = []; T = S.setdefault("departs", {})
+    try: recompter(B)
+    except Exception as e: S["erreur_recompter"] = type(e).__name__
     for c in ("basketball_nba", "hockey_nhl"):
         T[c] = sorted({t for t in T.get(c, []) + S.get("comp", {}).get(c, {}).get("prochains", []) if M.lire(t) > now - D.timedelta(hours=8)})
     import joueurs

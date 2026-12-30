@@ -47,7 +47,7 @@ def lire(S, api, now, pas=30, garde=170):
                 L = R.get((x["marche"], x["joueur"], x["ligne"]), {}); m = round((now - M.lire(x["t"])).total_seconds() / 60)
                 if x["livre"] in L:
                     f = juste(L, x["livre"])
-                    if f: x["p1"] = round(f[x["rang"]], 4)
+                    if f: x["p1"], x["tp"] = round(f[x["rang"]], 4), M.iso(now)
                     if "fini" not in x:
                         if L[x["livre"]][x["rang"]] >= x["cote"] * .99: x["vu"] = m
                         else: x["fini"] = m

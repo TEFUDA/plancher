@@ -33,7 +33,7 @@ def lire(S, k, e, now):
     if len(V) < 3: return
     p0 = statistics.median(M.sans_marge(o)[0] for o in V.values()); x = B["ouverts"].get("ufc modèle#" + i)
     if x:
-        x["p1"] = round(p0 if x["rang"] == 0 else 1 - p0, 4)
+        x["p1"], x["tp"] = round(p0 if x["rang"] == 0 else 1 - p0, 4), M.iso(now)
         if "fini" not in x and x["livre"] in V: 
             m = round((now - M.lire(x["t"])).total_seconds() / 60)
             if V[x["livre"]][x["rang"]] >= x["cote"] * .98: x["vu"] = m

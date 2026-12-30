@@ -40,7 +40,7 @@ Lt = {f"b{k}": [1.9, 1.9] for k in range(8)}; Lt.update(pinnacle=[1.88, 2.0], le
 Lt2 = {b: [o[0], o[1]] for b, o in Lt.items()}; Lt2["pinnacle"] = [1.85, 2.03]; Z.lire_match(S3, "pl-basketball_nba", "Basketball Totaux", ev("61|total220.5", "", "Plus de 220.5", "Moins de 220.5", Lt2, dt, ("total", 220.5)), t0); assert "retard Basketball Totaux#pl-61|total220.5" in O, list(O)
 L5 = {f"b{k}": [2.5, 2.9, 3.3] for k in range(8)}; L5.update(pinnacle=[2.42, 3.05, 3.5], betvictor=[2.4, 3.05, 3.5], lent=[2.75, 2.7, 3.2]); Z.lire_match(S3, "pl-soccer_epl", "Soccer", ev("70", "", "Brest", "Nantes", L5, dt), t0); w = O["meneurs Soccer#pl-70"]; assert w["livre"] == "lent" and w["rang"] == 0 and w["meneurs"] == 2, w
 Z.lire_match(S3, "pl-soccer_epl", "Soccer", ev("70", "", "Brest", "Nantes", L5, dt), t0 + D.timedelta(minutes=20)); Z.lire_match(S3, "pl-soccer_epl", "Soccer", ev("70", "", "Brest", "Nantes", {**L5, "lent": [2.5, 2.9, 3.2]}, dt), t0 + D.timedelta(minutes=40)); assert w["vu"] == 20 and w["fini"] == 40
-S3["finals"] = {"pl-50": [2, 2, iso(t0)], "pl-61": [120, 110, iso(t0)]}; Z.regler(S3, {}, dt + D.timedelta(hours=7)); b3 = Z.base(S3)["bilan"]
+S3["finals"] = {"pl-50": [2, 2, iso(t0)], "pl-61": [120, 110, iso(t0)]}; O["retard Soccer#pl-50"]["tp"] = iso(dt - D.timedelta(minutes=30)); Z.regler(S3, {}, dt + D.timedelta(hours=7)); b3 = Z.base(S3)["bilan"]
 assert b3["retard Soccer"]["gain"] == -1 and b3["retard Soccer"]["clv"] > .05 and b3["retard Basketball Totaux"]["gain"] == 1.12, b3; assert Z.resume(S3)["retard"]["retard Soccer"]["n"] == 1
 print("pistes : tout est bon", {k: v["n"] for k, v in b.items()})
 
@@ -96,3 +96,8 @@ def alle(b, c):
     S_ = {}; Z.retard(S_, Z.base(S_), "pl-tennis_atp", "Tennis", {"id": "pl-5|h2h", "commence_time": iso(t0 + D.timedelta(hours=5)), "ligne": ("h2h",)}, ["A", "B"], cas(b, c), t0); return Z.base(S_)["ouverts"].get("allemagne Tennis#pl-5|h2h")
 x11 = [alle("tipico", 1.8) , alle("tipico", 2.12), alle("interwetten", 2.12), alle("interwetten", 2.3), alle("draftkings", 2.3)]
 assert x11[0] is None and x11[2] is None and x11[4] is None and x11[1]["cote"] == 2.12 and abs(x11[3]["cote"] - 2.1781) < .001, x11; print("allemagne : tout est bon")
+
+xm = {"p1": .5, "t": iso(t0), "debut": iso(t0 + D.timedelta(hours=5)), "cote": 2.1, "piste": "retard Tennis", "livre": "a", "ecart": .05}
+assert not Z.mesure(xm) and not Z.mesure({**xm, "tp": iso(t0 + D.timedelta(hours=1))}) and Z.mesure({**xm, "tp": iso(t0 + D.timedelta(hours=4))})
+zz = lambda: {"n": 2, "clv_n": 2, "clv": .2, "clv2": .02, "clv_plus": 2}
+BR = {"bilan": {"retard Tennis": zz()}, "clos": [dict(xm), {**xm, "vu": 30}]}; Z.recompter(BR); assert BR["bilan"]["retard Tennis"]["clv_n"] == 1 and abs(BR["bilan"]["retard Tennis"]["clv"] - .05) < 1e-9 and BR["bilan"]["retard Tennis"]["n"] == 2; BR["clos"] = []; Z.recompter(BR); assert BR["bilan"]["retard Tennis"]["clv_n"] == 1; print("avance : tout est bon")
