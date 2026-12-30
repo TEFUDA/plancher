@@ -43,9 +43,10 @@ def traits(x, t):
 
 
 def admissible(x):
-    s = x["nom"].split(" / ")[0].strip().upper()
-    return (s not in EXCLUS and "USD" not in s and x["prix"] > 0 and 2 <= x["age"] <= 400 and 3e4 <= x["fdv"] <= 5e6
-            and x["liq"] >= 1e4 and x["liq"] <= 1.5 * x["fdv"] and x["vol"] >= 1000)
+    s, _, face = x["nom"].upper().partition(" / ")         # face à SOL, ETH ou BNB : écarte les actions copiées et les dollars numériques
+    s = s.strip()
+    return (face.split(" ")[0] in ("SOL", "WETH", "ETH", "WBNB", "BNB") and s not in EXCLUS and "USD" not in s and x["prix"] > 0 and 2 <= x["age"] <= 400 and 3e4 <= x["fdv"] <= 5e6
+            and x["liq"] >= 1e4 and x["liq"] <= .6 * x["fdv"] and x["vol"] >= 1000)
 
 
 def valeur(k, prix, liq):
@@ -59,8 +60,7 @@ def valeur(k, prix, liq):
 def inscrire(e, t, lire=lire):
     vus, neufs = {k["jeton"] for k in e["jetons"]}, {}
     for r in RESEAUX:
-        for c in ("trending_pools?page=1", "trending_pools?page=2", "pools?page=1&sort=h24_tx_count_desc", "pools?page=3&sort=h24_tx_count_desc",
-                  "pools?page=6&sort=h24_tx_count_desc", "pools?page=9&sort=h24_tx_count_desc"):
+        for c in ["trending_pools?page=1", "trending_pools?page=2", "trending_pools?page=3"] + [f"pools?page={p}&sort=h24_tx_count_desc" for p in range(1, 9)]:
             for x in (lire(r, c) or {}).get("data", []):
                 try:
                     q = traits(x, t)
