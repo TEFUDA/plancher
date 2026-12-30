@@ -7,7 +7,11 @@ g = M.GROK
 r = M.sorties(b((1, 1, 1, 1), (1, 1, .5, .5), (.4, .4, .4, .4)), T0); assert abs(r[g] - .4) < 1e-9        # stop -6 % traversé : sortie à 0,40, pas 0,94
 r = M.sorties(b((1, 1, 1, 1), (1, 1, .9, .93), (.95, .95, .95, .95)), T0); assert abs(r[g] - .94) < 1e-9
 r = M.sorties(b((1, 1, 1, 1), (1, 1, .01, .01)), T0); assert r[g] < .01                                   # plus d'acheteur
-assert M.sorties([], T0) is None
+assert (M.sorties([], T0) == 1).all()
+v = b((1, 1, 1, 1), (1, 1, 1, 1), (1, 10000, 1, 10000), (10000, 10000, 10000, 10000))
+assert M.sorties(v, T0, 20000).max() < .01                                                                # réserve vidée : prix fictif, zéro
+for x in v: x[5] = 5e6
+assert M.sorties(v, T0, 20000).max() > 100                                                                # vraie hausse payée par de vrais acheteurs
 rng = np.random.default_rng(0); jetons = {}
 def lire(u):
     if u.startswith("new"):

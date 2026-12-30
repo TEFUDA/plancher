@@ -63,11 +63,22 @@ def photo(x, t):
     return dict(a=a["address"], nom=(a.get("name") or "?")[:24], t=int(t), liq=n(a.get("reserve_in_usd")), f=[round(float(v), 4) for v in f])
 
 
-def sorties(bougies, t):
-    """Prix de sortie / prix d'entrée pour chaque politique de sortie. None si l'achat était impossible."""
-    b = np.array(sorted([x[:5] for x in bougies if x[0] >= t + 60 and x[0] <= t + 60 * (DUREE + 5)]), float)
-    if not len(b) or b[0, 1] <= 0 or b[0, 0] > t + 1800:
+def sorties(bougies, t, liq=None):
+    """Prix de sortie / prix d'entrée pour chaque politique de sortie. None sans prix exploitable."""
+    b = np.array(sorted([x[:6] for x in bougies if x[0] >= t + 60 and x[0] <= t + 60 * (DUREE + 5)]), float)
+    if not len(b) or b[0, 0] > t + 1800:                    # personne d'autre n'échange : on revend au même prix, frais perdus
+        return np.ones(len(SORTIES))
+    if b[0, 1] <= 0:
         return None
+    if liq:
+        # Pour multiplier le prix par x, il faut verser (racine de x - 1) fois la réserve. Un bond sans cet argent veut dire
+        # que la réserve a été retirée : le prix affiché ne vaut plus rien, et on ne peut plus vendre.
+        for i in range(len(b)):
+            avant = b[i, 1] if i == 0 else b[i - 1, 4]
+            reserve = liq / 2 * np.sqrt(avant / b[0, 1])
+            if b[i, 2] > 3 * avant and b[i, 5] < .1 * reserve * (np.sqrt(b[i, 2] / avant) - 1):
+                b[i:, 1:5] = b[0, 1] * 1e-9
+                break
     p, m = b[0, 1], (b[:, 0] - b[0, 0]) / 60
     O, Hi, B, C = (b[:, i] / p for i in (1, 2, 3, 4))
     st, arme, suit, tenue, demi = SORTIES.T
@@ -210,7 +221,7 @@ class Memes:
             if t - x["t"] < 5 * 86400:
                 j = lire(f"pools/{x['a']}/ohlcv/minute?aggregate=1&limit=300&currency=usd&before_timestamp={x['t'] + (DUREE + 5) * 60}")
                 if j:
-                    s.juger(x, sorties(j["data"]["attributes"]["ohlcv_list"], x["t"]))
+                    s.juger(x, sorties(j["data"]["attributes"]["ohlcv_list"], x["t"], x["liq"]))
         faits = {x["a"] for x in prets}
         s.file = [x for x in s.file if x["a"] not in faits]
         if s.sem is not None and sem != s.sem:
