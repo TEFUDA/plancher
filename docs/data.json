@@ -20,10 +20,10 @@
 "mise": 0.3,
 "etat": "ouvert",
 "vote": null,
-"cloture": -0.003,
+"cloture": -0.01725,
 "championne": null,
 "nul": true,
-"cloture_min": 78
+"cloture_min": 17
 }
 ],
 "sports": {
@@ -130,8 +130,8 @@
 ]
 ],
 "evts_maj": "2026-12-30T16:08:27Z",
-"lus": 26,
-"vu": "2026-12-30T18:11:54Z",
+"lus": 27,
+"vu": "2026-12-30T19:12:54Z",
 "trouves": 0.2,
 "utiles": 8
 },
@@ -212,8 +212,8 @@
 ]
 ],
 "evts_maj": "2026-12-30T16:08:27Z",
-"lus": 19,
-"vu": "2026-12-30T18:11:54Z",
+"lus": 20,
+"vu": "2026-12-30T19:12:54Z",
 "trouves": 0.0,
 "utiles": 1
 },
@@ -351,8 +351,8 @@
 ]
 ],
 "evts_maj": "2026-12-30T16:08:27Z",
-"lus": 13,
-"vu": "2026-12-30T18:11:54Z",
+"lus": 14,
+"vu": "2026-12-30T19:12:54Z",
 "trouves": 0.0,
 "utiles": 3,
 "scores": "2026-12-30T06:56:43Z"
@@ -558,8 +558,8 @@
 ]
 ],
 "evts_maj": "2026-12-30T16:08:27Z",
-"lus": 31,
-"vu": "2026-12-30T18:11:54Z",
+"lus": 32,
+"vu": "2026-12-30T19:12:54Z",
 "trouves": 0.2,
 "utiles": 45,
 "scores": "2026-12-30T11:01:52Z"
@@ -612,8 +612,8 @@
 ]
 ],
 "evts_maj": "2026-12-30T17:10:43Z",
-"lus": 6,
-"vu": "2026-12-30T18:11:54Z",
+"lus": 7,
+"vu": "2026-12-30T19:12:54Z",
 "utiles": 0
 },
 "boxing_boxing": {
@@ -705,8 +705,8 @@
 ]
 ],
 "evts_maj": "2026-12-30T16:08:27Z",
-"lus": 10,
-"vu": "2026-12-30T18:11:54Z",
+"lus": 11,
+"vu": "2026-12-30T19:12:54Z",
 "trouves": 0.0,
 "utiles": 2
 },
@@ -803,8 +803,8 @@
 ]
 ],
 "evts_maj": "2026-12-30T16:08:27Z",
-"lus": 9,
-"vu": "2026-12-30T18:11:54Z",
+"lus": 10,
+"vu": "2026-12-30T19:12:54Z",
 "trouves": 0.0,
 "utiles": 6,
 "scores": "2026-12-30T12:02:56Z"
@@ -919,8 +919,8 @@
 ]
 ],
 "evts_maj": "2026-12-30T16:08:27Z",
-"lus": 24,
-"vu": "2026-12-30T18:11:54Z",
+"lus": 25,
+"vu": "2026-12-30T19:12:54Z",
 "trouves": 0.0,
 "utiles": 4,
 "scores": "2026-12-30T05:55:10Z"
@@ -1582,8 +1582,8 @@
 ]
 ],
 "evts_maj": "2026-12-30T16:08:27Z",
-"lus": 12,
-"vu": "2026-12-30T18:11:54Z",
+"lus": 13,
+"vu": "2026-12-30T19:12:54Z",
 "trouves": 2.2,
 "utiles": 7
 },
@@ -2771,7 +2771,7 @@
 }
 },
 "courbe": [],
-"passages": 51,
+"passages": 52,
 "labo": {
 "testees": 0,
 "observations": 0,
@@ -2781,10 +2781,18 @@
 "suivi": {},
 "bannies": []
 },
-"jetons": 33.256,
-"dernier": "2026-12-30T18:11:54Z",
-"reste": 188.0,
+"jetons": 30.896,
+"dernier": "2026-12-30T19:12:54Z",
+"reste": 179.0,
 "journal": [
+{
+"t": "2026-12-30T19:12:54Z",
+"lues": 9,
+"trouves": 0,
+"gratuits": 16,
+"ouverts": 0,
+"erreurs": []
+},
 {
 "t": "2026-12-30T18:11:54Z",
 "lues": 12,
@@ -3170,12 +3178,6 @@
 "lues": 4,
 "trouves": 0,
 "erreurs": []
-},
-{
-"t": "2026-12-28T23:16:24Z",
-"lues": 19,
-"trouves": 0,
-"erreurs": []
 }
 ],
 "recherche": {
@@ -3190,12 +3192,12 @@
 },
 "Basketball": {
 "prior": 0.3,
-"n": 6,
-"clv": -0.03088,
-"clv2": 0.0028150056,
-"xy": -0.00015630169999999996,
-"xx": 0.0002479823,
-"beta": 0.295
+"n": 7,
+"clv": -0.0494,
+"clv2": 0.0031579959999999997,
+"xy": -0.00025390209999999995,
+"xx": 0.0002757552,
+"beta": 0.293
 },
 "Soccer": {
 "prior": 0.6,
@@ -3557,19 +3559,19 @@
 }
 },
 "Tennis Totaux": {
-"matchs": 47,
-"clotures": 41,
-"resultats": 41,
-"ll0": 28.42765,
-"ll1": 28.3073,
+"matchs": 50,
+"clotures": 42,
+"resultats": 42,
+"ll0": 29.12527,
+"ll1": 28.99582,
 "livres": {}
 },
 "Tennis Handicap": {
-"matchs": 52,
-"clotures": 41,
-"resultats": 41,
-"ll0": 27.81045,
-"ll1": 27.66789,
+"matchs": 55,
+"clotures": 42,
+"resultats": 42,
+"ll0": 28.44542,
+"ll1": 28.29665,
 "livres": {}
 }
 },
@@ -3589,9 +3591,9 @@
 },
 "2026-12-30": {
 "lus": 977,
-"termines": 445,
-"clotures": 280,
-"ecarts": 7,
+"termines": 451,
+"clotures": 282,
+"ecarts": 8,
 "propline": 918
 }
 },
@@ -3781,7 +3783,7 @@
 "Tennis Handicap": {
 "en_lice": 10768,
 "sortis": 0,
-"matchs": 52,
+"matchs": 55,
 "ont_parie": 0,
 "gagnants": 0,
 "prouves": 0,
@@ -3792,7 +3794,7 @@
 "Tennis Totaux": {
 "en_lice": 10768,
 "sortis": 0,
-"matchs": 47,
+"matchs": 50,
 "ont_parie": 0,
 "gagnants": 0,
 "prouves": 0,
@@ -3810,16 +3812,16 @@
 "couverts": [],
 "controle": {},
 "collecte": {
-"t": "2026-12-30T18:05:03Z",
+"t": "2026-12-30T19:05:03Z",
 "probleme": "compte suspendu",
 "frais": true
 },
 "propline": {
-"t": "2026-12-30T18:11:54Z",
-"reste": 124,
-"requetes": 21,
+"t": "2026-12-30T19:12:54Z",
+"reste": 118,
+"requetes": 6,
 "bookmakers": 133,
-"cotes": 72151,
+"cotes": 72107,
 "infos": 119,
 "sports": {
 "American Football": {
@@ -3903,14 +3905,14 @@
 "resultats": 0
 },
 "Tennis Handicap": {
-"suivis": 50,
+"suivis": 47,
 "cotes_fr": 0,
-"resultats": 50
+"resultats": 47
 },
 "Tennis Totaux": {
-"suivis": 56,
+"suivis": 53,
 "cotes_fr": 0,
-"resultats": 56
+"resultats": 53
 },
 "Volleyball": {
 "suivis": 66,
@@ -10496,11 +10498,11 @@
 18.04459
 ],
 "pinnacle": [
-82,
--5.16718,
+84,
+-5.305,
 2,
-41,
-28.42761
+42,
+29.12523
 ],
 "thescorebet": [
 4,
@@ -10582,11 +10584,11 @@
 9.88749
 ],
 "pinnacle": [
-82,
--5.07762,
+84,
+-5.17147,
 3,
-41,
-27.81046
+42,
+28.44543
 ],
 "toto": [
 24,
@@ -11176,36 +11178,115 @@
 "battent": 0
 },
 "carnet": {
-"American Football": [
-8,
+"Darts": [
+6,
 []
 ],
 "Soccer": [
 97,
 []
 ],
-"Volleyball": [
+"Tennis": [
+87,
+[
+[
+"polymarket",
+38,
+3.4,
+26,
+4
+],
+[
+"fanduel",
+49,
+2.7,
+22,
+15
+],
+[
+"hardrock",
+31,
+3.0,
+19,
+0
+],
+[
+"unibet",
+27,
+3.2,
+19,
+0
+],
+[
+"betparx",
+38,
+2.6,
+13,
+23
+],
+[
+"fanatics",
+50,
+2.1,
 12,
-[]
+6
 ],
-"Cricket": [
-24,
-[]
+[
+"draftkings",
+44,
+2.2,
+11,
+4
 ],
-"Snooker": [
+[
+"soccerbet",
+27,
+1.8,
+7,
+0
+],
+[
+"merkurxbet",
+36,
+1.8,
+6,
+0
+],
+[
+"sazka",
+31,
+1.5,
+6,
+0
+]
+]
+],
+"Volleyball": [
 8,
 []
 ],
-"Darts": [
-6,
+"Rugby": [
+14,
+[]
+],
+"Boxing": [
+17,
 []
 ],
 "Basketball": [
-591,
-[]
+580,
+[
+[
+"kalshi",
+24,
+4.3,
+67,
+7
+]
+]
 ],
 "Ice Hockey": [
-77,
+70,
 [
 [
 "bovada",
@@ -11244,80 +11325,20 @@
 ]
 ]
 ],
-"Rugby": [
-14,
+"Snooker": [
+8,
 []
 ],
-"Tennis": [
-97,
-[
-[
-"polymarket",
-36,
-3.5,
-28,
-4
-],
-[
-"fanduel",
-39,
-2.9,
-26,
-10
-],
-[
-"unibet",
-20,
-3.2,
-20,
-0
-],
-[
-"hardrock",
-24,
-2.9,
-17,
-0
-],
-[
-"betparx",
-29,
-2.5,
-14,
-18
-],
-[
-"draftkings",
-37,
-2.4,
-14,
-4
-],
-[
-"fanatics",
-44,
-2.1,
-11,
-6
-],
-[
-"sazka",
-28,
-1.5,
-7,
-0
-],
-[
-"merkurxbet",
-26,
-1.8,
-4,
-0
-]
-]
-],
 "Table Tennis": [
-89,
+67,
+[]
+],
+"Cricket": [
+24,
+[]
+],
+"American Football": [
+8,
 []
 ],
 "MMA": [
@@ -11325,11 +11346,7 @@
 []
 ],
 "Esports": [
-86,
-[]
-],
-"Boxing": [
-17,
+80,
 []
 ]
 },
