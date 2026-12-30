@@ -1,6 +1,7 @@
 #!/bin/bash
 # Un passage : rattrape le marché, puis publie sur la branche « trading ». Un commit par semaine, remplacé à chaque passage.
 code=0
+if [ "$1" = sonde ]; then python3 sonde.py; exit; fi
 if [ "$1" = repetition ]; then python3 lancer.py repetition || code=1; elif [ -f etat.npz ]; then python3 lancer.py || code=1; else echo "pas encore de départ : lancer « repetition »"; fi
 python3 memes.py || code=1
 # marchés du monde : une fois par jour, après la clôture de New York (la nuit suivante si un passage a été manqué)
