@@ -147,3 +147,10 @@ print("Relève OK")
 cr_ = json.load(open("config.json")); assert {**cr_, **cr_["reglages"]["Tennis"]}["cote_max"] == 1.5 and cr_["cote_max"] == 2.5 and len(M_T.graines(False)) == 96
 L_ = {"pinnacle": [1.80, 5.0, 3.9], **{"m%d" % i: [1.72 + i * .01, 4.8 + i * .1, 3.6] for i in range(8)}}; pv_ = M.sans_marge(L_["pinnacle"])
 hi_, lo_ = PL.vote("Soccer", pv_, 0, 1.95, L_), PL.vote("Soccer", pv_, 0, 1.70, L_); print("vote", hi_, lo_); assert hi_ > .1 > lo_ and PL.vote("Rugby", pv_, 0, 2, L_) is None and PL.vote("Soccer", pv_, 0, 2, {"pinnacle": L_["pinnacle"]}) is None
+# équipe renommée avant la clôture (panne du 1er janvier 2027) : le match compte, sans clôture, et rien ne plante
+xr_ = lambda n: {"sport": "z", "eq": ["A (W)", "B"], "p0": {"A (W)": .5, "B": .5}, "p1": {n: .6, "B": .4}, "min1": 5, "res": "A (W)", "prix": {"l": {"A (W)": 2.1, "B": 1.9}}}
+for n_, clos_ in (("A W", 0), ("A (W)", 1)):
+    x_ = xr_(n_); M.cloture_sure(x_); S_ = {}; PL.noter(S_, x_, {"n0": {"l": [2.1, 1.9]}}); b_ = M.bilan([x_])["z"]; assert (b_["matchs"], b_["clotures"], len(S_)) == (1, clos_, clos_)
+x_ = xr_("A W")
+try: PL.noter({}, x_, {"n0": {"l": [2.1, 1.9]}}); raise SystemExit("la panne n'est pas reproduite")
+except KeyError: print("Équipe renommée OK")

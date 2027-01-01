@@ -163,6 +163,10 @@ def relever(rel, cfg, ev, ligue, groupe, now, juste, debut):
     rel[ev["id"]] = {"sport": groupe, "ligue": ligue, "debut": ev["commence_time"], "eq": [ev["home_team"], ev["away_team"]], "vu": iso(now),
                      "min0": m, "p0": p, "prix": {k: v for k, v in prix.items() if v and set(v) == set(p)}, "p1": None, "min1": None, "res": None}
 
+def cloture_sure(x):
+    """Une équipe renommée entre deux lectures : la clôture ne porte plus les mêmes noms que le départ, on l'ignore (le match compte sans clôture)."""
+    if x["p1"] and set(x["p1"]) != set(x["p0"]): x["p1"] = x["min1"] = None
+
 def bilan(lignes):
     """Ce que les matchs terminés apprennent, par sport : retard moyen de chaque bookmaker et progrès du juste prix jusqu'à la clôture."""
     B = {}
@@ -344,6 +348,7 @@ def passage(etat, cfg, api, now, obs, rel, finis, plus=(), pl=None):
             if p["etat"] == "ouvert" and now - lire(p["debut"]) > D.timedelta(days=3): regler(etat, p, None, now)
     # matchs terminés : comptés dans le savoir, puis rangés dans l'archive
     for i in [i for i, x in rel.items() if now - lire(x["debut"]) > (D.timedelta(hours=3) if x["res"] else D.timedelta(days=2.5))]: finis.append({"id": i, **rel.pop(i)})
+    for x in finis: cloture_sure(x)
     if pl:
         import propline
         for x in finis:
