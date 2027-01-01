@@ -4,6 +4,7 @@ Argent fictif uniquement : le code lit des prix publics et ne sait passer aucun 
 
 - `moteur.py`, `lancer.py` : 35 000 robots crypto (+ 60 figés), un passage rattrape toutes les heures manquées.
 - `memes.py` : 10 502 robots memecoins (Solana), dont les règles du post « Grok ».
+- `these.py` : six méthodes publiées, sans réglage, puis leur ensemble à risque égal. Ne pas ajuster les règles après coup.
 - `etapes.py` : stratégies par étapes de 100 € à 1 million, et leurs chances réelles.
 - `vague.py`, `vent.py` : la méthode « plat, cassure, vague, on coupe », avec ou sans le vent (tendance, taux de la Fed, argent injecté ; données de la Fed via DBnomics, taux à 3 mois via Yahoo).
 - `radar.py` : configurations qui précèdent un grand mouvement, et un capital unique qui les enchaîne.
