@@ -1,7 +1,8 @@
 #!/bin/bash
 # Un passage : rattrape le marché, puis publie sur la branche « trading ». Un commit par semaine, remplacé à chaque passage.
 code=0
-if [ "$1" = examen ]; then
+if [ "$1" = vague ]; then pip install -q yfinance; python3 vague.py || code=1
+elif [ "$1" = examen ]; then
   pip install -q yfinance
   [ -f radar.json ] || python3 radar.py || code=1
   python3 sceptique.py 62 || code=1

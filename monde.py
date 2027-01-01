@@ -397,7 +397,7 @@ if __name__ == "__main__":
     if sys.argv[1:2] == ["repetition"]:
         repetition(P)
     direct(P)
-    for module, f in (("sceptique", "direct"), ("radar", "passer")):        # suivis quotidiens, une fois leurs examens faits
+    for module, f in (("sceptique", "direct"), ("radar", "passer"), ("vague", "passer")):        # suivis quotidiens, une fois leurs examens faits
         try:
             if os.path.exists(F(module + "_etat.json")):
                 getattr(__import__(module), f)(P)
