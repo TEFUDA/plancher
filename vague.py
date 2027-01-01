@@ -116,7 +116,7 @@ def passer(prix, examen=False):
         try:
             import yfinance as yf
             x = yf.download("^GSPC", start="1955-01-01", progress=False, auto_adjust=True)["Close"]; x = x.iloc[:, 0] if getattr(x, "ndim", 1) > 1 else x
-            x.index = pd.DatetimeIndex(x.index).tz_localize(None); e["siecle"] = Z.siecle(x.dropna(), Z.fred("DFF"), Z.fred("M2SL"))
+            x.index = pd.DatetimeIndex(x.index).tz_localize(None); e["siecle"] = Z.siecle(x.dropna(), Z.taux3mois(), Z.dbnomics("H6_H6_M2/M2.M"))
             for n, v in e["siecle"].items():
                 print("   siècle", n, v)
         except Exception:

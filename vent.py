@@ -1,18 +1,27 @@
 """Le vent : tendance de fond du marché, taux de la Fed, argent injecté. Trois votes, règles fixées d'avance.
 Chaque donnée n'est utilisée qu'après sa date de publication (délai ajouté)."""
-import io, time, urllib.request, datetime as D
+import json, time, urllib.request
 import numpy as np, pandas as pd
 
 
-def fred(code):
-    for k in range(4):
+def dbnomics(code):
+    """Données officielles de la Fed, par la base publique DBnomics."""
+    for k in range(3):
         try:
-            r = urllib.request.Request(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={code}", headers={"User-Agent": "arene-papier/1.0"})
-            x = pd.read_csv(io.BytesIO(urllib.request.urlopen(r, timeout=60).read()), index_col=0, parse_dates=True, na_values=".").iloc[:, 0].dropna()
-            return x.astype(float)
+            r = urllib.request.Request(f"https://api.db.nomics.world/v22/series/FED/{code}?observations=1", headers={"User-Agent": "arene-papier/1.0"})
+            d = json.load(urllib.request.urlopen(r, timeout=40))["series"]["docs"][0]
+            return pd.to_numeric(pd.Series(d["value"], index=pd.to_datetime(d["period_start_day"])), errors="coerce").dropna()
         except Exception as e:
-            print("FRED", code, type(e).__name__, e); time.sleep(10 * (k + 1))
+            print("DBnomics", code, type(e).__name__, e, flush=True); time.sleep(5 * (k + 1))
     return None
+
+
+def taux3mois():
+    """Taux américain à 3 mois, qui suit de très près celui de la Fed. Quotidien depuis 1960."""
+    import yfinance as yf
+    x = yf.download("^IRX", start="1960-01-01", progress=False)["Close"]; x = x.iloc[:, 0] if getattr(x, "ndim", 1) > 1 else x
+    x.index = pd.DatetimeIndex(x.index).tz_localize(None); x = x.dropna()
+    return x if len(x) > 5000 else None
 
 
 def sur(x, jours, delai):
@@ -31,19 +40,10 @@ def votes(cours, taux, argent, delai_argent):
     return pd.DataFrame(dict(tendance=t, taux=f_, argent=m, vent=np.sign(s)))
 
 
-def liquidite():
-    """Argent réellement disponible : bilan de la Fed, moins le compte du Trésor, moins l'argent garé à la Fed. Variation sur 13 semaines."""
-    b, t, r = fred("WALCL"), fred("WTREGEN"), fred("RRPONTSYD")
-    if b is None or t is None or r is None:
-        return None
-    r = r.reindex(r.index.union(b.index)).ffill().reindex(b.index).fillna(0) * 1000
-    t = t.reindex(t.index.union(b.index)).ffill().reindex(b.index)
-    return (b - t - r).diff(13).dropna()
-
-
 def actuel(spy):
-    taux, liq = fred("DFF"), liquidite()
-    return None if taux is None or liq is None else votes(spy, taux, liq, 3)
+    """Argent injecté : variation sur 13 semaines des réserves des banques à la Fed, c'est-à-dire ce qui reste vraiment disponible."""
+    taux, res = taux3mois(), dbnomics("H41/RESH4R_N.WW")
+    return None if taux is None or res is None or len(res) < 300 else votes(spy, taux, res.diff(13).dropna(), 9)
 
 
 def bilan(r, f):
