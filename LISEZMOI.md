@@ -4,6 +4,8 @@ Argent fictif uniquement : le code lit des prix publics et ne sait passer aucun 
 
 - `moteur.py`, `lancer.py` : 35 000 robots crypto (+ 60 figés), un passage rattrape toutes les heures manquées.
 - `memes.py` : 10 502 robots memecoins (Solana), dont les règles du post « Grok ».
+- `radar.py` : configurations qui précèdent un grand mouvement, et un capital unique qui les enchaîne.
+- `sceptique.py` : milliards de combinaisons, un seul examen, puis 100 € fictifs par mois. Ne pas modifier les seuils après coup.
 - `fusees.py` : débusqueur, tickets de 1 € sur des memecoins encore petits, comparés à un tirage au sort.
 - `monde.py` : des millions de robots (marché × technique) sur les bourses, devises et matières premières du monde, une fois par jour.
   Ne jamais changer l'ordre des signaux : les équipes déjà choisies les désignent par leur numéro.
